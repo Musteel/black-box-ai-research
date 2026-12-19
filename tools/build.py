@@ -14,7 +14,8 @@ data=[
  ('Steering the answer','Interventions','Advance two waves by one step and predict the resulting answer.','95 / 204','answers moved by one'),
  ('Attention circuits','Transformers','Reconstruct how four attention heads interact in a squaring layer.','19,992','replay tests passed'),
  ('When ReLU gates switch','Activation patterns','Follow the hidden switches that change the network’s scores.','8.7%','strict passes before correction'),
- ('How much can eight neurons explain?','Verification','Bound what omitted units can do to a predicted winner.','831 / 2,040','winners certified')]
+ ('How much can eight neurons explain?','Verification','Bound what omitted units can do to a predicted winner.','831 / 2,040','winners certified'),
+ ('When can we stop correcting?','Adaptive stopping','Check the winner after every eight corrections and stop when no rival can catch up.','53.8%','fewer corrections')]
 notes=[(SRC/('roadmap.md' if i==1 else f'phase-{i}.md')).read_text() for i in range(1,len(data)+1)]
 files={i:sorted((OUT/'files'/f'phase-{i}').iterdir(),key=lambda f:('.ipynb .zip .csv'.index(f.suffix),f.name)) for i in range(1,len(data)+1)}
 escape=html.escape
@@ -70,11 +71,12 @@ def overview():
 <section class="index" id="labs"><div class="sectionbar"><h2>Research labs <sup>{len(data):02}</sup></h2>
 <div class="filter" role="group" aria-label="Filter research labs"><button data-filter="all" aria-pressed="true">All labs</button><button data-filter="basics" aria-pressed="false">Foundations</button><button data-filter="attention" aria-pressed="false">Transformers</button><button data-filter="verification" aria-pressed="false">Verification</button></div></div>
 <div class="lablist">{rows()}</div></section>
-<section class="spot"><div><div class="kicker"><i></i>Phase 08 &nbsp; / &nbsp; Result</div><h2>When can we trust a short explanation?</h2></div>
-<div><p>Eight corrections matched the model’s answer in 1,927 of 2,040 edits. In just 831 cases we could prove that the omitted corrections could never change the winner.</p>
-<a class="plain" href="phase-8.html#experiment">Explore the correction budget ↗</a></div></section>"""
+<section class="spot"><div><div class="kicker"><i></i>Phase 09 &nbsp; / &nbsp; Result</div><h2>How soon is the winner clear?</h2></div>
+<div><p>Checking after every eight corrections certified the same 1,927 winners using 53.8% fewer terms. Stopping early left most of the scores unexplained.</p>
+<a class="plain" href="phase-9.html#experiment">Try early stopping ↗</a> &nbsp; <a class="plain" href="updates.html">Research updates ↗</a></div></section>"""
 def md(s,notebook=False):
     # Pandoc parses Markdown tables and TeX. MathML is readable without a third-party service.
+    s=s.replace('](updates.md','](updates.html')
     s=s.replace('> [!CALLOUT]\n>\n','').replace('](../docs/','](')
     s=re.sub(r'\]\((roadmap|phase-\d+)\.md\)',r'](\1.html)',s)
     s=re.sub(r'^```math\n([\s\S]*?)\n```',lambda m:'$$\n'+m[1]+'\n$$',s,flags=re.M)
@@ -88,9 +90,24 @@ def filelink(path):
     f=OUT/path
     assert f.exists(),f
     return f'<a class="filelink" href="{path}" download><b>{f.suffix[1:].upper()}</b><span>{f.name}</span><small>{fsize(f.stat().st_size)}</small><span aria-hidden="true">↓</span></a>'
+def experiment(i):
+    fragment=(SRC/f'experiment-{i}.html').read_text()
+    if i==9:
+        with (OUT/'files/phase-9/Phase_9_Budget_Results.csv').open() as f:
+            table=defaultdict(dict)
+            for row in csv.DictReader(f):
+                table[int(row['cap'])][row['policy']]={key:int(row[key]) for key in ('n','terms','certified','deferred','false_cert','strict')}
+        results={}
+        for cap,pair in sorted(table.items()):
+            a,b=pair['adaptive'],pair['fixed']
+            assert a['false_cert']==b['false_cert']==0 and a['certified']==b['certified']
+            assert a['deferred']==b['deferred'] and a['n']==b['n']==2040
+            results[cap]=[a,b]
+        fragment=fragment.replace('PHASE9DATA',json.dumps(results))
+    return fragment
 def widget(i):
     title=re.search(r'\[Interactive experiment · (.*?)\]',notes[i-1])[1]
-    return f'<section class="widget" id="experiment" aria-label="{escape(title)}"><div class="kicker">Interactive lab &nbsp; / &nbsp; {i:02}</div><h3>{title}</h3>'+(SRC/f'experiment-{i}.html').read_text()+'<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>'
+    return f'<section class="widget" id="experiment" aria-label="{escape(title)}"><div class="kicker">Interactive lab &nbsp; / &nbsp; {i:02}</div><h3>{title}</h3>' + experiment(i) + '<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>'
 def article(text,i):
     a=md(text)
     a=re.sub(r'<p>DOWNLOADPLACEHOLDER([^<]+)</p>',lambda m:filelink(m[1]),a)
@@ -104,7 +121,7 @@ def rail(i,article,notebook=False):
         f=files[i][0]
         other=f'<a href="phase-{i}.html">← Phase {i} lab</a>' if notebook else f'<a href="notebook-{i}.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a>'
         stuff=f'<div class="railbox">{other}<a download href="{short(f)}">Download .ipynb ↓</a><a href="downloads.html#phase-{i}">All phase files ↗</a></div>'
-    else:stuff='<div class="railbox"><a href="index.html#labs">All eight labs ↗</a><a href="papers.html">Reading list ↗</a></div>'
+    else:stuff='<div class="railbox"><a href="index.html#labs">All labs ↗</a><a href="papers.html">Reading list ↗</a></div>'
     return f'<aside><div class="sticky">{stuff}<div class="railnav"><div class="kicker">On this page</div>{links}</div></div></aside>'
 def content(title,kicker,htmltext,i,nb=False):
     bottom=''
@@ -148,6 +165,7 @@ def downloads():
         links=''.join(filelink(short(f)) for f in group)
         items.append(f'<section class="filegroup" id="phase-{i}"><h2><a href="phase-{i}.html">{i:02} &nbsp; {name}</a></h2><a class="plain" href="notebook-{i}.html">Read the executed notebook ↗</a><div class="downloads">{links}</div></section>')
     return headtext+f'<div class="actions"><a class="button" href="{GH}/archive/refs/heads/main.zip">Full repository ↓</a><a href="SHA256SUMS.txt" class="plain">File checksums ↗</a></div>'+''.join(items)
+updates=(SRC/'updates.md').read_text()
 def papers():
     sources=json.loads((SRC/'papers.json').read_text())
     rows=[]
@@ -157,13 +175,16 @@ def papers():
             if d['url'] in s:
                 target='roadmap' if i==1 else f'phase-{i}'
                 links.append(f'<a href="{target}.html">'+('Roadmap' if i==1 else f'Lab {i:02}')+'</a>')
+        if d['url'] in updates:
+            links.append('<a href="updates.html">Reviews</a>')
         assert links
         title=escape(d['title'])
         rows.append(f"""<div class="paper"><span class="num">{j:02}</span><div><a class="pub" href="{d['url']}">{title} ↗</a><p>{escape(d['authors'])}</p></div><div class="paperlinks">{' '.join(links)}</div></div>""")
-    return head('Reading list','Research papers',f'{len(sources)} papers on explanation, causal interventions and verification. Follow the lab links to see how each idea was tested.')+"""<label class="find">Filter the reading list<input id="search" type="search" placeholder="Search title, author or lab…" autocomplete="off"></label><p class="count" aria-live="polite"></p>"""+''.join(rows)
+    return head('Reading list','Research papers',f'{len(sources)} papers on explanation, causal interventions and verification. Follow the links to the labs and reviews that discuss each paper.')+"""<a class="plain" href="updates.html">Read the dated research updates ↗</a><label class="find">Filter the reading list<input id="search" type="search" placeholder="Search title, author or lab…" autocomplete="off"></label><p class="count" aria-live="polite"></p>"""+''.join(rows)
 def build():
     write('index.html',banner('Inside the black box','',overview(),cls='home'))
     write('downloads.html',banner('Downloads','Downloads',downloads()))
+    write('updates.html',banner('Research updates','Papers',content('Research updates','Reading notes &nbsp; / &nbsp; Evidence and open questions',md(updates),0)))
     write('papers.html',banner('Reading list','Papers',papers()))
     write('SHA256SUMS.txt',''.join(f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {short(f)}\n' for group in files.values() for f in group))
     raw=notes[0]
@@ -180,7 +201,7 @@ Reproduce the seed-42 model. Predict all four scores, then test the effects of t
 **Milestone.** Use the unrounded weights to match all 64 scores within 0.00001. Record where a shorter explanation fails.
 
 # Phase 2  ''').replace('## Established tools and open questions','# Established tools and open questions')
-    roadmap=content('Black-Box AI Research Roadmap','Study plan &nbsp; / &nbsp; 01–08',article(overviewtext,1),0)
+    roadmap=content('Black-Box AI Research Roadmap','Study plan &nbsp; / &nbsp; 01–09',article(overviewtext,1),0)
     write('roadmap.html',banner('Roadmap','Roadmap',roadmap))
     for i,(name,topic,sub,*_) in enumerate(data,1):
         lab=first.replace('# Phase 1  Reconstructing XOR\n','').replace('## The experiment','# The experiment').replace('## When to move on','# When to move on') if i==1 else notes[i-1]

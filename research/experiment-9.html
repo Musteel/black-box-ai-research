@@ -1,0 +1,68 @@
+<div id="budget9" class="tabular-nums">
+<style>
+#budget9{container-type:inline-size}
+#budget9 .caprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#budget9 .caps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#budget9 .caps label{position:relative;cursor:pointer;flex:1 0 42px;text-align:center;max-width:90px}
+#budget9 .caps input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#budget9 .caps span{display:block;border:1px solid var(--line);border-radius:5px;padding:8px 0;font-weight:600}
+#budget9 input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#budget9 input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#budget9 .caps label:hover span{border-color:var(--blue)}
+#budget9 .key{display:inline-flex;gap:14px;align-items:center}
+#budget9 .key span:before{content:'';display:inline-block;width:.75em;height:.75em;margin-right:.45em;background:var(--viz-series-2)}
+#budget9 .key span:last-child:before{background:var(--viz-series-1)}
+#budget9 .chart{margin:18px 0}
+#budget9 .metric{margin:18px 0}
+#budget9 .pair{display:grid;grid-template-columns:1fr 8em;gap:.45em;align-items:center;margin-top:3px}
+#budget9 .track{height:11px;background:var(--pale);border-radius:2px;overflow:hidden}
+#budget9 .track div{background:var(--viz-series-2);height:100%}
+#budget9 .pair:last-of-type .track div{background:var(--viz-series-1)}
+#budget9 .pct{font-family:var(--mono);font-size:.87em;text-align:right}
+#budget9 output{display:block;color:var(--ink);padding:14px 16px;background:var(--paper);border-left:3px solid var(--viz-series-2)}
+#budget9 .fine{font-size:.9em;color:var(--dim);margin-top:12px}
+@container(max-width:350px){#budget9 .pair{grid-template-columns:1fr 7.1em}}
+</style>
+<div class="caprow"><strong id="caplabel">Correction cap</strong>
+<div class="key"><span>Early stop</span><span>Fixed</span></div></div>
+<div class="caps" role="radiogroup" aria-labelledby="caplabel" id="cap9"></div>
+<div class="chart" id="chart9"></div>
+<output id="result9" aria-live="polite"></output>
+<div class="fine">Bar scales run from 0 to 128 terms or from 0 to 2,040 edits. A strict match requires the winner and every centered score to agree within 0.0001.</div>
+</div>
+<script>
+(()=>{
+ const table=PHASE9DATA;
+ const cap=document.getElementById('cap9'), chart=document.getElementById('chart9');
+ for(const k of Object.keys(table)){
+  const label=document.createElement('label'), radio=document.createElement('input'), text=document.createElement('span');
+  radio.type='radio';radio.name='budget9';radio.value=k;radio.checked=k==='64';text.textContent=k;
+  label.append(radio,text);cap.append(label);
+ }
+ const fmt=n=>n.toLocaleString('en-US');
+ function show(){
+  const [a,b]=table[cap.querySelector('input:checked').value];
+  const metrics=[['Mean corrections per edit','terms',128],['Winners certified','certified',a.n],['Strict matches','strict',a.n]];
+  chart.replaceChildren();
+  for(const [title,key,limit] of metrics){
+   const group=document.createElement('div');group.className='metric';
+   const label=document.createElement('strong');label.textContent=title;group.append(label);
+   for(const row of [a,b]){
+    const v=key==='terms'?row.terms/row.n:row[key];
+    const pair=document.createElement('div');pair.className='pair';
+    const track=document.createElement('div');track.className='track';
+    const bar=document.createElement('div');bar.style.width=(100*v/limit)+'%';track.append(bar);
+    const value=document.createElement('span');value.className='pct';
+    value.textContent=key==='terms'?v.toFixed(2):fmt(v)+' / '+fmt(limit);
+    pair.setAttribute('role','img');
+    pair.setAttribute('aria-label',(row===a?'Early stop':'Fixed')+' · '+title+' · '+value.textContent);
+    pair.append(track,value);group.append(pair);
+   }
+   chart.append(group);
+  }
+  const saving=100*(1-a.terms/b.terms);
+  document.getElementById('result9').textContent=(saving?'Early stopping used '+saving.toFixed(1)+'% fewer terms.':'Both methods used the same number of terms.')+' Both certified '+(100*a.certified/a.n).toFixed(2)+'% of winners, deferred '+fmt(a.deferred)+' times and issued no false certificates.';
+ }
+ cap.addEventListener('change',show);show();
+})();
+</script>

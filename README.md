@@ -2,9 +2,9 @@
 
 Can we explain a neural network well enough to predict what happens when we change it?
 
-This research notebook follows eight experiments, from tracing a four-neuron XOR model to checking which decisions can be guaranteed after an intervention on a transformer. The experiments use synthetic inputs. Each result refers to the trained networks and interventions described in its lab.
+This research notebook follows nine experiments, from tracing a four-neuron XOR model to checking which decisions can be guaranteed after an intervention on a transformer. The experiments use synthetic inputs. Each result refers to the trained networks and interventions described in its lab.
 
-[Research roadmap](research/roadmap.md) · [Reading list](research/papers.json) · [All research files](docs/files/) · [Checksums](docs/SHA256SUMS.txt)
+[Live site](https://musteel.github.io/black-box-ai-research/) · [Research updates](research/updates.md) · [Research roadmap](research/roadmap.md) · [Reading list](research/papers.json) · [All research files](docs/files/) · [Checksums](docs/SHA256SUMS.txt)
 
 ## Experiments
 
@@ -18,16 +18,17 @@ This research notebook follows eight experiments, from tracing a four-neuron XOR
 | [06 · Attention circuits](research/phase-6.md) | Which interactions reconstruct a squaring layer? | [Notebook and models](docs/files/phase-6/) |
 | [07 · ReLU gates](research/phase-7.md) | Which switches explain the missing score terms? | [Notebook, weights and results](docs/files/phase-7/) |
 | [08 · Eight-unit explanations](research/phase-8.md) | When is a winner safe despite omitted corrections? | [Notebook, budgets and cases](docs/files/phase-8/) |
+| [09 · Adaptive stopping](research/phase-9.md) | How soon can we certify a winner, and what detail do we lose? | [Notebook, models, budgets and cases](docs/files/phase-9/) |
 
 ### What the latest result means
 
-In 2,040 held-out replays, using up to eight corrections chosen for each input matched 1,927 model decisions. The bounds certified 831 winners and deferred on 1,209. All certified predictions matched the model. The fixed eight certified 667 decisions and made three fewer errors across all forecasts. Only 86 dynamic forecasts matched the winner and every centered score within 0.0001.
+In [Phase 9](https://musteel.github.io/black-box-ai-research/phase-9.html), both policies certified 1,927 of 2,040 edited predictions at a cap of 64. Both deferred 113 times with zero false certificates. Checking after each batch of eight used 53.8% fewer exact terms. Early stopping matched the winner and every centered score within 0.0001 in 152 cases, compared with 1,309 for the fixed budget. These counts measure fidelity to the edited model. They do not establish mathematical competence, human understanding or faster inference.
 
-The correction cap still requires access to the full network. A matching decision can repeat a model error. These tests leave human understanding, generalization to deeper models and the smallest sufficient circuit open. Phase 9 is a proposal only.
+The [19 December 2026 review](research/updates.md) discusses three new papers. Phase 10 will test a proposed stopping rule that also limits score errors.
 
 ## Read and reproduce
 
-Open [docs/index.html](docs/index.html) in a browser after downloading the project. The site includes local copies of the plots and eight interactive experiments. The main pages work offline. The links to scholarly publications and GitHub require an internet connection. Checklist progress stays in the browser.
+Open [docs/index.html](docs/index.html) in a browser after downloading the project. The site includes local copies of the plots and nine interactive experiments. The main pages work offline. The links to scholarly publications and GitHub require an internet connection. Checklist progress stays in the browser.
 
 Open the notebook for a phase in Jupyter. Put its matching ZIP beside it, still zipped, when the notebook requests a checkpoint archive. Follow the setup cell and choose the supplied settings before varying a seed or budget. See the individual labs for selection criteria, held-out tests and version details.
 

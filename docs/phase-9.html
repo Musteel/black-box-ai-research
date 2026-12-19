@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When can we stop correcting? · Black-Box AI Research</title>
+<meta name="description" content="Check the winner after every eight corrections and stop when no rival can catch up.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 09 &nbsp; / &nbsp; Adaptive stopping</div><h1>When can we stop correcting?</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-9.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-9/Phase_9_Adaptive_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-9">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#when-is-the-decision-settled">When is the decision settled?</a><a href="#a-confident-looking-mistake">A confident-looking mistake</a><a href="#how-the-test-works">How the test works</a><a href="#what-this-tells-us-about-transparency">What this tells us about transparency</a></div></div></aside><article class="prose"><p><strong>Early stopping used 53.8% fewer corrections and certified the same 1,927 winners out of 2,040 edits.</strong> With a cap of 64, both policies deferred 113 times. Every certified answer matched the edited model. The two methods gave very different accounts of how the model scored the other answers.</p>
+<blockquote>
+<p><strong>First 15 minutes</strong></p>
+<p>Start with the four-head edit for <code>12 + 1</code> below. The forecast keeps saying 7. Decide whether to trust it. Then open section 5 of the notebook, run <code>trace(reveal=True)</code> and change the heads to <code>H0+H2+H3</code>. Find the first point where you can rule out every rival.</p>
+</blockquote>
+<a class="filelink" href="files/phase-9/Phase_9_Adaptive_Lab.ipynb" download><b>IPYNB</b><span>Phase_9_Adaptive_Lab.ipynb</span><small>131.0 KB</small><span aria-hidden="true">↓</span></a>
+<p><strong>Run on CPU.</strong> Keep the notebook and the unopened ZIP together. The ZIP contains six checkpoints, the original study plan, a standalone Python script, training logs and results. Run the notebook from top to bottom. To repeat training, set <code>CACHE = None</code>.</p>
+<a class="filelink" href="files/phase-9/Phase_9_Experiment.zip" download><b>ZIP</b><span>Phase_9_Experiment.zip</span><small>1.1 MB</small><span aria-hidden="true">↓</span></a>
+<h2 id="when-is-the-decision-settled">When is the decision settled?</h2>
+<p>In <a href="phase-8.html">Phase 8</a> we chose eight hidden units and checked whether any remaining units could overturn the winner. Here we give a difficult edit another eight corrections each time it needs them. A correction adds back one hidden unit’s missing contribution to the predicted scores for one edit.</p>
+<p><strong>The fixed budget</strong> uses every eligible term up to the cap. <strong>Early stopping</strong> checks after each batch of eight. Once the forecast lead is greater than every rival’s maximum possible gain, it keeps that answer and stops. A replay that runs out of budget without a guarantee counts as a deferral. Both policies use the same input-specific ranking.</p>
+<section class="widget" id="experiment" aria-label="How much detail do we lose by stopping early?"><div class="kicker">Interactive lab &nbsp; / &nbsp; 09</div><h3>How much detail do we lose by stopping early?</h3><div id="budget9" class="tabular-nums">
+<style>
+#budget9{container-type:inline-size}
+#budget9 .caprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#budget9 .caps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#budget9 .caps label{position:relative;cursor:pointer;flex:1 0 42px;text-align:center;max-width:90px}
+#budget9 .caps input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#budget9 .caps span{display:block;border:1px solid var(--line);border-radius:5px;padding:8px 0;font-weight:600}
+#budget9 input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#budget9 input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#budget9 .caps label:hover span{border-color:var(--blue)}
+#budget9 .key{display:inline-flex;gap:14px;align-items:center}
+#budget9 .key span:before{content:'';display:inline-block;width:.75em;height:.75em;margin-right:.45em;background:var(--viz-series-2)}
+#budget9 .key span:last-child:before{background:var(--viz-series-1)}
+#budget9 .chart{margin:18px 0}
+#budget9 .metric{margin:18px 0}
+#budget9 .pair{display:grid;grid-template-columns:1fr 8em;gap:.45em;align-items:center;margin-top:3px}
+#budget9 .track{height:11px;background:var(--pale);border-radius:2px;overflow:hidden}
+#budget9 .track div{background:var(--viz-series-2);height:100%}
+#budget9 .pair:last-of-type .track div{background:var(--viz-series-1)}
+#budget9 .pct{font-family:var(--mono);font-size:.87em;text-align:right}
+#budget9 output{display:block;color:var(--ink);padding:14px 16px;background:var(--paper);border-left:3px solid var(--viz-series-2)}
+#budget9 .fine{font-size:.9em;color:var(--dim);margin-top:12px}
+@container(max-width:350px){#budget9 .pair{grid-template-columns:1fr 7.1em}}
+</style>
+<div class="caprow"><strong id="caplabel">Correction cap</strong>
+<div class="key"><span>Early stop</span><span>Fixed</span></div></div>
+<div class="caps" role="radiogroup" aria-labelledby="caplabel" id="cap9"></div>
+<div class="chart" id="chart9"></div>
+<output id="result9" aria-live="polite"></output>
+<div class="fine">Bar scales run from 0 to 128 terms or from 0 to 2,040 edits. A strict match requires the winner and every centered score to agree within 0.0001.</div>
+</div>
+<script>
+(()=>{
+ const table={"8": [{"n": 2040, "terms": 16315, "certified": 871, "deferred": 1169, "false_cert": 0, "strict": 132}, {"n": 2040, "terms": 16315, "certified": 871, "deferred": 1169, "false_cert": 0, "strict": 132}], "16": [{"n": 2040, "terms": 25667, "certified": 1130, "deferred": 910, "false_cert": 0, "strict": 133}, {"n": 2040, "terms": 32380, "certified": 1130, "deferred": 910, "false_cert": 0, "strict": 181}], "24": [{"n": 2040, "terms": 32947, "certified": 1356, "deferred": 684, "false_cert": 0, "strict": 138}, {"n": 2040, "terms": 47955, "certified": 1356, "deferred": 684, "false_cert": 0, "strict": 270}], "32": [{"n": 2040, "terms": 38415, "certified": 1517, "deferred": 523, "false_cert": 0, "strict": 141}, {"n": 2040, "terms": 62650, "certified": 1517, "deferred": 523, "false_cert": 0, "strict": 395}], "40": [{"n": 2040, "terms": 42599, "certified": 1661, "deferred": 379, "false_cert": 0, "strict": 146}, {"n": 2040, "terms": 76170, "certified": 1661, "deferred": 379, "false_cert": 0, "strict": 587}], "48": [{"n": 2040, "terms": 45630, "certified": 1791, "deferred": 249, "false_cert": 0, "strict": 148}, {"n": 2040, "terms": 88040, "certified": 1791, "deferred": 249, "false_cert": 0, "strict": 768}], "56": [{"n": 2040, "terms": 47622, "certified": 1884, "deferred": 156, "false_cert": 0, "strict": 151}, {"n": 2040, "terms": 98095, "certified": 1884, "deferred": 156, "false_cert": 0, "strict": 1044}], "64": [{"n": 2040, "terms": 48870, "certified": 1927, "deferred": 113, "false_cert": 0, "strict": 152}, {"n": 2040, "terms": 105780, "certified": 1927, "deferred": 113, "false_cert": 0, "strict": 1309}], "96": [{"n": 2040, "terms": 50725, "certified": 2034, "deferred": 6, "false_cert": 0, "strict": 159}, {"n": 2040, "terms": 118885, "certified": 2034, "deferred": 6, "false_cert": 0, "strict": 1946}], "128": [{"n": 2040, "terms": 50793, "certified": 2040, "deferred": 0, "false_cert": 0, "strict": 160}, {"n": 2040, "terms": 120100, "certified": 2040, "deferred": 0, "false_cert": 0, "strict": 2040}]};
+ const cap=document.getElementById('cap9'), chart=document.getElementById('chart9');
+ for(const k of Object.keys(table)){
+  const label=document.createElement('label'), radio=document.createElement('input'), text=document.createElement('span');
+  radio.type='radio';radio.name='budget9';radio.value=k;radio.checked=k==='64';text.textContent=k;
+  label.append(radio,text);cap.append(label);
+ }
+ const fmt=n=>n.toLocaleString('en-US');
+ function show(){
+  const [a,b]=table[cap.querySelector('input:checked').value];
+  const metrics=[['Mean corrections per edit','terms',128],['Winners certified','certified',a.n],['Strict matches','strict',a.n]];
+  chart.replaceChildren();
+  for(const [title,key,limit] of metrics){
+   const group=document.createElement('div');group.className='metric';
+   const label=document.createElement('strong');label.textContent=title;group.append(label);
+   for(const row of [a,b]){
+    const v=key==='terms'?row.terms/row.n:row[key];
+    const pair=document.createElement('div');pair.className='pair';
+    const track=document.createElement('div');track.className='track';
+    const bar=document.createElement('div');bar.style.width=(100*v/limit)+'%';track.append(bar);
+    const value=document.createElement('span');value.className='pct';
+    value.textContent=key==='terms'?v.toFixed(2):fmt(v)+' / '+fmt(limit);
+    pair.setAttribute('role','img');
+    pair.setAttribute('aria-label',(row===a?'Early stop':'Fixed')+' · '+title+' · '+value.textContent);
+    pair.append(track,value);group.append(pair);
+   }
+   chart.append(group);
+  }
+  const saving=100*(1-a.terms/b.terms);
+  document.getElementById('result9').textContent=(saving?'Early stopping used '+saving.toFixed(1)+'% fewer terms.':'Both methods used the same number of terms.')+' Both certified '+(100*a.certified/a.n).toFixed(2)+'% of winners, deferred '+fmt(a.deferred)+' times and issued no false certificates.';
+ }
+ cap.addEventListener('change',show);show();
+})();
+</script>
+<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
+<p>Try a cap of 8, then 64, then 128. At 128 both policies certify every winner. Only the fixed policy reproduces all 17 scores on every edit. Increasing the cap cannot force the early policy to revisit a winner it has already certified.</p>
+<h3 id="what-we-measured">What we measured</h3>
+<p>The primary comparison used a cap of 64. The fixed policy used fewer than 64 corrections on average because some inputs have fewer than 64 units with any possible effect.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Across 2,040 edits</th>
+<th style="text-align: right;">Early stopping</th>
+<th style="text-align: right;">Fixed budget</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact correction terms</td>
+<td style="text-align: right;">48,870</td>
+<td style="text-align: right;">105,780</td>
+</tr>
+<tr class="even">
+<td>Mean terms per edit</td>
+<td style="text-align: right;">23.96</td>
+<td style="text-align: right;">51.85</td>
+</tr>
+<tr class="odd">
+<td>Winners certified</td>
+<td style="text-align: right;">1,927 (94.46%)</td>
+<td style="text-align: right;">1,927 (94.46%)</td>
+</tr>
+<tr class="even">
+<td>Deferrals</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">113</td>
+</tr>
+<tr class="odd">
+<td>False certificates</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Winner matches including guesses</td>
+<td style="text-align: right;">2,016</td>
+<td style="text-align: right;">2,016</td>
+</tr>
+<tr class="odd">
+<td>Winner and all scores matched</td>
+<td style="text-align: right;">152 (7.45%)</td>
+<td style="text-align: right;">1,309 (64.17%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>strict match</strong> requires the correct model winner and all 17 centered scores within 0.0001. Centering subtracts each vector’s average and preserves its winner. Early stopping certified <strong>1,775</strong> answers that missed this stricter test. Among the 113 deferrals, 89 guesses agreed with the edited model and 24 were wrong. Of the 1,626 edits that changed the original answer, 1,524 received a certificate.</p>
+<a class="filelink" href="files/phase-9/Phase_9_Budget_Results.csv" download><b>CSV</b><span>Phase_9_Budget_Results.csv</span><small>2.6 KB</small><span aria-hidden="true">↓</span></a>
+<h2 id="a-confident-looking-mistake">A confident-looking mistake</h2>
+<p>On split 1708, seed 2, the unedited model chose 12 for <code>12 + 1</code>. Its arithmetic was already wrong. We changed selected attention heads and asked which answer the edited model would choose. The head numbers start at zero.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Edited heads</th>
+<th style="text-align: right;">Terms used</th>
+<th style="text-align: right;">Forecast</th>
+<th style="text-align: right;">Smallest remaining lead</th>
+<th>Action</th>
+<th style="text-align: right;">Model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0, 1, 2</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">+0.811</td>
+<td>Certify</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>0, 2, 3</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">+1.912</td>
+<td>Certify</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="odd">
+<td>0, 1, 3</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">+1.598</td>
+<td>Certify</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td>0, 1, 2, 3</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">−1.005</td>
+<td>Defer</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the four-head edit, the answer stayed at 7 after every batch from 8 through 64. At 64 the lead over 4 was 1.575, but 4 could still gain up to 2.580. Subtracting gave <strong>−1.005</strong>. The rule deferred and the actual model chose 4. Counting repeated predictions as evidence of certainty would have failed here.</p>
+<p>Filter the cases file by <code>split_seed</code>, <code>seed</code>, <code>a</code> and <code>b</code>. The archive’s <code>paths.csv</code> records every batch through 64 so you can test another stopping rule.</p>
+<a class="filelink" href="files/phase-9/Phase_9_Replay_Cases.csv" download><b>CSV</b><span>Phase_9_Replay_Cases.csv</span><small>445.2 KB</small><span aria-hidden="true">↓</span></a>
+<h2 id="how-the-test-works">How the test works</h2>
+<p><strong>Training.</strong> Six one-block ReLU transformers learned addition modulo 17. On each of two new splits, 1708 and 1709, we held out 34 pairs in both orders and trained on 221 ordered examples. We used seeds 0, 1 and 2, four heads, 128 hidden units and 6,000 steps. Every run stayed in the analysis. Held-out arithmetic accuracy ranged from 0 to 56 correct out of 68. Splits can share pairs.</p>
+<p><strong>Forecast.</strong> Advance the first number’s two strongest Fourier components by one step. Measure the baseline, the four single-head substitutions and the six pairs. These 11 probes predict the sum of individual effects and pair interactions. Test the four triples and the all-head substitution separately for each held-out input. That gives 6 × 68 × 5 = 2,040 replays. The inputs, edits and models are related, so these counts are descriptive.</p>
+<p><strong>Rank and bound.</strong> Use the <a href="phase-8.html">Phase 8 residual intervals</a> to rank units by their possible effect, averaged over the five edits. Each omitted unit has a lower and upper residual, L and U. For rival c and forecast winner w, let D be the centered output weight for c minus the weight for w. The maximum possible gain of c is bounded by the sum of the larger endpoint products over omitted units.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>c</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>j</mi><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></munder><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>D</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><msub><mi>L</mi><mi>j</mi></msub><mo>,</mo><msub><mi>D</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><msub><mi>U</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>=</mo><munder><mo>min</mo><mrow><mi>c</mi><mo>≠</mo><mi>w</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>z</mi><mi>w</mi></msub><mo>−</mo><msub><mi>z</mi><mi>c</mi></msub><mo>−</mo><msub><mi>G</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G_c=\sum_{j\,\mathrm{omitted}}\max(D_{cj} L_j,D_{cj} U_j),\qquad s=\min_{c\ne w}(z_w-z_c-G_c).
+</annotation></semantics></math></p>
+<p><strong>Stop or defer.</strong> Here z is the current forecast. Certify the winner when the smallest remaining lead s exceeds 0.000000001. Otherwise add another batch if the cap allows it. Ranking and the stop test use weights, head outputs, probes and already selected corrections. We calculated the actual five target outputs only after both policies had recorded their forecasts. The proof assumes real arithmetic. The numerical margin is a precaution against rounding.</p>
+<p><strong>Checks.</strong> An independent NumPy implementation rebuilt the edits using trigonometric projections, enumerated head subsets and recomputed the bounds using interval centers and radii. It reproduced the primary decisions and aggregate counts across ten caps and both policies. The largest discrepancy in the tested remaining leads was below 0.000000000001. Retraining in the reference CPU environment reproduced all six sets of weights.</p>
+<h3 id="does-the-result-depend-on-the-model">Does the result depend on the model?</h3>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Split and seed</th>
+<th style="text-align: right;">Unedited sums correct / 68</th>
+<th style="text-align: right;">Mean early terms</th>
+<th style="text-align: right;">Mean fixed terms</th>
+<th style="text-align: right;">Certified / 340</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1708 · 0</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">22.66</td>
+<td style="text-align: right;">48.34</td>
+<td style="text-align: right;">331</td>
+</tr>
+<tr class="even">
+<td>1708 · 1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">21.28</td>
+<td style="text-align: right;">44.28</td>
+<td style="text-align: right;">329</td>
+</tr>
+<tr class="odd">
+<td>1708 · 2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">34.60</td>
+<td style="text-align: right;">60.68</td>
+<td style="text-align: right;">287</td>
+</tr>
+<tr class="even">
+<td>1709 · 0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">23.93</td>
+<td style="text-align: right;">56.07</td>
+<td style="text-align: right;">331</td>
+</tr>
+<tr class="odd">
+<td>1709 · 1</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">19.76</td>
+<td style="text-align: right;">55.96</td>
+<td style="text-align: right;">328</td>
+</tr>
+<tr class="even">
+<td>1709 · 2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">21.51</td>
+<td style="text-align: right;">45.79</td>
+<td style="text-align: right;">321</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both policies certified the same set on each model at 64. The model that failed every original sum still had 321 edited decisions we could certify. This measures faithfulness to the model. Arithmetic accuracy needs its own test.</p>
+<h2 id="what-this-tells-us-about-transparency">What this tells us about transparency</h2>
+<p><strong>Established methods.</strong> Activation patching lets us change selected internal signals. Interval arithmetic bounds omitted contributions. Selective prediction reports when the system has enough evidence to answer. <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/b5afe13494c825089b1e3944fdaba212-Abstract-Conference.html">Hadad, Katz and Bassan</a> study stronger guarantees over continuous regions and patches. <a href="https://proceedings.mlr.press/v306/anani26a.html">Anani and colleagues</a> ask whether a circuit’s membership survives changes to the discovery dataset.</p>
+<p><strong>What this experiment adds.</strong> In this model family a short explanation often settles the class while leaving large errors in the score vector. The result concerns the specified edits. We still inspect all 128 units to rank and bound them, use the full network for 11 probes and repeatedly check the margins. We counted exact correction terms per edit. Runtime savings, minimal circuits and human understanding remain untested.</p>
+<p><strong>Read the <a href="updates.html#review-2026-12-19">19 December research update</a></strong> for three recent papers on ranking stability, prompt distributions and reconstruction quality.</p>
+<h3 id="phase-9-milestone">Phase 9 milestone</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Reproduce 1,927 certificates, 113 deferrals and zero false certificates at 64.</label></li>
+<li><label><input type="checkbox" />Use the two term totals to calculate the 53.8% reduction.</label></li>
+<li><label><input type="checkbox" />Explain the incorrect four-head forecast for <code>12 + 1</code>.</label></li>
+<li><label><input type="checkbox" />Compare the two strict pass counts at 128 and explain why they differ.</label></li>
+</ul>
+<p><strong>Proposed Phase 10.</strong> Can we also certify all 17 scores? Bound each omitted score contribution and stop only when the winner is secure and every score error is below a chosen tolerance. Test 0.1, 0.01 and 0.0001 on new splits against the winner-only policy and fixed budgets. Measure corrections, coverage, deferrals and false score certificates by model and edit type before claiming a more complete explanation.</p>
+<p><a href="roadmap.html">Black-Box AI Research Roadmap</a></p>
+<div class="endnav"><a href="phase-8.html">← Phase 08</a><a href="downloads.html">All downloads →</a></div></article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

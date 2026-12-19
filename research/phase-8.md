@@ -103,7 +103,7 @@ Rank by the larger absolute endpoint, averaged across the five edits and multipl
 
 - [ ] Compare the two splits before making a claim about a better ranking.
 
-**Proposed Phase 9.** Start with eight corrections and add more only when the winner is uncertain. On a new split, compare this stopping rule with fixed budgets. Track average corrections, coverage, deferrals and false certificates without consulting the target scores to decide when to stop.
+**[Continue to Phase 9](phase-9.md).** Start with eight corrections and add more only when the winner is uncertain. On a new split, compare this stopping rule with fixed budgets. Track average corrections, coverage, deferrals and false certificates without consulting the target scores to decide when to stop.
 
 # Reading guide
 

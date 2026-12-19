@@ -167,6 +167,16 @@ Choose up to eight correction terms for each input before testing five edits. Co
 
 **Milestone.** Across six new models and 2,040 replays, the input-specific list certified 831 winners, up from 667 with the fixed list. All certified winners matched the model. The dynamic list made 113 errors across all forecasts versus 110 for the fixed list. Only 86 dynamic forecasts matched all 17 scores and the winner. The method still needs the full network for the initial measurements.
 
+# Phase 9  When can we stop correcting?
+
+[Phase 9 Adaptive Stopping Lab](phase-9.md) · [Research updates](updates.md)
+
+Start with eight corrections and add eight more only while a rival can still overtake the forecast winner. Compare this with a fixed budget using the same ranking. Hold out the outcomes of each three-head and four-head edit until both policies finish.
+
+**Milestone.** At a cap of 64, early stopping used 23.96 corrections per edit versus 51.85. Both policies certified the same 1,927 of 2,040 winners, deferred 113 times and issued zero false certificates. Early stopping reproduced the winner and all 17 scores in 152 cases versus 1,309 with the fixed budget.
+
+**Proposed Phase 10.** Require a certificate for the winner and a separate bound on the error in every score. Test three tolerances on new splits. Report correction counts and failures by model and edit.
+
 ## Established tools and open questions
 
 | What researchers can test | What remains open |

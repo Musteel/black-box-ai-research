@@ -98,5 +98,30 @@
     "url": "https://arxiv.org/abs/1705.08500",
     "title": "Selective Classification for Deep Neural Networks",
     "authors": "Geifman & El-Yaniv"
+  },
+  {
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/b5afe13494c825089b1e3944fdaba212-Abstract-Conference.html",
+    "title": "Formal Mechanistic Interpretability: Automated Circuit Discovery with Provable Guarantees",
+    "authors": "Hadad, Katz & Bassan · ICLR 2026"
+  },
+  {
+    "url": "https://proceedings.mlr.press/v306/anani26a.html",
+    "title": "Certified Circuits: Stability Guarantees for Mechanistic Circuits",
+    "authors": "Anani et al. · ICML 2026"
+  },
+  {
+    "url": "https://arxiv.org/abs/2611.30939",
+    "title": "Beyond Patching: Consistent Circuit Discovery via Gradient Spectral Analysis",
+    "authors": "Zhang et al. · November 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.20402",
+    "title": "CircuitPERTURB: certifying circuit claims in LLMs beyond their prompt set",
+    "authors": "Liu, Lu & Heng · December 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.21282",
+    "title": "Matryoshka Transcoders and Hierarchy Misalignment: When SAE Absorption Protection Does Not Transfer",
+    "authors": "Ngo & Nguyen · December 2026 · arXiv"
   }
 ]

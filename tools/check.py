@@ -22,7 +22,10 @@ class Links(HTMLParser):
         for key in ['src','href']:
             if key in attrs:self.links.append(attrs[key])
 pages={p:Links(p) for p in docs.glob('*.html')}
-assert len(pages)==20
+labs=sorted(int(p.stem.split('-')[1]) for p in docs.glob('phase-*.html'))
+assert labs==list(range(1,1+len(labs))) and len(labs)>=9
+assert len(pages)==5+2*len(labs)
+assert all(docs/f'{name}.html' in pages for name in ('index','papers','roadmap','updates','downloads'))
 n=0
 for p,doc in pages.items():
     assert doc.nheads==1,(p,doc.nheads)
@@ -52,8 +55,12 @@ for f,digest in expected.items():
         book=json.loads(read(f))
         assert not any(out.get('output_type')=='error' for c in book['cells'] for out in c.get('outputs',[])),f
     if f.suffix=='.csv':assert len(list(csv.reader(read(f).splitlines())))>1,f
-assert len(json.loads(read(root/'research/papers.json')))==20
-for i in range(1,9):
+sources=json.loads(read(root/'research/papers.json'))
+assert len(sources)>=25 and len({d['url'] for d in sources})==len(sources)
+assert all(d['url'] in pages[docs/'papers.html'].links for d in sources)
+assert 'PHASE9DATA' not in read(docs/'phase-9.html')
+for i in labs:
+    assert docs/f'notebook-{i}.html' in pages
     assert 'experiment' in pages[docs/f'phase-{i}.html'].ids
     assert (root/'research'/f'experiment-{i}.html').is_file()
 print(len(expected),'artifacts verified, including all notebook outputs and ZIP integrity checks')

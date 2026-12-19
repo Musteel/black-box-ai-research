@@ -28,7 +28,7 @@
 <div class="axes"><span>Input</span><span>Hidden layer</span><span>Class</span></div>
 <div class="live"><span>Toggle a bit or neuron</span><output id="current" aria-live="polite">Logit −8.145</output></div>
 </div></section>
-<section class="index" id="labs"><div class="sectionbar"><h2>Research labs <sup>08</sup></h2>
+<section class="index" id="labs"><div class="sectionbar"><h2>Research labs <sup>09</sup></h2>
 <div class="filter" role="group" aria-label="Filter research labs"><button data-filter="all" aria-pressed="true">All labs</button><button data-filter="basics" aria-pressed="false">Foundations</button><button data-filter="attention" aria-pressed="false">Transformers</button><button data-filter="verification" aria-pressed="false">Verification</button></div></div>
 <div class="lablist"><a class="labrow" href="phase-1.html" data-section="basics">
 <span class="num">01</span><span class="labname"><b>Reconstructing XOR</b><span>Trace four neurons through every possible input and ablation.</span></span><span class="hit"><b>64 / 64</b><span>scores reconstructed</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-2.html" data-section="basics">
@@ -38,9 +38,10 @@
 <span class="num">05</span><span class="labname"><b>Steering the answer</b><span>Advance two waves by one step and predict the resulting answer.</span></span><span class="hit"><b>95 / 204</b><span>answers moved by one</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-6.html" data-section="attention">
 <span class="num">06</span><span class="labname"><b>Attention circuits</b><span>Reconstruct how four attention heads interact in a squaring layer.</span></span><span class="hit"><b>19,992</b><span>replay tests passed</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-7.html" data-section="verification">
 <span class="num">07</span><span class="labname"><b>When ReLU gates switch</b><span>Follow the hidden switches that change the network’s scores.</span></span><span class="hit"><b>8.7%</b><span>strict passes before correction</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-8.html" data-section="verification">
-<span class="num">08</span><span class="labname"><b>How much can eight neurons explain?</b><span>Bound what omitted units can do to a predicted winner.</span></span><span class="hit"><b>831 / 2,040</b><span>winners certified</span></span><span class="go" aria-hidden="true">↗</span></a></div></section>
-<section class="spot"><div><div class="kicker"><i></i>Phase 08 &nbsp; / &nbsp; Result</div><h2>When can we trust a short explanation?</h2></div>
-<div><p>Eight corrections matched the model’s answer in 1,927 of 2,040 edits. In just 831 cases we could prove that the omitted corrections could never change the winner.</p>
-<a class="plain" href="phase-8.html#experiment">Explore the correction budget ↗</a></div></section></main>
+<span class="num">08</span><span class="labname"><b>How much can eight neurons explain?</b><span>Bound what omitted units can do to a predicted winner.</span></span><span class="hit"><b>831 / 2,040</b><span>winners certified</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-9.html" data-section="verification">
+<span class="num">09</span><span class="labname"><b>When can we stop correcting?</b><span>Check the winner after every eight corrections and stop when no rival can catch up.</span></span><span class="hit"><b>53.8%</b><span>fewer corrections</span></span><span class="go" aria-hidden="true">↗</span></a></div></section>
+<section class="spot"><div><div class="kicker"><i></i>Phase 09 &nbsp; / &nbsp; Result</div><h2>How soon is the winner clear?</h2></div>
+<div><p>Checking after every eight corrections certified the same 1,927 winners using 53.8% fewer terms. Stopping early left most of the scores unexplained.</p>
+<a class="plain" href="phase-9.html#experiment">Try early stopping ↗</a> &nbsp; <a class="plain" href="updates.html">Research updates ↗</a></div></section></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

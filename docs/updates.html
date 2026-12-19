@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research updates · Black-Box AI Research</title>
+<meta name="description" content="Experiments on neural network transparency, from XOR to attention circuits and certified predictions.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="current" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Reading notes &nbsp; / &nbsp; Evidence and open questions</div><h1>Research updates</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="index.html#labs">All labs ↗</a><a href="papers.html">Reading list ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#review-2026-12-19">Review 2026-12-19</a></div></div></aside><article class="prose"><h2 id="review-2026-12-19">Review 2026-12-19</h2>
+<p><strong>20 November–19 December 2026.</strong> This first review covers 30 days of new work on circuit discovery, causal interventions and explanation fidelity. Three papers suggest different ways to test what happens when an explanation appears to work. The results below come from the authors’ studies. <a href="phase-9.html">Phase 9</a> uses separate synthetic experiments.</p>
+<h3 id="does-the-choice-of-prompts-change-the-conclusion">Does the choice of prompts change the conclusion?</h3>
+<p><a href="https://arxiv.org/abs/2612.20402">Liu, Lu and Heng · CircuitPERTURB</a> · 13 December 2026 · arXiv preprint</p>
+<p>A head that matters most on one mix of prompts can lose that position on another. The authors check whether claims about component importance hold across prompt mixes allowed by aggregate logs. Their method can withhold an answer when the evidence is insufficient. A guarantee depends on the allowed mixes and on the comparison being made.</p>
+<p><strong>Project implication.</strong> Keep the head edits separate. As an exploratory check at cap 64, Phase 9 certified 372 of 408 all-head edits and 395 of 408 edits involving heads 1, 2 and 3. Giving those groups different weights would change the pooled rate. This comparison concerns model decisions, a different target from component importance.</p>
+<h3 id="can-we-rank-units-without-a-single-corrupted-example">Can we rank units without a single corrupted example?</h3>
+<p><a href="https://arxiv.org/abs/2611.30939">Zhang, Zhao, Min and Chen · Beyond Patching</a> · 23 November 2026 · arXiv preprint</p>
+<p>The authors use gradients across paraphrases to identify shared directions and rank units. They compare the method with patching approaches on twelve circuit-discovery tasks in two language models. Recovering familiar components on those tasks leaves open whether the same ranking predicts unfamiliar interventions.</p>
+<p><strong>Project implication.</strong> Compare a ranking learned from repeated formulations with the current bound-based ranking. Freeze both rankings before checking unseen edits and use the same correction budgets. This is a proposed control.</p>
+<h3 id="what-does-a-good-reconstruction-leave-out">What does a good reconstruction leave out?</h3>
+<p><a href="https://arxiv.org/abs/2612.21282">Ngo and Nguyen · Matryoshka Transcoders and Hierarchy Misalignment</a> · 14 December 2026 · arXiv manuscript reporting acceptance at NeurIPS 2026</p>
+<p>A transcoder predicts a feed-forward layer’s outputs from its inputs. In experiments on Gemma-2-2B, a nested feature hierarchy did not consistently preserve the expected advantage in separating broad features from narrower ones. The loss function influenced which features the hierarchy favored. Transfer to other architectures remains an open question.</p>
+<p><strong>Project implication.</strong> A convincing reconstruction on one measure can hide failures on another. Phase 10 should test both the winning label and the whole score vector. Even a perfect score reconstruction would leave the meaning of individual features open.</p>
+<h3 id="what-to-test-next">What to test next</h3>
+<p><a href="phase-9.html">Phase 9</a> shows that the winner can be secure long before all scores are reconstructed. The next experiment will test whether a tolerance on every score can be guaranteed while still saving corrections. Report the result by model and edit type, including failed cases. The <a href="papers.html">reading list</a> includes related work on formal verification and circuit stability.</p>
+</article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>
