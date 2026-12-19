@@ -1,3 +1,29 @@
+# Phase 10 supplement
+
+**19 December 2026 · Search window 20 November–19 December 2026.** The previous review already covered today. A second search of arXiv and scholarly web results found two additional papers within the same 30 days. Neither is known to have appeared since the first search. We checked titles, authors, versions and arXiv identifiers against the reading list and earlier review. We found no verified new independent replication of the Phase 10 test.
+
+We looked for work on mechanistic interpretability, circuit discovery, XAI, causal interventions, faithful explanations and verification. The results below come from the authors’ studies. The project tests a different model and task.
+
+## Does the replay itself work?
+
+[Soroosh Tayebi Arasteh, Andreas Maier and Daniel Truhn · CRISP](https://arxiv.org/abs/2612.29399) · 17 December 2026 · arXiv v1. The authors report acceptance at ICLR 2027. We reviewed the manuscript.
+
+At a short answer budget of 128 tokens, replaying an unmodified reasoning trace failed the authors’ validity check for 30 of 135 model and benchmark pairs. Another 26 failed the test of whether the intervention changed the recoverable answer. All 22 replay failures retested at 4,096 tokens passed the replay check. The setup itself can change what an experiment appears to show.
+
+**What changes here?** Check that the unedited replay reproduces the model before interpreting a head substitution. Then report whether the winner actually changed. In [Phase 10](phase-10.md) all original replays passed. The joint rule certified 586 of 1,768 edits that changed the winner and 201 of 272 that preserved it. This exploratory comparison of hidden activations does not replicate the reasoning-trace study or establish semantic validity.
+
+## What survives when we show only a few features?
+
+[Bill Kay, Bhaskarjit Sarmah and Stefano Pasquali · A Two-Axis Evaluation Metric for Trustworthiness in Sparse Autoencoders for Mechanistic Interpretability](https://arxiv.org/abs/2612.18644) · 11 December 2026 · arXiv v1 preprint
+
+A sparse autoencoder encodes a model activation using a small number of active features. The authors compared how well the full code reconstructed the activation with how well the features shown to a reader preserved a particular concept. In one example, reconstruction looked ordinary while the four displayed features carried about as much decodable information about that concept as four random features. The loss varied by concept.
+
+**What changes here?** Evaluate the short explanation on its own. Forecasting a winner, recovering all scores and showing a meaningful concept are three separate claims. Phase 10 tested the first two. A seeded random ranking is a proposed Phase 11 control. Even perfect score recovery leaves the concept question open.
+
+## Decision for the next experiment
+
+At the primary setting, 1,198 of 1,253 deferrals missed the empirical target. Better bounds alone have limited room to help at the current forecasts. [Phase 11 is proposed in the lab](phase-10.md). It will test which units we choose to correct. The earlier review below records the starting point for Phase 10.
+
 # Review 2026-12-19
 
 **20 November–19 December 2026.** This first review covers 30 days of new work on circuit discovery, causal interventions and explanation fidelity. Three papers suggest different ways to test what happens when an explanation appears to work. The results below come from the authors’ studies. [Phase 9](phase-9.md) uses separate synthetic experiments.

@@ -101,6 +101,6 @@ Both policies certified the same set on each model at 64. The model that failed 
 - [ ] Explain the incorrect four-head forecast for `12 + 1`.
 - [ ] Compare the two strict pass counts at 128 and explain why they differ.
 
-**Proposed Phase 10.** Can we also certify all 17 scores? Bound each omitted score contribution and stop only when the winner is secure and every score error is below a chosen tolerance. Test 0.1, 0.01 and 0.0001 on new splits against the winner-only policy and fixed budgets. Measure corrections, coverage, deferrals and false score certificates by model and edit type before claiming a more complete explanation.
+**[Continue to Phase 10](phase-10.md).** Can we also certify all 17 scores? Bound each omitted score contribution and stop only when the winner is secure and every score error is below a chosen tolerance. Test 0.1, 0.01 and 0.0001 on new splits against the winner-only policy and fixed budgets. Measure corrections, coverage, deferrals and false score certificates by model and edit type before claiming a more complete explanation.
 
 [Black-Box AI Research Roadmap](roadmap.md)

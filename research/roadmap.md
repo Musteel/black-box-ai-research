@@ -175,7 +175,15 @@ Start with eight corrections and add eight more only while a rival can still ove
 
 **Milestone.** At a cap of 64, early stopping used 23.96 corrections per edit versus 51.85. Both policies certified the same 1,927 of 2,040 winners, deferred 113 times and issued zero false certificates. Early stopping reproduced the winner and all 17 scores in 152 cases versus 1,309 with the fixed budget.
 
-**Proposed Phase 10.** Require a certificate for the winner and a separate bound on the error in every score. Test three tolerances on new splits. Report correction counts and failures by model and edit.
+# Phase 10  Can we certify every score?
+
+[Phase 10 Score Lab](phase-10.md) · [Research supplement](updates.md#phase-10-supplement)
+
+Test whether a short correction list can guarantee both the winner and all 17 centered scores. Compare three stopping rules at six caps and three tolerances on fresh splits.
+
+**Milestone.** At cap 64 and tolerance 0.0001 the joint rule certified 787 of 2,040 edits with zero false certificates and saved only 0.32% of correction terms versus the fixed budget. Of 1,253 deferrals, 1,198 missed the target on inspection. Raising the cap to 96 certified 1,673 edits.
+
+**Proposed Phase 11.** Rank the units separately for each edit. Compare with shared and seeded random rankings on new splits under identical caps and stopping rules. Measure actual score misses as well as certificate coverage.
 
 ## Established tools and open questions
 

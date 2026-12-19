@@ -1,0 +1,61 @@
+<div id="scores10">
+<style>
+#scores10{container-type:inline-size;font-variant-numeric:tabular-nums}
+#scores10 .options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+#scores10 .options label{position:relative;cursor:pointer;flex:1 0 42px;text-align:center}
+#scores10 .options input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#scores10 .options span{display:block;border:1px solid var(--line);border-radius:5px;padding:8px 0;font-weight:600}
+#scores10 input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#scores10 input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#scores10 label:hover span{border-color:var(--blue)}
+#scores10 .key{display:flex;gap:6px 18px;flex-wrap:wrap;margin:23px 0 12px;color:var(--dim)}
+#scores10 .key span:before{content:'';display:inline-block;width:.78em;height:.78em;margin-right:.45em;background:var(--viz-series-2)}
+#scores10 .key span:last-child:before{background:var(--viz-series-1)}
+#scores10 .head,#scores10 .row{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap}
+#scores10 .row{font-size:.92em;color:var(--dim)}
+#scores10 .method{padding:10px 0 14px;border-top:1px solid var(--line)}
+#scores10 .track{height:9px;background:var(--pale);border-radius:2px;overflow:hidden;margin:5px 0}
+#scores10 .bar{background:var(--viz-series-2);height:100%}
+#scores10 .score{background:var(--viz-series-1)}
+#scores10 output{display:block;margin:6px 0 10px;padding:14px;background:var(--paper);border-left:3px solid var(--blue);color:var(--ink)}
+#scores10 .fine{font-size:.9em;color:var(--dim)}
+@container(max-width:320px){#scores10 .options label{flex-basis:26%}}
+</style>
+<strong id="cap10label">Maximum corrections per edit</strong>
+<div class="options" role="radiogroup" aria-labelledby="cap10label" id="cap10"></div>
+<strong id="tol10label">Allowed error in each score</strong>
+<div class="options" role="radiogroup" aria-labelledby="tol10label" id="tol10"></div>
+<div class="key"><span>Winner certified</span><span>Winner and scores certified</span></div>
+<div id="methods10"></div>
+<output id="result10" aria-live="polite"></output>
+<div class="fine">Each full bar represents 2,040 edits. A strict match means the winner and scores passed after we revealed the model outputs. The controls select recorded results.</div>
+</div>
+<script>
+(()=>{
+ const table=PHASE10DATA;
+ const el=id=>document.getElementById(id);
+ const fmt=x=>x.toLocaleString('en-US');
+ const group=(id,options,value)=>{
+   el(id).innerHTML=options.map(x=>'<label><input type="radio" name="'+id+'" value="'+x+'" '+(x===value?'checked':'')+'><span>'+x+'</span></label>').join('');
+   el(id).addEventListener('change',draw);
+ };
+ const choice=id=>Number(el(id).querySelector('input:checked').value);
+ const bar=(n,total,cls)=>'<div aria-hidden="true" class="track"><div class="bar '+cls+'" style="width:'+100*n/total+'%"></div></div>';
+ function draw(){
+   const data=table[choice('cap10')][choice('tol10')];
+   el('methods10').innerHTML=[['joint','Stop on both'],['winner','Stop on winner'],['fixed','Fixed budget']].map(([key,title])=>{
+     const d=data[key];
+     return '<div class="method" data-rule="'+key+'"><div class="head"><strong>'+title+'</strong><span>'+(d.terms/d.n).toFixed(2)+' terms per edit</span></div>'+
+       bar(d.winner_cert,d.n,'')+bar(d.joint_cert,d.n,'score')+
+       '<div class="row"><span>'+fmt(d.winner_cert)+' winners · '+fmt(d.joint_cert)+' both</span><span>'+fmt(d.strict)+' strict matches</span></div></div>';
+   }).join('');
+   const {n,terms,joint_cert,deferred,strict}=data.joint;
+   const saving=(100*(1-terms/data.fixed.terms)).toFixed(2);
+   el('result10').textContent='The joint rule certifies '+(100*joint_cert/n).toFixed(1)+'% of edits and saves '+saving+'% of the fixed budget’s exact terms. '+
+    (deferred?fmt(strict-joint_cert)+' of '+fmt(deferred)+' deferred forecasts pass after inspection.':'All edits pass. No deferrals.');
+ }
+ group('cap10',[8,16,32,64,96,128],64);
+ group('tol10',[0.0001,0.01,0.1],0.0001);
+ draw();
+})();
+</script>

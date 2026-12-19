@@ -64,3 +64,42 @@ for i in labs:
     assert 'experiment' in pages[docs/f'phase-{i}.html'].ids
     assert (root/'research'/f'experiment-{i}.html').is_file()
 print(len(expected),'artifacts verified, including all notebook outputs and ZIP integrity checks')
+
+# Compare every Phase 10 dashboard setting with the aggregate results. Recount
+# the published case rows at the primary setting independently of the notebook.
+folder=docs/'files/phase-10'
+budget=folder/'Phase_10_Budget_Results.csv'
+cases=folder/'Phase_10_Replay_Cases.csv'
+with zipfile.ZipFile(folder/'Phase_10_Experiment.zip') as archive:
+    for f in (budget,cases,root/'research/run_phase10.py'):
+        assert archive.read(f.name)==f.read_bytes(),f
+dashboard=json.loads(re.search(r'const table=(\{.*\});',read(docs/'phase-10.html'))[1])
+rows=list(csv.DictReader(read(budget).splitlines()))
+policies={'fixed','winner','joint'}
+assert len(rows)==54
+assert {(r['cap'],r['tol'],r['policy']) for r in rows}=={
+    (cap,tol,p) for cap in ('8','16','32','64','96','128')
+    for tol in ('0.1','0.01','0.0001') for p in policies}
+for r in rows:
+    a=dashboard[r['cap']][r['tol']][r['policy']]
+    assert all(int(r[key])==value for key,value in a.items())
+    assert a['joint_cert']+a['deferred']==a['n']==2040
+    assert a['joint_cert']<=min(a['winner_cert'],a['strict'])
+    assert all(int(r[key])==0 for key in ('false_joint','false_score','false_win'))
+observed={key:Counter() for key in policies}
+seen=set()
+for r in csv.DictReader(read(cases).splitlines()):
+    identity=tuple(r[k] for k in ('policy','split_seed','seed','a','b','heads'))
+    assert identity not in seen and r['cap']=='64' and float(r['tol'])==0.0001
+    seen.add(identity)
+    win=float(r['slack'])>1e-9
+    scores=float(r['radius'])+1e-9<=0.0001
+    match=r['actual']==r['pred']
+    strict=match and float(r['worst'])<=0.0001
+    assert not win or match
+    assert not scores or float(r['worst'])<=0.0001
+    assert (r['joint_cert']=='True')==(win and scores)
+    observed[r['policy']].update(dict(n=1,terms=int(r['used']),winner_cert=win,
+        joint_cert=win and scores,strict=strict,deferred=not (win and scores)))
+assert all(dict(v)==dashboard['64']['0.0001'][key] for key,v in observed.items())
+print('Phase 10 verified across 54 settings and',len(seen),'primary case rows')

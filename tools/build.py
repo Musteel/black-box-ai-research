@@ -15,7 +15,8 @@ data=[
  ('Attention circuits','Transformers','Reconstruct how four attention heads interact in a squaring layer.','19,992','replay tests passed'),
  ('When ReLU gates switch','Activation patterns','Follow the hidden switches that change the network’s scores.','8.7%','strict passes before correction'),
  ('How much can eight neurons explain?','Verification','Bound what omitted units can do to a predicted winner.','831 / 2,040','winners certified'),
- ('When can we stop correcting?','Adaptive stopping','Check the winner after every eight corrections and stop when no rival can catch up.','53.8%','fewer corrections')]
+ ('When can we stop correcting?','Adaptive stopping','Check the winner after every eight corrections and stop when no rival can catch up.','53.8%','fewer corrections'),
+ ('Can we certify every score?','Score guarantees','Test whether a short explanation preserves the winner and all 17 scores.','787 / 2,040','joint certificates')]
 notes=[(SRC/('roadmap.md' if i==1 else f'phase-{i}.md')).read_text() for i in range(1,len(data)+1)]
 files={i:sorted((OUT/'files'/f'phase-{i}').iterdir(),key=lambda f:('.ipynb .zip .csv'.index(f.suffix),f.name)) for i in range(1,len(data)+1)}
 escape=html.escape
@@ -71,9 +72,9 @@ def overview():
 <section class="index" id="labs"><div class="sectionbar"><h2>Research labs <sup>{len(data):02}</sup></h2>
 <div class="filter" role="group" aria-label="Filter research labs"><button data-filter="all" aria-pressed="true">All labs</button><button data-filter="basics" aria-pressed="false">Foundations</button><button data-filter="attention" aria-pressed="false">Transformers</button><button data-filter="verification" aria-pressed="false">Verification</button></div></div>
 <div class="lablist">{rows()}</div></section>
-<section class="spot"><div><div class="kicker"><i></i>Phase 09 &nbsp; / &nbsp; Result</div><h2>How soon is the winner clear?</h2></div>
-<div><p>Checking after every eight corrections certified the same 1,927 winners using 53.8% fewer terms. Stopping early left most of the scores unexplained.</p>
-<a class="plain" href="phase-9.html#experiment">Try early stopping ↗</a> &nbsp; <a class="plain" href="updates.html">Research updates ↗</a></div></section>"""
+<section class="spot"><div><div class="kicker"><i></i>Phase 10 &nbsp; / &nbsp; Result</div><h2>How much do we know beyond the winner?</h2></div>
+<div><p>With up to 64 corrections we certified 1,767 winners. Only 787 edits also had every score guaranteed within 0.0001. The models got just 38 of 408 original sums right.</p>
+<a class="plain" href="phase-10.html#experiment">Compare score guarantees ↗</a> &nbsp; <a class="plain" href="updates.html">Research updates ↗</a></div></section>"""
 def md(s,notebook=False):
     # Pandoc parses Markdown tables and TeX. MathML is readable without a third-party service.
     s=s.replace('](updates.md','](updates.html')
@@ -104,6 +105,14 @@ def experiment(i):
             assert a['deferred']==b['deferred'] and a['n']==b['n']==2040
             results[cap]=[a,b]
         fragment=fragment.replace('PHASE9DATA',json.dumps(results))
+    if i==10:
+        table={}
+        with (OUT/'files/phase-10/Phase_10_Budget_Results.csv').open() as f:
+            for row in csv.DictReader(f):
+                settings=table.setdefault(row['cap'],{}).setdefault(row['tol'],{})
+                settings[row['policy']]={key:int(row[key]) for key in
+                    ('n','terms','winner_cert','joint_cert','strict','deferred')}
+        fragment=fragment.replace('PHASE10DATA',json.dumps(table))
     return fragment
 def widget(i):
     title=re.search(r'\[Interactive experiment · (.*?)\]',notes[i-1])[1]
@@ -201,7 +210,7 @@ Reproduce the seed-42 model. Predict all four scores, then test the effects of t
 **Milestone.** Use the unrounded weights to match all 64 scores within 0.00001. Record where a shorter explanation fails.
 
 # Phase 2  ''').replace('## Established tools and open questions','# Established tools and open questions')
-    roadmap=content('Black-Box AI Research Roadmap','Study plan &nbsp; / &nbsp; 01–09',article(overviewtext,1),0)
+    roadmap=content('Black-Box AI Research Roadmap',f'Study plan &nbsp; / &nbsp; 01–{len(data):02}',article(overviewtext,1),0)
     write('roadmap.html',banner('Roadmap','Roadmap',roadmap))
     for i,(name,topic,sub,*_) in enumerate(data,1):
         lab=first.replace('# Phase 1  Reconstructing XOR\n','').replace('## The experiment','# The experiment').replace('## When to move on','# When to move on') if i==1 else notes[i-1]
