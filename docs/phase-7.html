@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When ReLU gates switch · Black-Box AI Research</title>
+<meta name="description" content="Follow the hidden switches that change the network’s scores.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 07 &nbsp; / &nbsp; Activation patterns</div><h1>When ReLU gates switch</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-7.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-7/Phase_7_ReLU_Gates_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-7">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#what-changed-in-phase-7">What changed in Phase 7</a><a href="#how-much-does-a-correct-answer-tell-us">How much does a correct answer tell us?</a><a href="#why-the-rule-failed">Why the rule failed</a><a href="#reconstruct-the-scores-from-the-gates">Reconstruct the scores from the gates</a><a href="#what-we-can-claim">What we can claim</a><a href="#reading-guide">Reading guide</a></div></div></aside><article class="prose"><p><strong>Can we predict which answer a ReLU network will choose and explain every score behind that choice?</strong> The rule from Phase 6 predicted the winner in 95.2% of tests. It matched the winner and all 17 scores in just 8.7%. We recovered the missing terms by tracking which hidden units switched on or off. That calculation requires access to the model’s internals.</p>
+<blockquote>
+<p><strong>First 15 minutes</strong></p>
+<p>Try <code>max(0, −2.5 + x + y + z)</code> with the switches x, y and z set to 0 or 1. Turn on one switch, then two. Predict the result for all three before you calculate it. Run the first example in the notebook to check your answer. Then compare split 1705, seed 1 in the chart below.</p>
+</blockquote>
+<a class="filelink" href="files/phase-7/Phase_7_ReLU_Gates_Lab.ipynb" download><b>IPYNB</b><span>Phase_7_ReLU_Gates_Lab.ipynb</span><small>276.1 KB</small><span aria-hidden="true">↓</span></a>
+<p><strong>Run the experiment.</strong> Keep the notebook and the ZIP in the same folder. Leave the ZIP closed and run the cells in order on CPU. The archive contains all 12 sets of weights, the original test plan, training histories, splits and results. To train from scratch, set <code>CACHE = None</code> in the notebook. The reference run used Python 3.12 and PyTorch 2.8.</p>
+<a class="filelink" href="files/phase-7/Phase_7_Experiment.zip" download><b>ZIP</b><span>Phase_7_Experiment.zip</span><small>4.7 MB</small><span aria-hidden="true">↓</span></a>
+<h2 id="what-changed-in-phase-7">What changed in Phase 7</h2>
+<p>In the <a href="phase-6.html">Phase 6 Attention Circuits Lab</a>, each hidden unit squared its input. Here we replace that operation with ReLU. A unit passes a positive value unchanged and returns zero otherwise. We call the on or off decision its <strong>gate</strong>.</p>
+<p><strong>Keep the comparison fair.</strong> We paired six original models with six ReLU models. Each used four attention heads, 128 hidden units and 6,000 training steps. We kept both data splits and all three training seeds. Each split contained 221 training inputs and 68 held-out inputs, with reversed pairs kept together.</p>
+<p><strong>Change the first number.</strong> The task is addition on a clock numbered 0 to 16. Advance the two strongest Fourier waves in the first number’s learned representation by one step. Record the four attention heads before and after the edit. To replay a group of heads, substitute their edited outputs and leave the other heads alone.</p>
+<p><strong>Measure 11 settings for each held-out input.</strong> Record the unedited scores, four single-head edits and six pairs. For each pair, subtract both single-head scores and add the baseline back. This gives the extra contribution of that pair. Add those contributions to the baseline and the individual changes for the heads you want to test.</p>
+<p><strong>Predict five unseen settings.</strong> Test each of the four triples and the full four-head edit. Compare each forecast with the model’s actual response to that same edit. A strict pass requires the same winner and an error of at most 0.0001 on every score. We center the 17 scores, or logits, by subtracting their mean before comparing them.</p>
+<h2 id="how-much-does-a-correct-answer-tell-us">How much does a correct answer tell us?</h2>
+<p>Choose a model and a group of edits. Start with <strong>1705, seed 1</strong>. The rule matched all 340 winners, but only 96 predictions passed the score test. Select the four-head edit to see what happens when every head changes at once.</p>
+<section class="widget" id="experiment" aria-label="ReLU reconstruction across model and replay settings"><div class="kicker">Interactive lab &nbsp; / &nbsp; 07</div><h3>ReLU reconstruction across model and replay settings</h3><div id="phase7-gates" class="tabular-nums" role="group" aria-label="ReLU replay agreement by model and edit size">
+<style>
+#phase7-gates{container-type:inline-size}
+#phase7-gates .sample{margin:var(--font-size-base) 0 calc(.5 * var(--font-size-base));font-weight:500}
+#phase7-gates .lines{display:grid;gap:var(--font-size-base)}
+#phase7-gates .metric{display:grid;align-items:center;gap:calc(.75 * var(--font-size-base));grid-template-columns:14.5em minmax(0,1fr) 4.7em}
+#phase7-gates .axis{display:flex;justify-content:space-between}
+#phase7-gates .rail{width:100%;height:.85em;background:var(--muted)}
+#phase7-gates .value{text-align:right;font-weight:500}
+#phase7-gates .summary{margin-top:var(--font-size-base)}
+#phase7-gates .scale{margin-bottom:calc(.5 * var(--font-size-base))}
+@container(max-width:500px){
+ #phase7-gates .metric{grid-template-columns:minmax(0,1fr) 4.7em;gap:.32em}
+ #phase7-gates .rail{grid-row:2;grid-column:1/-1}
+ #phase7-gates .scale{display:none}
+}
+@media(prefers-reduced-motion:no-preference){#phase7-gates .moving rect{transition:width .18s ease}}
+</style>
+<div class="viz-controls">
+<label class="form-label">Split and training seed
+<select class="form-select" id="gate-model">
+<option value="all">All six ReLU models</option>
+<option value="1704-0">1704, seed 0</option>
+<option value="1704-1">1704, seed 1</option>
+<option value="1704-2">1704, seed 2</option>
+<option value="1705-0">1705, seed 0</option>
+<option value="1705-1">1705, seed 1</option>
+<option value="1705-2">1705, seed 2</option>
+</select></label>
+<label class="form-label">Edited heads
+<select class="form-select" id="gate-edits">
+<option value="all">Three or four</option>
+<option value="three">Three heads</option>
+<option value="four">All four heads</option>
+</select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="sample"></div>
+<div class="metric scale" aria-hidden="true"><span class="text-small text-muted">Agreement test</span><span class="axis text-small text-muted"><span>0%</span><span>50%</span><span>100%</span></span><span class="text-end text-small text-muted">Pass rate</span></div>
+<div class="lines"></div>
+<div class="summary text-small text-muted"></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById("phase7-gates");
+const pick=q=>root.querySelector(q);
+const model=pick("#gate-model"),size=pick("#gate-edits"),lines=pick(".lines");
+const data={"all":{"all":[2040,1942,178,183,2040],"three":[1632,1572,166,171,1632],"four":[408,370,12,12,408]},"1704-0":{"all":[340,323,9,9,340],"three":[272,263,9,9,272],"four":[68,60,0,0,68]},"1704-1":{"all":[340,314,37,37,340],"three":[272,258,37,37,272],"four":[68,56,0,0,68]},"1704-2":{"all":[340,303,7,7,340],"three":[272,248,7,7,272],"four":[68,55,0,0,68]},"1705-0":{"all":[340,328,25,28,340],"three":[272,265,25,28,272],"four":[68,63,0,0,68]},"1705-1":{"all":[340,340,96,98,340],"three":[272,272,84,86,272],"four":[68,68,12,12,68]},"1705-2":{"all":[340,334,4,4,340],"three":[272,266,4,4,272],"four":[68,68,0,0,68]}};
+const labels=["11 measurements · winner","11 measurements · strict","8 units corrected · strict","All units corrected · strict"];
+const ns="http://www.w3.org/2000/svg";
+const bars=labels.map((s,i)=>{
+ const line=document.createElement("div"),name=document.createElement("span"),value=document.createElement("span");
+ const track=document.createElementNS(ns,"svg"),bar=document.createElementNS(ns,"rect");
+ line.className="metric";name.textContent=s;value.className="value";
+ track.setAttribute("class","rail");track.setAttribute("aria-hidden","true");track.setAttribute("width","100%");
+ bar.setAttribute("height","100%");bar.setAttribute("fill",i===0?"var(--viz-series-2)":"var(--viz-series-1)");
+ track.appendChild(bar);line.appendChild(name);line.appendChild(track);line.appendChild(value);lines.appendChild(line);
+ return {value,bar};
+});
+const fmt=x=>x.toLocaleString("en-US");
+function render(){
+ const [n,...rates]=data[model.value][size.value];
+ pick(".sample").textContent=fmt(n)+" replay tests";
+ rates.forEach((v,i)=>{
+  const p=100*v/n;
+  bars[i].bar.style.width=p+"%";
+  bars[i].value.textContent=p.toFixed(1)+"%";
+ });
+ pick(".summary").textContent="11 measurements  ·  "+fmt(rates[0])+" matching winners  ·  "+fmt(rates[1])+" also passed all 17 scores";
+}
+function change(){lines.className="lines moving";render()}
+model.addEventListener("change",change);size.addEventListener("change",change);render();
+})();
+</script>
+</div>
+<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
+<p><strong>Why the answer can be misleading.</strong> A winner only has to stay above the other 16 scores. It can stay there even if its score changes substantially. A reconstruction can also repeat the model’s mistakes. On split 1704, seed 1, the model got zero of 68 original sums right, yet the rule matched 314 of its 340 edited decisions.</p>
+<h3 id="results-by-method">Results by method</h3>
+<p>Each row covers 2,040 tests across six models, 68 held-out inputs per model and five edits per input. The eight-unit method uses each model’s eight largest average contributions to the missing terms, selected on training inputs. The full correction uses all units. The last column shows the largest absolute error across all centered scores.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th style="text-align: right;">Winner matches</th>
+<th style="text-align: right;">Strict passes</th>
+<th style="text-align: right;">Worst error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Square, 11 measurements</td>
+<td style="text-align: right;">2,040</td>
+<td style="text-align: right;">2,040</td>
+<td style="text-align: right;">&lt; 10⁻¹²</td>
+</tr>
+<tr class="even">
+<td>ReLU, 11 measurements</td>
+<td style="text-align: right;">1,942</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">15.898</td>
+</tr>
+<tr class="odd">
+<td>ReLU, eight units corrected</td>
+<td style="text-align: right;">1,949</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">15.714</td>
+</tr>
+<tr class="even">
+<td>ReLU, all units corrected</td>
+<td style="text-align: right;"><strong>2,040</strong></td>
+<td style="text-align: right;"><strong>2,040</strong></td>
+<td style="text-align: right;"><strong>&lt; 10⁻¹²</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The model results file separates arithmetic accuracy on the original inputs from agreement after editing. Each test split contains 34 unordered pairs and their reversals. Treat the repeated measurements as descriptive comparisons.</p>
+<a class="filelink" href="files/phase-7/Phase_7_Model_Results.csv" download><b>CSV</b><span>Phase_7_Model_Results.csv</span><small>1.1 KB</small><span aria-hidden="true">↓</span></a>
+<h2 id="why-the-rule-failed">Why the rule failed</h2>
+<p>With a square, expanding the combined head signals gives individual and pair terms. With ReLU, three changes together can activate a unit that stayed silent in all 11 measurements. In the opening exercise, every single and pair gives zero. The triple gives <strong>0.5</strong>. A unit that always returns zero would have given exactly the same 11 measurements.</p>
+<h3 id="trace-the-largest-error">Trace the largest error</h3>
+<p>Open notebook section 6 and find <code>3 + 2</code> on split 1704, seed 2. The original model picked 1. With all four heads edited, the rule predicted <strong>16</strong> and the model chose <strong>15</strong>. For comparison, actually changing the first operand to 4 would give the correct sum 6. The intervention changes only two waves in its representation.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Candidate</th>
+<th style="text-align: right;">Forecast</th>
+<th style="text-align: right;">Correction</th>
+<th style="text-align: right;">Measured score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.7206</td>
+<td style="text-align: right;">−15.8981</td>
+<td style="text-align: right;">−14.1775</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">−1.4012</td>
+<td style="text-align: right;">+13.5667</td>
+<td style="text-align: right;"><strong>12.1654</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td style="text-align: right;"><strong>16.0960</strong></td>
+<td style="text-align: right;">−11.5490</td>
+<td style="text-align: right;">4.5470</td>
+</tr>
+</tbody>
+</table></div>
+<p>The largest score error was on candidate 1. Unit 124 contributed −0.80 of the −15.90 correction. In total, 51 units changed state between the original and the final replay. Counting the contributing singles and pairs as well raised that number to 103.</p>
+<p><strong>Check intermediate steps.</strong> In 25 failed tests the final active units were exactly the same as at the start. Some units had switched in the measurements used to make the forecast. All 61 cases with no switch anywhere in the relevant measurements or final replay passed.</p>
+<p><strong>Check your result on <code>7 + 1</code>.</strong> On split 1705, seed 1, unit 67 started at −0.1297. Editing heads 1 and 2 brought it to +0.1450. Adding head 3 took it back to −0.1278. The unit was off at both ends, yet the pair measurement included its output. Across all units the forecast still chose 8, while the score for candidate 7 was off by 1.2673.</p>
+<p>Find these cases in the replay file. Filter for <code>final_switches == 0</code> and <code>pair_max &gt; 0.0001</code>, then compare <code>any_switches</code> and <code>signed_correction</code>. Sort by <code>pair_max</code> from largest to smallest to find the biggest misses.</p>
+<a class="filelink" href="files/phase-7/Phase_7_ReLU_Cases.csv" download><b>CSV</b><span>Phase_7_ReLU_Cases.csv</span><small>367.5 KB</small><span aria-hidden="true">↓</span></a>
+<h2 id="reconstruct-the-scores-from-the-gates">Reconstruct the scores from the gates</h2>
+<p>Let u₀ be one unit’s original input and tᵢ the change from editing head i alone. Set aᵢ to 0 for an original head, 1 for an edited head or a fraction to mix the two. The gate g is 1 for a positive input and 0 otherwise.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>u</mi><mn>0</mn></msub><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><msub><mi>a</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>𝟏</mn><mrow><mo stretchy="true" form="prefix">[</mo><mi>u</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+u=u_0+\sum_{i=1}^{4}a_i t_i,\qquad g(u)=\mathbf{1}[u&gt;0]
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ReLU</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>u</mi><mo>+</mo><mn>𝟏</mn><mrow><mo stretchy="true" form="prefix">[</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mi>g</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>u</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>u</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">
+\operatorname{ReLU}(u)=g(u_0)u+\mathbf{1}[g(u)\ne g(u_0)]\,|u|
+</annotation></semantics></math></p>
+<p>First keep the original gate fixed. If the gate switches, add the magnitude of the new input. For example, an active unit that moves to −2 would give −2 with its gate fixed. Adding 2 brings it back to zero. Project the corrected units back into the model, add the signal that bypasses the hidden layer, then apply the output weights and center the 17 scores.</p>
+<p><strong>Control experiment.</strong> Forcing every gate to stay in its original state for both measurements and targets restored 2,040 of 2,040 strict passes for the old rule. This changes the network. The full correction in the table keeps the real gates free to switch.</p>
+<p><strong>Broader check.</strong> We tested 16 on/off combinations and 33 fractional mixtures on each of 408 held-out model inputs. The formula matched the winner and scores in <strong>19,992 of 19,992</strong> tests. The largest score error was below 0.0000000000001. A separate NumPy calculation agreed in all 84,966 checks across the full 289-input domain, including the training inputs and previously tested settings.</p>
+<h3 id="can-we-ignore-some-switches">Can we ignore some switches?</h3>
+<p><strong>Exploratory result.</strong> Add every negative head change to u₀ to get the lowest possible input. Add every positive change to u₀ to get the highest. If the minimum is positive, the unit always passes its input. If the maximum is zero or lower, it always outputs zero.</p>
+<p>Only <strong>54 of 128 units on average</strong> could switch over the full range of mixtures for a given input. The count ranged from 0 to 127. Always-active units still contribute to the linear part, and the set of possible switches depends on the input.</p>
+<h2 id="what-we-can-claim">What we can claim</h2>
+<p><strong>Established methods.</strong> ReLU is linear within a fixed activation pattern. Replaying internal states lets us test what a model does under a specified intervention. The formula explains the computation from four known head outputs through the hidden layer to the scores in these networks.</p>
+<p><strong>Open research questions.</strong> Can a person use a short explanation to predict unfamiliar edits? Can we infer the algorithm learned by the attention heads or extend the result to deeper networks? Matching the scores alone leaves these questions open.</p>
+<h3 id="phase-7-milestone">Phase 7 milestone</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />Reproduce 178 strict passes for the original rule on ReLU and 2,040 with all corrections.</label></p></li>
+<li><p><label><input type="checkbox" />Explain how the triple in the opening exercise can surprise a rule that has seen every pair.</label></p></li>
+<li><p><label><input type="checkbox" />Find a missed score with no final switch and identify which intermediate measurement changed a unit’s state.</label></p></li>
+<li><p><label><input type="checkbox" />Ask a peer to predict four new edits in ten minutes. Record the predictions and where the explanation became difficult to follow.</label></p></li>
+</ul>
+<p><strong>Proposed Phase 8.</strong> Give the explanation a budget of eight units per input. Choose them using the bounds above before seeing the target scores. Compare them with the fixed eight on a new split. Report score error, incorrect winners and how often the remaining uncertainty is too large to guarantee a winner.</p>
+<h2 id="reading-guide">Reading guide</h2>
+<ul>
+<li><p><a href="https://arxiv.org/abs/1402.1869">Montúfar et al. · On the Number of Linear Regions of Deep Neural Networks</a> explains how activation patterns divide inputs into regions.</p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> connects Fourier features with modular addition.</p></li>
+<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a> examines how the intervention and evaluation metric affect the conclusions.</p></li>
+<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a> explores how different algorithms can solve the same task.</p></li>
+</ul>
+<p><a href="roadmap.html">Black-Box AI Research Roadmap</a></p>
+<div class="endnav"><a href="phase-6.html">← Phase 06</a><a href="phase-8.html">Phase 08 →</a></div></article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

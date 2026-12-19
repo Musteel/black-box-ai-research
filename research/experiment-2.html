@@ -1,0 +1,61 @@
+<div id="xor-phase2" role="group" aria-label="Bit contributions to each prediction">
+<style>
+#xor-phase2 {font-variant-numeric:tabular-nums;color:var(--foreground,CanvasText);container-type:inline-size}
+#xor-phase2 .choice {display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+#xor-phase2 .line {display:grid;grid-template-columns:4em minmax(0,1fr) 5.3em;column-gap:.6em;align-items:center}
+#xor-phase2 .key {display:flex;justify-content:space-between}
+#xor-phase2 .track {position:relative;background:var(--muted,color-mix(in srgb, CanvasText 9%, transparent));height:.86em}
+#xor-phase2 .track:after {content:"";position:absolute;inset:-.14em auto -.14em 50%;width:1px;background:var(--muted-foreground,CanvasText)}
+#xor-phase2 .measure {position:absolute;inset-block:0;background:var(--viz-series-1,Highlight)}
+#xor-phase2 .numeric {text-align:right}
+#xor-phase2 .rows {display:grid;gap:.45em}
+#xor-phase2 .method {font-weight:500;margin-top:.4em}
+#xor-phase2 .scale {margin-top:1em}
+@media (prefers-reduced-motion:no-preference) {#xor-phase2 .measure {transition:width .18s ease,left .18s ease}}
+</style>
+<div class="choice">
+<label class="form-label">Input
+<select class="form-select" aria-label="XOR input"><option value="0">00</option><option value="1" selected>01</option><option value="2">10</option><option value="3">11</option></select>
+</label>
+<span class="outcome" aria-live="polite"></span>
+</div>
+<div class="line scale text-small"><span>Bit</span><span class="key"><span>−18</span><span>0</span><span>+18</span></span><span class="numeric">Logits</span></div>
+<div class="rows" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function(){
+const root=document.getElementById("xor-phase2");
+const choice=root.querySelector("select");
+const result=root.querySelector(".outcome");
+const rows=root.querySelector(".rows");
+const scores=[-8.144961274039122,7.9991258022073275,7.695593103046633,-7.828239961311684];
+const values=[[[-3.9617871709672814,-4.1135535205476295],[3.95519286418391,4.1135535205476295],[3.961787170967282,3.803426514603563],[-3.95519286418391,-3.803426514603563]],[[0,0],[0,16.14408707624645],[15.840554377085756,0],[0.006594306783371806,0.31012700594406617]],[[0,0],[0,16.14408707624645],[15.840554377085757,0],[-10.237189321707145,10.553910634434583]],[[10.237189321707145,-10.553910634434583],[15.827365763519012,0],[0,15.523833064358318],[0,0]]];
+const names=["SHAP · uniform background","SHAP · reference 00","Integrated Gradients · from 00","Integrated Gradients · from 11"];
+function make(where,cl,text=""){const el=document.createElement("div");el.className=cl;el.textContent=text;where.appendChild(el);return el}
+function signed(x){return Math.abs(x)<.0005?"0":(x>0?"+":"−")+Math.abs(x).toFixed(3)}
+const bars=names.map((name,j)=>{
+  make(rows,"method",name);
+  return ["First","Second"].map(bit=>{
+    const row=make(rows,"line");
+    make(row,"",bit);
+    const track=make(row,"track");
+    track.setAttribute("aria-hidden","true");
+    const bar=make(track,"measure");
+    const val=make(row,"numeric");
+    return {bar,val};
+  });
+});
+function show(){
+  const i=Number(choice.value);
+  result.textContent="Logit "+signed(scores[i])+" · Class "+Number(scores[i]>=0);
+  bars.forEach((group,j)=>group.forEach(({bar,val},k)=>{
+    const x=values[j][i][k];
+    val.textContent=signed(x);
+    bar.style.width=Math.abs(x)/36*100+"%";
+    bar.style.left=(50+Math.min(x,0)/36*100)+"%";
+  }));
+}
+show();
+choice.addEventListener("change",show);
+})();
+</script>
+</div>

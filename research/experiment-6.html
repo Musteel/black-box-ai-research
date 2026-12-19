@@ -1,0 +1,90 @@
+<div id="circuit-replay" class="tabular-nums" role="group" aria-label="Compare head replays against the full edit">
+<style>
+#circuit-replay{container-type:inline-size;color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums}
+#circuit-replay .options{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
+#circuit-replay .subhead{margin:1em 0 .45em;font-weight:500}
+#circuit-replay .fields{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
+#circuit-replay .line{display:grid;grid-template-columns:12em minmax(0,1fr) 4.2em;column-gap:.7em;align-items:center}
+#circuit-replay .name{overflow-wrap:anywhere}
+#circuit-replay .bars{display:grid;gap:.72em}
+#circuit-replay .track{height:.82em;background:var(--muted,color-mix(in srgb,CanvasText 10%,transparent))}
+#circuit-replay .fill{height:100%;background:var(--viz-series-1,Highlight)}
+#circuit-replay .control{background:var(--muted-foreground,GrayText)}
+#circuit-replay .custom{background:var(--viz-series-2,Highlight)}
+#circuit-replay .end{text-align:right}
+#circuit-replay .ticks{display:flex;justify-content:space-between}
+#circuit-replay .detail{margin-top:1em}
+@container(max-width:500px){#circuit-replay .line{grid-template-columns:8.5em minmax(0,1fr) 3.8em;column-gap:.45em}}
+@media(prefers-reduced-motion:no-preference){#circuit-replay .fill{transition:width .16s ease}}
+</style>
+<div class="options">
+<label class="form-label">Split and seed<br>
+<select class="form-select" id="replay-model" aria-label="Split and training seed">
+<option value="0">1704 · Seed 0</option>
+<option value="1">1704 · Seed 1</option>
+<option value="2">1704 · Seed 2</option>
+<option value="3">1705 · Seed 0</option>
+<option value="4">1705 · Seed 1</option>
+<option value="5">1705 · Seed 2</option>
+</select></label>
+<label class="form-label">Test examples<br>
+<select class="form-select" id="replay-group" aria-label="Set of test examples">
+<option value="0">All cases</option>
+<option value="1">Changed answers</option>
+</select></label>
+</div>
+<div class="subhead">Heads to copy in your replay</div>
+<div class="fields">
+<label class="form-check"><input class="form-check-input" id="replay-h0" type="checkbox" checked><span class="form-check-label">H0</span></label>
+<label class="form-check"><input class="form-check-input" id="replay-h1" type="checkbox" checked><span class="form-check-label">H1</span></label>
+<label class="form-check"><input class="form-check-input" id="replay-h2" type="checkbox"><span class="form-check-label">H2</span></label>
+<label class="form-check"><input class="form-check-input" id="replay-h3" type="checkbox"><span class="form-check-label">H3</span></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="subhead sample"></div>
+<div class="line text-small text-muted"><span>Replay</span><span class="ticks"><span>0%</span><span>100%</span></span><span class="end">Matches</span></div>
+<div class="bars"></div>
+<div class="detail"></div>
+</div>
+<script>
+(function(){
+const root=document.getElementById("circuit-replay");
+const get=s=>root.querySelector(s);
+const pick=get("#replay-model"),group=get("#replay-group");
+const boxes=[0,1,2,3].map(i=>get("#replay-h"+i));
+const data=[{"n":[68,18],"left":1,"right":8,"pair":9,"triple":13,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[50,0],[52,4],[52,2],[55,6],[50,1],[53,7],[53,4],[57,10],[54,6],[56,7],[59,9],[61,11],[53,6],[62,14],[59,9],[68,18]]},{"n":[68,68],"left":1,"right":4,"pair":5,"triple":7,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[0,0],[3,3],[0,0],[14,14],[3,3],[12,12],[12,12],[32,32],[0,0],[6,6],[3,3],[23,23],[23,23],[39,39],[36,36],[68,68]]},{"n":[68,68],"left":1,"right":2,"pair":3,"triple":11,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[0,0],[2,2],[5,5],[14,14],[5,5],[14,14],[16,16],[33,33],[3,3],[10,10],[15,15],[32,32],[16,16],[34,34],[32,32],[68,68]]},{"n":[68,61],"left":1,"right":4,"pair":5,"triple":7,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[7,0],[23,20],[20,16],[42,38],[25,19],[47,40],[40,35],[64,57],[16,10],[33,31],[28,25],[46,43],[38,32],[59,53],[45,41],[68,61]]},{"n":[68,59],"left":1,"right":2,"pair":3,"triple":7,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[9,0],[27,21],[28,21],[54,46],[8,1],[30,24],[33,28],[61,54],[10,1],[31,25],[30,22],[56,47],[8,1],[33,27],[37,30],[68,59]]},{"n":[68,67],"left":4,"right":8,"pair":12,"triple":13,"labels":["Original","H0","H1","H0 + H1","H2","H0 + H2","H1 + H2","H0 + H1 + H2","H3","H0 + H3","H1 + H3","H0 + H1 + H3","H2 + H3","H0 + H2 + H3","H1 + H2 + H3","H0 + H1 + H2 + H3"],"counts":[[1,0],[2,1],[1,0],[2,1],[15,15],[20,20],[18,18],[27,27],[17,17],[24,24],[21,21],[30,29],[36,36],[53,53],[45,45],[68,67]]}];
+function add(parent,k,t=""){
+ const el=document.createElement("div");
+ el.className=k;
+ el.textContent=t;
+ parent.appendChild(el);
+ return el;
+}
+const bars=["control","","","","control","","custom"].map(kind=>{
+ const row=add(get(".bars"),"line");
+ const name=add(row,"name");
+ const track=add(row,"track");
+ track.setAttribute("aria-hidden","true");
+ return {name,fill:add(track,"fill "+kind),num:add(row,"end")};
+});
+function update(){
+ const m=data[Number(pick.value)];
+ const index=Number(group.value);
+ const n=m.n[index];
+ const mask=boxes.reduce((v,box,i)=>v+(box.checked?2**i:0),0);
+ const ids=[0,m.left,m.right,m.pair,15-m.pair,m.triple,mask];
+ const names=["Original",m.labels[m.left]+" alone",m.labels[m.right]+" alone","Pair "+m.labels[m.pair],"Other "+m.labels[15-m.pair],"Triple "+m.labels[m.triple],"Your replay"];
+ get(".sample").textContent="Agreement with the full edit · "+n+" cases";
+ bars.forEach((b,j)=>{
+    const count=m.counts[ids[j]][index];
+    b.name.textContent=names[j];
+    b.num.textContent=count+"/"+n;
+    b.fill.style.width=(100*count/n)+"%";
+ });
+ get(".detail").textContent="Your replay · "+m.labels[mask]+" · "+(100*m.counts[mask][index]/n).toFixed(1)+"% agreement";
+}
+[pick,group,...boxes].forEach(el=>el.addEventListener("change",update));
+update();
+})();
+</script>
+</div>

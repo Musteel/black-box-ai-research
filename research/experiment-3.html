@@ -1,0 +1,65 @@
+<div id="phase3-patches" role="group" aria-label="Explore the five-bit activation patching experiment">
+<style>
+#phase3-patches {color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums;container-type:inline-size}
+#phase3-patches .choices {display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+#phase3-patches .caption {margin:1em 0 .4em;font-weight:500}
+#phase3-patches .row {display:grid;grid-template-columns:8em minmax(0,1fr) 5.2em;column-gap:.6em;align-items:center}
+#phase3-patches .values {display:grid;gap:.7em}
+#phase3-patches .scale {display:flex;justify-content:space-between}
+#phase3-patches .track {position:relative;background:var(--muted,color-mix(in srgb, CanvasText 9%, transparent));height:.88em}
+#phase3-patches .track:after {content:"";position:absolute;inset:-.2em auto -.2em 50%;width:1px;background:var(--muted-foreground,CanvasText)}
+#phase3-patches .bar {position:absolute;inset-block:0;background:var(--viz-series-1,Highlight)}
+#phase3-patches .forecast {background:var(--viz-series-2,GrayText)}
+#phase3-patches .num {text-align:right}
+#phase3-patches .note {margin-top:1em}
+@container(max-width:420px){#phase3-patches .row {grid-template-columns:6.5em minmax(0,1fr) 4.5em;column-gap:.4em}}
+@media(prefers-reduced-motion:no-preference){#phase3-patches .bar {transition:width .18s ease,left .18s ease}}
+</style>
+<div class="choices">
+<label class="form-label">Training seed<select class="form-select" aria-label="Training seed" id="p3-seed"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+<label class="form-label">Input pair<select class="form-select" aria-label="Pair number" id="p3-pair"><option value="0">1</option><option value="1" selected>2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option></select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="caption"></div>
+<div class="values">
+<div class="row text-small"><span>Score</span><span class="scale"><span class="lo"></span><span>0</span><span class="hi"></span></span><span class="num">Logit</span></div>
+</div>
+<div class="note"></div>
+</div>
+<script>
+(function(){
+const root=document.getElementById("phase3-patches");
+const select=s=>root.querySelector(s);
+const seed=select("#p3-seed"),pair=select("#p3-pair");
+const data=[["00000","00100",8.912270635077,-5.338418080498,8.430105719232,-10.011685565149,8.915215659361,"H7 H10 H14 H15"],["00101","01101",-8.648147861277,11.312433550284,-2.385342793371,8.964673038031,-8.64679158934,"H7 H10 H14 H15"],["01111","01011",9.325534016347,-11.312433550284,-10.834316647665,-8.593809935232,9.324156880416,"H7 H10 H14 H15"],["01010","11010",-8.529449321657,11.312433550284,7.116271625257,9.488036864292,-8.53044233907,"H7 H10 H14 H15"],["11000","11100",8.23358384487,-12.649941489662,0.293258944915,-7.883437421194,8.234610758812,"H7 H10 H14 H15"],["11101","10101",-8.298970842239,12.649941489662,9.253769494234,7.978410597692,-8.296334615332,"H7 H10 H14 H15"],["10111","10011",8.743872716506,-11.312433550284,-3.283233517692,-8.243352961224,8.742392338764,"H7 H10 H14 H15"],["10010","00010",-10.316590919224,5.338418080498,-9.164917154429,8.692642720887,-10.317211423128,"H7 H10 H14 H15"],["00000","00100",9.617680929483,-7.438863632714,-1.775345073769,-9.120702278463,9.715914820599,"H1 H5 H9 H15"],["00101","01101",-8.818091931646,7.499501088648,2.672692785183,9.415122403024,-8.816982972585,"H1 H5 H9 H15"],["01111","01011",8.848393770675,-7.499501088648,8.849977907276,-8.011530001168,8.848393770675,"H1 H5 H9 H15"],["01010","11010",-8.45415359522,7.499501088648,-8.45415359522,8.354722546298,-8.45415359522,"H1 H5 H9 H15"],["11000","11100",9.744647795666,-12.569957602252,-2.763098177412,-9.002312581541,9.745413022606,"H1 H5 H9 H15"],["11101","10101",-9.63831111748,12.569957602252,3.863468158019,9.453010226411,-7.812903444862,"H1 H5 H9 H15"],["10111","10011",10.817813307073,-7.499501088648,-1.050919551748,-10.85662382886,10.715747439872,"H1 H5 H9 H15"],["10010","00010",-9.089009884451,7.438863632714,3.509796704307,10.896315475935,-9.089009884451,"H1 H5 H9 H15"],["00000","00100",9.134743315828,-9.185917512011,-6.572241582742,-10.589564886283,9.134731514824,"H4 H5 H9 H15"],["00101","01101",-8.765902025929,7.672587157228,9.414425958473,9.227529158008,-8.764003615531,"H4 H5 H9 H15"],["01111","01011",9.217182933738,-7.672587157228,3.511441306614,-9.319098918408,9.364779816387,"H4 H5 H9 H15"],["01010","11010",-9.265633580445,7.672587157228,-4.352144551127,9.021756142376,-9.266644443619,"H4 H5 H9 H15"],["11000","11100",8.859732029346,-6.661320658826,-0.774334084304,-9.510194332273,8.711503105949,"H4 H5 H9 H15"],["11101","10101",-9.080665586333,6.661320658826,-9.232204665323,8.780937451985,-9.080665586333,"H4 H5 H9 H15"],["10111","10011",9.678045515068,-7.672587157228,9.678045515068,-8.7709049308,9.678045515068,"H4 H5 H9 H15"],["10010","00010",-11.10368091703,9.185917512011,-3.000943069299,9.586233231995,-11.105701479387,"H4 H5 H9 H15"],["00000","00100",7.892983655718,-13.752686044677,-8.573195392519,-10.596704902726,7.891482835082,"H5 H9 H11 H15"],["00101","01101",-8.312216012562,5.787914958594,3.835023663743,9.023551418185,-8.311383331315,"H5 H9 H11 H15"],["01111","01011",9.474811360159,-5.787914958594,2.474589103385,-8.30313399098,9.474882193812,"H5 H9 H11 H15"],["01010","11010",-8.533918045386,5.787914958594,-4.370449496282,8.338645619738,-8.425503115222,"H5 H9 H11 H15"],["11000","11100",8.606452733321,-10.71173245199,-2.786101648912,-8.412497488562,8.459506011232,"H5 H9 H11 H15"],["11101","10101",-8.353824816968,10.71173245199,-1.658744517503,8.263788369255,-8.462122631329,"H5 H9 H11 H15"],["10111","10011",9.537925670328,-5.787914958594,8.505857464016,-8.438265056123,9.686051334774,"H5 H9 H11 H15"],["10010","00010",-10.696941030747,13.752686044677,2.297408020521,8.375170561323,-10.588526100583,"H5 H9 H11 H15"],["00000","00100",9.393902161283,-8.88860457987,0.314025269845,-9.079897880937,9.705297228729,"H2 H8 H9 H11"],["00101","01101",-9.168123397113,6.013404418687,-3.443131103671,9.15455404045,-8.933205098388,"H2 H8 H9 H11"],["01111","01011",9.667261988695,-6.013404418687,1.227863125842,-9.018646421107,9.555455136282,"H2 H8 H9 H11"],["01010","11010",-9.145211608984,6.013404418687,-1.962327465594,9.346015228804,-9.145211608984,"H2 H8 H9 H11"],["11000","11100",8.81210637614,-9.572005047465,1.410545205379,-9.069543844142,8.812191923169,"H2 H8 H9 H11"],["11101","10101",-9.452020242912,9.572005047465,2.889665361647,8.792540257287,-9.453014745606,"H2 H8 H9 H11"],["10111","10011",9.308683809231,-6.013404418687,4.367650419768,-9.452769289131,9.308683809231,"H2 H8 H9 H11"],["10010","00010",-9.166035105417,8.88860457987,-4.119117187744,9.502163431187,-9.165023018961,"H2 H8 H9 H11"]];
+const vals=r=>[r[2],r[2]+r[3],r[4],r[5],r[6]];
+const lim=Math.ceil(Math.max(...data.flatMap(vals).map(Math.abs)))+1;
+select(".lo").textContent="−"+lim;
+select(".hi").textContent="+"+lim;
+function add(where,cl,text=""){const el=document.createElement("div");el.className=cl;el.textContent=text;where.appendChild(el);return el}
+function signed(n){return Math.abs(n)<.0005?"0":(n>0?"+":"−")+Math.abs(n).toFixed(3)}
+const bars=["Recipient","Forecast","Patched","Donor","Distractor"].map((name,k)=>{
+  const row=add(select(".values"),"row");
+  add(row,"",name);
+  const tr=add(row,"track");
+  tr.setAttribute("aria-hidden","true");
+  return {bar:add(tr,k===1?"bar forecast":"bar"),number:add(row,"num")};
+});
+function update(){
+  const r=data[8*Number(seed.value)+Number(pair.value)],v=vals(r);
+  select(".caption").textContent=r[0]+" → "+r[1]+"  ·  "+r[7];
+  bars.forEach(({bar,number},i)=>{
+    const x=v[i];
+    number.textContent=signed(x);
+    bar.style.width=Math.abs(x)/lim*50+"%";
+    bar.style.left=(50+Math.min(x,0)/lim*50)+"%";
+  });
+  const result=(r[4]>=0)===(r[5]>=0)?"Transferred":"No transfer";
+  select(".note").textContent=result+" · Predicted shift "+signed(r[3])+" · Measured shift "+signed(r[4]-r[2]);
+}
+seed.addEventListener("change",update);
+pair.addEventListener("change",update);
+update();
+})();
+</script>
+</div>

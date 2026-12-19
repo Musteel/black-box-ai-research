@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the black box · Black-Box AI Research</title>
+<meta name="description" content="Experiments on neural network transparency, from XOR to attention circuits and certified predictions.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class="home"><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><section class="hero">
+<div class="intro"><div class="kicker"><i></i>Mechanistic interpretability</div>
+<h1>Inside the<br><em>black box.</em></h1>
+<p>Can we explain a neural network well enough to predict what happens when we change it?</p>
+<div class="actions"><a class="button" href="phase-1.html">Start with XOR <span>→</span></a><a class="plain" href="roadmap.html">Read the roadmap ↗</a></div></div>
+<div class="model" id="circuit">
+<div class="caption"><span>Fig. 01 &nbsp; / &nbsp; XOR network</span><button type="button" id="reset">Reset ↺</button></div>
+<div class="network">
+<svg viewBox="0 0 480 260" preserveAspectRatio="none" aria-hidden="true" focusable="false" class="links">
+<path class="wire g0" d="M58 78 C135 78 152 34 234 34"/><path class="wire g0" d="M58 182 C135 182 152 34 234 34"/><path class="wire g1" d="M58 78 C135 78 152 98 234 98"/><path class="wire g1" d="M58 182 C135 182 152 98 234 98"/><path class="wire g2" d="M58 78 C135 78 152 162 234 162"/><path class="wire g2" d="M58 182 C135 182 152 162 234 162"/><path class="wire g3" d="M58 78 C135 78 152 226 234 226"/><path class="wire g3" d="M58 182 C135 182 152 226 234 226"/>
+<path class="wire out g0" d="M234 34 C320 34 342 130 423 130"/><path class="wire out g1" d="M234 98 C320 98 342 130 423 130"/><path class="wire out g2" d="M234 162 C320 162 342 130 423 130"/><path class="wire out g3" d="M234 226 C320 226 342 130 423 130"/>
+</svg>
+<button type="button" class="node input" data-in="0" style="top:30.0%" aria-label="Input bit 1" aria-pressed="false">0</button><button type="button" class="node input" data-in="1" style="top:70.0%" aria-label="Input bit 2" aria-pressed="false">0</button>
+<button type="button" class="node hidden" style="top:13.076923076923078%" data-unit="0" aria-label="Keep hidden neuron 1" aria-pressed="true">H1</button><button type="button" class="node hidden" style="top:37.69230769230769%" data-unit="1" aria-label="Keep hidden neuron 2" aria-pressed="true">H2</button><button type="button" class="node hidden" style="top:62.30769230769231%" data-unit="2" aria-label="Keep hidden neuron 3" aria-pressed="true">H3</button><button type="button" class="node hidden" style="top:86.92307692307692%" data-unit="3" aria-label="Keep hidden neuron 4" aria-pressed="true">H4</button>
+<div class="node output" id="choice">0</div>
+</div>
+<div class="axes"><span>Input</span><span>Hidden layer</span><span>Class</span></div>
+<div class="live"><span>Toggle a bit or neuron</span><output id="current" aria-live="polite">Logit −8.145</output></div>
+</div></section>
+<section class="index" id="labs"><div class="sectionbar"><h2>Research labs <sup>08</sup></h2>
+<div class="filter" role="group" aria-label="Filter research labs"><button data-filter="all" aria-pressed="true">All labs</button><button data-filter="basics" aria-pressed="false">Foundations</button><button data-filter="attention" aria-pressed="false">Transformers</button><button data-filter="verification" aria-pressed="false">Verification</button></div></div>
+<div class="lablist"><a class="labrow" href="phase-1.html" data-section="basics">
+<span class="num">01</span><span class="labname"><b>Reconstructing XOR</b><span>Trace four neurons through every possible input and ablation.</span></span><span class="hit"><b>64 / 64</b><span>scores reconstructed</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-2.html" data-section="basics">
+<span class="num">02</span><span class="labname"><b>Explaining one prediction</b><span>Compare SHAP, Integrated Gradients, LIME and single-bit edits.</span></span><span class="hit"><b>4</b><span>explanation methods</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-3.html" data-section="basics">
+<span class="num">03</span><span class="labname"><b>Transferring a decision</b><span>Test whether four neurons can carry a parity decision between inputs.</span></span><span class="hit"><b>18 / 40</b><span>decisions transferred</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-4.html" data-section="attention">
+<span class="num">04</span><span class="labname"><b>Modular addition</b><span>Remove two waves and measure how much accuracy survives.</span></span><span class="hit"><b>7.84%</b><span>accuracy after removal</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-5.html" data-section="attention">
+<span class="num">05</span><span class="labname"><b>Steering the answer</b><span>Advance two waves by one step and predict the resulting answer.</span></span><span class="hit"><b>95 / 204</b><span>answers moved by one</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-6.html" data-section="attention">
+<span class="num">06</span><span class="labname"><b>Attention circuits</b><span>Reconstruct how four attention heads interact in a squaring layer.</span></span><span class="hit"><b>19,992</b><span>replay tests passed</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-7.html" data-section="verification">
+<span class="num">07</span><span class="labname"><b>When ReLU gates switch</b><span>Follow the hidden switches that change the network’s scores.</span></span><span class="hit"><b>8.7%</b><span>strict passes before correction</span></span><span class="go" aria-hidden="true">↗</span></a><a class="labrow" href="phase-8.html" data-section="verification">
+<span class="num">08</span><span class="labname"><b>How much can eight neurons explain?</b><span>Bound what omitted units can do to a predicted winner.</span></span><span class="hit"><b>831 / 2,040</b><span>winners certified</span></span><span class="go" aria-hidden="true">↗</span></a></div></section>
+<section class="spot"><div><div class="kicker"><i></i>Phase 08 &nbsp; / &nbsp; Result</div><h2>When can we trust a short explanation?</h2></div>
+<div><p>Eight corrections matched the model’s answer in 1,927 of 2,040 edits. In just 831 cases we could prove that the omitted corrections could never change the winner.</p>
+<a class="plain" href="phase-8.html#experiment">Explore the correction budget ↗</a></div></section></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

@@ -1,0 +1,77 @@
+<div id="phase8-budget" class="tabular-nums" role="group" aria-label="Certified decisions, winner agreement and score fidelity by unit budget">
+<style>
+#phase8-budget{container-type:inline-size}
+#phase8-budget .sample{margin:var(--font-size-base) 0 calc(.5 * var(--font-size-base));font-weight:500}
+#phase8-budget .lines{display:grid;gap:var(--font-size-base)}
+#phase8-budget .metric{display:grid;align-items:center;gap:calc(.75 * var(--font-size-base));grid-template-columns:13em minmax(0,1fr) 10.5em}
+#phase8-budget .axis{display:flex;justify-content:space-between}
+#phase8-budget .rail{width:100%;height:.85em;background:var(--muted)}
+#phase8-budget .value{text-align:right;font-weight:500}
+#phase8-budget .summary{margin-top:var(--font-size-base)}
+#phase8-budget .scale{margin-bottom:calc(.5 * var(--font-size-base))}
+@container(max-width:570px){
+ #phase8-budget .metric{grid-template-columns:minmax(0,1fr) minmax(6em,9.5em);gap:.32em}
+ #phase8-budget .rail{grid-row:2;grid-column:1/-1}
+ #phase8-budget .scale{display:none}
+}
+@media(prefers-reduced-motion:no-preference){#phase8-budget .moving rect{transition:width .18s ease}}
+</style>
+<div class="viz-controls">
+<label class="form-label">Maximum corrections
+<select class="form-select" id="unit-count">
+<option value="0">0</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="4">4</option>
+<option value="8" selected>8</option>
+<option value="16">16</option>
+<option value="32">32</option>
+<option value="64">64</option>
+<option value="128">128</option>
+</select></label>
+<label class="form-label">Selection method
+<select class="form-select" id="unit-method">
+<option value="dynamic" selected>Dynamic per input</option>
+<option value="fixed">Fixed from training</option>
+<option value="random">Random eligible units</option>
+</select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="sample"></div>
+<div class="metric scale" aria-hidden="true"><span class="text-small text-muted">Agreement test</span><span class="axis text-small text-muted"><span>0%</span><span>50%</span><span>100%</span></span><span class="text-end text-small text-muted">Pass rate</span></div>
+<div class="lines"></div>
+<div class="summary text-small text-muted"></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById("phase8-budget");
+const pick=q=>root.querySelector(q);
+const model=pick("#unit-method"),size=pick("#unit-count"),lines=pick(".lines");
+const data={"dynamic":{"0":[2040,1920,616,61],"1":[2040,1922,637,63],"2":[2040,1927,666,68],"4":[2040,1924,723,71],"8":[2040,1927,831,86],"16":[2040,1941,1032,114],"32":[2040,1970,1434,223],"64":[2040,2022,1921,965],"128":[2040,2040,2040,2040]},"fixed":{"0":[2040,1920,616,61],"1":[2040,1922,619,61],"2":[2040,1927,625,61],"4":[2040,1929,640,62],"8":[2040,1930,667,62],"16":[2040,1946,734,69],"32":[2040,1959,880,74],"64":[2040,1998,1228,112],"128":[2040,2040,2040,2040]},"random":{"0":[2040,1920,616,61],"1":[2040,1923,629,62],"2":[2040,1922,636,67],"4":[2040,1926,654,71],"8":[2040,1923,702,84],"16":[2040,1942,792,115],"32":[2040,1969,1053,219],"64":[2040,2019,1663,975],"128":[2040,2040,2040,2040]}};
+const labels=["Winner matched","Winner certified","Winner and all 17 scores matched"];
+const ns="http://www.w3.org/2000/svg";
+const bars=labels.map((s,i)=>{
+ const line=document.createElement("div"),name=document.createElement("span"),value=document.createElement("span");
+ const track=document.createElementNS(ns,"svg"),bar=document.createElementNS(ns,"rect");
+ line.className="metric";name.textContent=s;value.className="value";
+ track.setAttribute("class","rail");track.setAttribute("aria-hidden","true");track.setAttribute("width","100%");
+ bar.setAttribute("height","100%");bar.setAttribute("fill",i===1?"var(--viz-series-1)":"var(--viz-series-2)");
+ track.appendChild(bar);line.appendChild(name);line.appendChild(track);line.appendChild(value);lines.appendChild(line);
+ return {value,bar};
+});
+const fmt=x=>x.toLocaleString("en-US");
+function render(){
+ const [n,...rates]=data[model.value][size.value];
+ pick(".sample").textContent=fmt(n)+" replay tests";
+ rates.forEach((v,i)=>{
+  const p=100*v/n;
+  bars[i].bar.style.width=p+"%";
+  bars[i].value.textContent=fmt(v)+" · "+p.toFixed(1)+"%";
+ });
+ pick(".summary").textContent=fmt(n-rates[1])+" deferrals  ·  "+fmt(rates[0]-rates[1])+" matching forecasts and "+fmt(n-rates[0])+" misses among them";
+}
+function change(){lines.className="lines moving";render()}
+model.addEventListener("change",change);size.addEventListener("change",change);render();
+})();
+</script>
+</div>

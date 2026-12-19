@@ -1,0 +1,102 @@
+[
+  {
+    "url": "https://arxiv.org/abs/1702.08608",
+    "title": "Towards A Rigorous Science of Interpretable Machine Learning",
+    "authors": "Doshi-Velez & Kim"
+  },
+  {
+    "url": "https://arxiv.org/abs/1811.10154",
+    "title": "Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead",
+    "authors": "Rudin"
+  },
+  {
+    "url": "https://arxiv.org/abs/2501.16496",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "authors": "Sharkey et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/1705.07874",
+    "title": "A Unified Approach to Interpreting Model Predictions",
+    "authors": "Lundberg & Lee"
+  },
+  {
+    "url": "https://proceedings.mlr.press/v70/sundararajan17a.html",
+    "title": "Axiomatic Attribution for Deep Networks",
+    "authors": "Sundararajan, Taly & Yan"
+  },
+  {
+    "url": "https://arxiv.org/abs/1602.04938",
+    "title": "\"Why Should I Trust You?\": Explaining the Predictions of Any Classifier",
+    "authors": "Ribeiro, Singh & Guestrin"
+  },
+  {
+    "url": "https://arxiv.org/abs/1711.00399",
+    "title": "Counterfactual Explanations without Opening the Black Box: Automated Decisions and the GDPR",
+    "authors": "Wachter, Mittelstadt & Russell"
+  },
+  {
+    "url": "https://arxiv.org/abs/1810.03292",
+    "title": "Sanity Checks for Saliency Maps",
+    "authors": "Adebayo et al."
+  },
+  {
+    "url": "https://aclanthology.org/D19-1275/",
+    "title": "Designing and Interpreting Probes with Control Tasks",
+    "authors": "Hewitt & Liang"
+  },
+  {
+    "url": "https://arxiv.org/abs/2106.02997",
+    "title": "Causal Abstractions of Neural Networks",
+    "authors": "Geiger et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2309.16042",
+    "title": "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods",
+    "authors": "Zhang & Nanda"
+  },
+  {
+    "url": "https://arxiv.org/abs/2407.08734",
+    "title": "Transformer Circuit Faithfulness Metrics are not Robust",
+    "authors": "Miller et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2209.10652",
+    "title": "Toy Models of Superposition",
+    "authors": "Elhage et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2201.02177",
+    "title": "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets",
+    "authors": "Power et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2301.05217",
+    "title": "Progress measures for grokking via mechanistic interpretability",
+    "authors": "Nanda et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2306.17844",
+    "title": "The Clock and the Pizza: Two Stories in Mechanistic Explanation of Neural Networks",
+    "authors": "Zhong et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/2304.14997",
+    "title": "Towards Automated Circuit Discovery for Mechanistic Interpretability",
+    "authors": "Conmy et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/1402.1869",
+    "title": "On the Number of Linear Regions of Deep Neural Networks",
+    "authors": "Montúfar et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/1810.12715",
+    "title": "On the Effectiveness of Interval Bound Propagation for Training Verifiably Robust Models",
+    "authors": "Gowal et al."
+  },
+  {
+    "url": "https://arxiv.org/abs/1705.08500",
+    "title": "Selective Classification for Deep Neural Networks",
+    "authors": "Geifman & El-Yaniv"
+  }
+]

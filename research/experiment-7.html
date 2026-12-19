@@ -1,0 +1,75 @@
+<div id="phase7-gates" class="tabular-nums" role="group" aria-label="ReLU replay agreement by model and edit size">
+<style>
+#phase7-gates{container-type:inline-size}
+#phase7-gates .sample{margin:var(--font-size-base) 0 calc(.5 * var(--font-size-base));font-weight:500}
+#phase7-gates .lines{display:grid;gap:var(--font-size-base)}
+#phase7-gates .metric{display:grid;align-items:center;gap:calc(.75 * var(--font-size-base));grid-template-columns:14.5em minmax(0,1fr) 4.7em}
+#phase7-gates .axis{display:flex;justify-content:space-between}
+#phase7-gates .rail{width:100%;height:.85em;background:var(--muted)}
+#phase7-gates .value{text-align:right;font-weight:500}
+#phase7-gates .summary{margin-top:var(--font-size-base)}
+#phase7-gates .scale{margin-bottom:calc(.5 * var(--font-size-base))}
+@container(max-width:500px){
+ #phase7-gates .metric{grid-template-columns:minmax(0,1fr) 4.7em;gap:.32em}
+ #phase7-gates .rail{grid-row:2;grid-column:1/-1}
+ #phase7-gates .scale{display:none}
+}
+@media(prefers-reduced-motion:no-preference){#phase7-gates .moving rect{transition:width .18s ease}}
+</style>
+<div class="viz-controls">
+<label class="form-label">Split and training seed
+<select class="form-select" id="gate-model">
+<option value="all">All six ReLU models</option>
+<option value="1704-0">1704, seed 0</option>
+<option value="1704-1">1704, seed 1</option>
+<option value="1704-2">1704, seed 2</option>
+<option value="1705-0">1705, seed 0</option>
+<option value="1705-1">1705, seed 1</option>
+<option value="1705-2">1705, seed 2</option>
+</select></label>
+<label class="form-label">Edited heads
+<select class="form-select" id="gate-edits">
+<option value="all">Three or four</option>
+<option value="three">Three heads</option>
+<option value="four">All four heads</option>
+</select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="sample"></div>
+<div class="metric scale" aria-hidden="true"><span class="text-small text-muted">Agreement test</span><span class="axis text-small text-muted"><span>0%</span><span>50%</span><span>100%</span></span><span class="text-end text-small text-muted">Pass rate</span></div>
+<div class="lines"></div>
+<div class="summary text-small text-muted"></div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById("phase7-gates");
+const pick=q=>root.querySelector(q);
+const model=pick("#gate-model"),size=pick("#gate-edits"),lines=pick(".lines");
+const data={"all":{"all":[2040,1942,178,183,2040],"three":[1632,1572,166,171,1632],"four":[408,370,12,12,408]},"1704-0":{"all":[340,323,9,9,340],"three":[272,263,9,9,272],"four":[68,60,0,0,68]},"1704-1":{"all":[340,314,37,37,340],"three":[272,258,37,37,272],"four":[68,56,0,0,68]},"1704-2":{"all":[340,303,7,7,340],"three":[272,248,7,7,272],"four":[68,55,0,0,68]},"1705-0":{"all":[340,328,25,28,340],"three":[272,265,25,28,272],"four":[68,63,0,0,68]},"1705-1":{"all":[340,340,96,98,340],"three":[272,272,84,86,272],"four":[68,68,12,12,68]},"1705-2":{"all":[340,334,4,4,340],"three":[272,266,4,4,272],"four":[68,68,0,0,68]}};
+const labels=["11 measurements · winner","11 measurements · strict","8 units corrected · strict","All units corrected · strict"];
+const ns="http://www.w3.org/2000/svg";
+const bars=labels.map((s,i)=>{
+ const line=document.createElement("div"),name=document.createElement("span"),value=document.createElement("span");
+ const track=document.createElementNS(ns,"svg"),bar=document.createElementNS(ns,"rect");
+ line.className="metric";name.textContent=s;value.className="value";
+ track.setAttribute("class","rail");track.setAttribute("aria-hidden","true");track.setAttribute("width","100%");
+ bar.setAttribute("height","100%");bar.setAttribute("fill",i===0?"var(--viz-series-2)":"var(--viz-series-1)");
+ track.appendChild(bar);line.appendChild(name);line.appendChild(track);line.appendChild(value);lines.appendChild(line);
+ return {value,bar};
+});
+const fmt=x=>x.toLocaleString("en-US");
+function render(){
+ const [n,...rates]=data[model.value][size.value];
+ pick(".sample").textContent=fmt(n)+" replay tests";
+ rates.forEach((v,i)=>{
+  const p=100*v/n;
+  bars[i].bar.style.width=p+"%";
+  bars[i].value.textContent=p.toFixed(1)+"%";
+ });
+ pick(".summary").textContent="11 measurements  ·  "+fmt(rates[0])+" matching winners  ·  "+fmt(rates[1])+" also passed all 17 scores";
+}
+function change(){lines.className="lines moving";render()}
+model.addEventListener("change",change);size.addEventListener("change",change);render();
+})();
+</script>
+</div>

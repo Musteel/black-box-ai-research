@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explaining one prediction · Black-Box AI Research</title>
+<meta name="description" content="Compare SHAP, Integrated Gradients, LIME and single-bit edits.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 02 &nbsp; / &nbsp; Attribution</div><h1>Explaining one prediction</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-2.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-2/Phase_2_XOR_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-2">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#where-the-credit-goes">Where the credit goes</a><a href="#all-four-inputs">All four inputs</a><a href="#two-networks-with-identical-input-explanations">Two networks with identical input explanations</a></div></div></aside><article class="prose"><p><strong>Can a bit get zero credit and still change a decision?</strong> Yes. For input <code>01</code>, the first bit gets zero credit when the reference is <code>00</code>. Flip that same bit and the model switches from class 1 to class 0. The reference tells us what changed on the way to <code>01</code>. The flip tells us what would change the decision now.</p>
+<blockquote>
+<p><strong>First 15 minutes</strong></p>
+<p>Open the notebook in Jupyter. Clear the outputs to try the questions yourself. Before running section 1, predict the class after each one-bit edit of <code>01</code>. Before section 3, predict which bit will get zero credit when the starting point changes from <code>00</code> to <code>11</code>.</p>
+</blockquote>
+<a class="filelink" href="files/phase-2/Phase_2_XOR_Lab.ipynb" download><b>IPYNB</b><span>Phase_2_XOR_Lab.ipynb</span><small>86.6 KB</small><span aria-hidden="true">↓</span></a>
+<p><strong>Experiment setup.</strong> The notebook includes all 17 trained parameters from Phase 1, seed 42, after 1,000 updates. It uses double precision for the calculations. All four scores agree with the original run within 0.000002. Every result below uses the <strong>logit</strong>, the score before the sigmoid. A score of zero or higher gives class 1.</p>
+<h2 id="where-the-credit-goes">Where the credit goes</h2>
+<p>Choose <code>01</code> first. Compare how much each bit contributes when the starting point changes. Then choose <code>11</code> and compare the two methods that start at <code>00</code>. The bars show signed contributions in logit units.</p>
+<section class="widget" id="experiment" aria-label="Bit contributions by reference input"><div class="kicker">Interactive lab &nbsp; / &nbsp; 02</div><h3>Bit contributions by reference input</h3><div id="xor-phase2" role="group" aria-label="Bit contributions to each prediction">
+<style>
+#xor-phase2 {font-variant-numeric:tabular-nums;color:var(--foreground,CanvasText);container-type:inline-size}
+#xor-phase2 .choice {display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+#xor-phase2 .line {display:grid;grid-template-columns:4em minmax(0,1fr) 5.3em;column-gap:.6em;align-items:center}
+#xor-phase2 .key {display:flex;justify-content:space-between}
+#xor-phase2 .track {position:relative;background:var(--muted,color-mix(in srgb, CanvasText 9%, transparent));height:.86em}
+#xor-phase2 .track:after {content:"";position:absolute;inset:-.14em auto -.14em 50%;width:1px;background:var(--muted-foreground,CanvasText)}
+#xor-phase2 .measure {position:absolute;inset-block:0;background:var(--viz-series-1,Highlight)}
+#xor-phase2 .numeric {text-align:right}
+#xor-phase2 .rows {display:grid;gap:.45em}
+#xor-phase2 .method {font-weight:500;margin-top:.4em}
+#xor-phase2 .scale {margin-top:1em}
+@media (prefers-reduced-motion:no-preference) {#xor-phase2 .measure {transition:width .18s ease,left .18s ease}}
+</style>
+<div class="choice">
+<label class="form-label">Input
+<select class="form-select" aria-label="XOR input"><option value="0">00</option><option value="1" selected>01</option><option value="2">10</option><option value="3">11</option></select>
+</label>
+<span class="outcome" aria-live="polite"></span>
+</div>
+<div class="line scale text-small"><span>Bit</span><span class="key"><span>−18</span><span>0</span><span>+18</span></span><span class="numeric">Logits</span></div>
+<div class="rows" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function(){
+const root=document.getElementById("xor-phase2");
+const choice=root.querySelector("select");
+const result=root.querySelector(".outcome");
+const rows=root.querySelector(".rows");
+const scores=[-8.144961274039122,7.9991258022073275,7.695593103046633,-7.828239961311684];
+const values=[[[-3.9617871709672814,-4.1135535205476295],[3.95519286418391,4.1135535205476295],[3.961787170967282,3.803426514603563],[-3.95519286418391,-3.803426514603563]],[[0,0],[0,16.14408707624645],[15.840554377085756,0],[0.006594306783371806,0.31012700594406617]],[[0,0],[0,16.14408707624645],[15.840554377085757,0],[-10.237189321707145,10.553910634434583]],[[10.237189321707145,-10.553910634434583],[15.827365763519012,0],[0,15.523833064358318],[0,0]]];
+const names=["SHAP · uniform background","SHAP · reference 00","Integrated Gradients · from 00","Integrated Gradients · from 11"];
+function make(where,cl,text=""){const el=document.createElement("div");el.className=cl;el.textContent=text;where.appendChild(el);return el}
+function signed(x){return Math.abs(x)<.0005?"0":(x>0?"+":"−")+Math.abs(x).toFixed(3)}
+const bars=names.map((name,j)=>{
+  make(rows,"method",name);
+  return ["First","Second"].map(bit=>{
+    const row=make(rows,"line");
+    make(row,"",bit);
+    const track=make(row,"track");
+    track.setAttribute("aria-hidden","true");
+    const bar=make(track,"measure");
+    const val=make(row,"numeric");
+    return {bar,val};
+  });
+});
+function show(){
+  const i=Number(choice.value);
+  result.textContent="Logit "+signed(scores[i])+" · Class "+Number(scores[i]>=0);
+  bars.forEach((group,j)=>group.forEach(({bar,val},k)=>{
+    const x=values[j][i][k];
+    val.textContent=signed(x);
+    bar.style.width=Math.abs(x)/36*100+"%";
+    bar.style.left=(50+Math.min(x,0)/36*100)+"%";
+  }));
+}
+show();
+choice.addEventListener("change",show);
+})();
+</script>
+</div>
+<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
+<h3 id="why-changing-the-reference-changes-the-answer">Why changing the reference changes the answer</h3>
+<ul>
+<li><p><strong>SHAP with all four inputs.</strong> The average score is −0.070. The first and second bits contribute +3.955 and +4.114 relative to that average. Together with the average, they reproduce the score of +7.999.</p></li>
+<li><p><strong>SHAP from 00.</strong> Only the second bit changes. It receives the whole +16.144 difference.</p></li>
+<li><p><strong>Integrated Gradients from 11.</strong> Only the first bit changes. It receives the whole +15.827 difference along this path.</p></li>
+<li><p><strong>Direct edits to 01.</strong> Flipping the first bit gives <code>11</code> and a score of −7.828. Flipping the second gives <code>00</code> and a score of −8.145. Across the four starting inputs, all eight directed one-bit edits reverse the class.</p></li>
+</ul>
+<p><strong>Same starting point, different answers.</strong> From <code>00</code> to <code>11</code> the score rises by just 0.317. SHAP assigns +0.007 and +0.310 by averaging two orders of changing discrete bits. Integrating the gradient exactly along the diagonal gives −10.237 and +10.554. Both sums agree. The second method also uses the model’s behavior at fractional inputs.</p>
+<h2 id="all-four-inputs">All four inputs</h2>
+<p>Read each pair as <strong>first bit, second bit</strong>. SHAP and Integrated Gradients (IG) divide a score difference. The local slopes estimate the effect of going from 0 to 1. Flip effects measure the change from the current input. A bit already equal to 1 flips in the opposite direction to a positive step.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Method and reference</th>
+<th>00</th>
+<th>01</th>
+<th>10</th>
+<th>11</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model logit</td>
+<td>−8.145</td>
+<td>+7.999</td>
+<td>+7.696</td>
+<td>−7.828</td>
+</tr>
+<tr class="even">
+<td>SHAP · uniform</td>
+<td>−3.962, −4.114</td>
+<td>+3.955, +4.114</td>
+<td>+3.962, +3.803</td>
+<td>−3.955, −3.803</td>
+</tr>
+<tr class="odd">
+<td>SHAP · 00</td>
+<td>0, 0</td>
+<td>0, +16.144</td>
+<td>+15.841, 0</td>
+<td>+0.007, +0.310</td>
+</tr>
+<tr class="even">
+<td>IG · 00</td>
+<td>0, 0</td>
+<td>0, +16.145</td>
+<td>+15.842, 0</td>
+<td>−10.237, +10.554</td>
+</tr>
+<tr class="odd">
+<td>IG · 11</td>
+<td>+10.237, −10.554</td>
+<td>+15.827, 0</td>
+<td>0, +15.524</td>
+<td>0, 0</td>
+</tr>
+<tr class="even">
+<td>Local slopes · 0.5</td>
+<td>+12.066, +12.369</td>
+<td>−12.052, +12.369</td>
+<td>+12.066, −11.749</td>
+<td>−12.052, −11.749</td>
+</tr>
+<tr class="odd">
+<td>Local slopes · 2</td>
+<td>+3.885, +4.188</td>
+<td>−3.871, +4.188</td>
+<td>+3.885, −3.568</td>
+<td>−3.871, −3.568</td>
+</tr>
+<tr class="even">
+<td>Flip effects</td>
+<td>+15.841, +16.144</td>
+<td>−15.827, −16.144</td>
+<td>−15.841, −15.524</td>
+<td>+15.827, +15.524</td>
+</tr>
+</tbody>
+</table></div>
+<p>IG uses 2,048 midpoints here. Both 64 and 2,048 samples give the same displayed values. The CSV keeps both settings and lists the error for each input. A blank metric means it does not apply to that method.</p>
+<a class="filelink" href="files/phase-2/Phase_2_XOR_Comparison.csv" download><b>CSV</b><span>Phase_2_XOR_Comparison.csv</span><small>6.0 KB</small><span aria-hidden="true">↓</span></a>
+<h3 id="checks-on-the-explanations">Checks on the explanations</h3>
+<p><strong>SHAP.</strong> With only two features, we can evaluate every subset exactly. For both backgrounds, the two contributions add to the model score minus the reference score within <code>1e−10</code> across all inputs.</p>
+<p><strong>Integrated Gradients.</strong> The largest sum error was 0.001138 from <code>00</code> and 0.000732 from <code>11</code> at both sample counts. On the <code>00</code> to <code>01</code> path, H3 turns off about 99.9905% of the way along. Both grids miss that last segment. Integrating each interval between changes in the active neurons reduces the maximum sum error below <code>1e−10</code>.</p>
+<p><strong>LIME-style regression.</strong> For each target, fit a weighted line to all four scores. A neighbor’s weight is <code>exp(−number of differing bits / width)</code>. A smaller width puts more weight on nearby inputs. This controlled version uses every corner and ordinary weighted least squares.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Width</th>
+<th>Absolute error at 01</th>
+<th>Worst error for the fit centered on 01</th>
+<th>Mean absolute error across eight flips</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.5</td>
+<td>0.450</td>
+<td>24.568 at 10</td>
+<td>3.775</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>4.514</td>
+<td>12.270 at 10</td>
+<td>11.956</td>
+</tr>
+</tbody>
+</table></div>
+<p>The narrow fit is closer at <code>01</code>, but it predicts the wrong class at <code>10</code>. Adding the interaction <code>x₁ × x₂</code> makes a single regression fit all four corners within rounding error. These are training cases. The calculation offers no guarantee for fractional inputs.</p>
+<h3 id="what-survived-randomization">What survived randomization</h3>
+<p>All nine settings changed in every one of 20 fresh, untrained networks with seeds 100–119. Each comparison used all eight values from four inputs and two bits. A vector counted as changed if any entry moved by more than <code>1e−8</code>.</p>
+<p>Some <strong>individual zeros</strong> remained. When a bit matched a fixed reference, its contribution was forced to zero in this setup. Seed 102 produced identical scores at all four corners. Its zero vectors have no direction, so the notebook omits them from cosine similarity. These checks show sensitivity to the trained parameters. They do not identify the hidden mechanism.</p>
+<h2 id="two-networks-with-identical-input-explanations">Two networks with identical input explanations</h2>
+<p>Copy hidden neuron H3 and give each copy half its original output weight. For every input, the two copies add back to the original contribution. All nine explanation settings give the same results for both networks. Now try the Phase 1 intervention on <code>00</code>.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Intervention on 00</th>
+<th>Logit</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Both networks intact</td>
+<td>−8.145</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Remove H3 from the original</td>
+<td>+3.036</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>Remove one copy from the second network</td>
+<td>−2.555</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Remove both copies</td>
+<td>+3.036</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this establishes.</strong> Identical input explanations are compatible with different responses to a single-neuron intervention. The two copies together play the role that H3 played alone. This is a reason to test groups of neurons in Phase 3.</p>
+<h3 id="your-next-experiment">Your next experiment</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />In section 7, predict what will happen if one copy carries 80% of H3’s output weight and the other carries 20%.</label></p></li>
+<li><p><label><input type="checkbox" />Change the two <code>0.5</code> factors in the split to <code>0.8</code> and <code>0.2</code>. Compare removal of <code>[2]</code>, <code>[4]</code> and <code>[2,4]</code> using the notebook’s zero-based indices.</label></p></li>
+<li><p><label><input type="checkbox" />Verify that the intact scores and all nine explanations still match within <code>1e−10</code>. Record which single removal flips the class and why.</label></p></li>
+</ul>
+<p><strong>Phase 2 milestone.</strong> The four-input comparison and randomization checks are complete. For your own research log, explain in two sentences why zero attribution can coexist with a decisive bit flip. Then explain which experiment reveals the difference between the two networks.</p>
+<h3 id="papers-behind-the-experiments">Papers behind the experiments</h3>
+<p><a href="https://arxiv.org/abs/1705.07874">Lundberg and Lee on SHAP</a> and <a href="https://proceedings.mlr.press/v70/sundararajan17a.html">Sundararajan, Taly and Yan on Integrated Gradients</a> describe how feature credit is assigned. <a href="https://arxiv.org/abs/1602.04938">Ribeiro, Singh and Guestrin on LIME</a> motivate the local fit. <a href="https://arxiv.org/abs/1711.00399">Wachter, Mittelstadt and Russell on counterfactuals</a> motivate the input edits. <a href="https://arxiv.org/abs/1810.03292">Adebayo et al. on sanity checks</a> motivate parameter randomization. The numbers and duplicate-neuron test are from this lab.</p>
+<div class="endnav"><a href="phase-1.html">← Phase 01</a><a href="phase-3.html">Phase 03 →</a></div></article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

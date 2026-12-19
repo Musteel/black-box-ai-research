@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transferring a decision · Black-Box AI Research</title>
+<meta name="description" content="Test whether four neurons can carry a parity decision between inputs.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 03 &nbsp; / &nbsp; Mechanisms</div><h1>Transferring a decision</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-3.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-3/Phase_3_Parity_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-3">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#the-five-bit-experiment">The five-bit experiment</a><a href="#change-four-neurons-and-measure-the-result">Change four neurons and measure the result</a><a href="#testing-necessity-and-sufficiency">Testing necessity and sufficiency</a><a href="#a-three-neuron-rule-for-all-32-decisions">A three-neuron rule for all 32 decisions</a></div></div></aside><article class="prose"><p><strong>Can four neurons carry a decision from one input to another?</strong> Across five trained networks, copying four selected neurons transferred the decision in <strong>18 of 40 tests</strong>. Random groups of the same size averaged 10.9 transfers. A rule based on the number of active signal bits predicted the direction of the score change in 36 tests. Often the score moved in the expected direction but stopped short of changing the class.</p>
+<blockquote>
+<p><strong>First 20 minutes</strong></p>
+<p>Open the notebook in Jupyter. Run sections 1–4, then stop before the measured results. For seed 0, compare pairs 2 and 4. Both have the same predicted change. Write down whether you think both decisions will flip, then run section 5.</p>
+</blockquote>
+<a class="filelink" href="files/phase-3/Phase_3_Parity_Lab.ipynb" download><b>IPYNB</b><span>Phase_3_Parity_Lab.ipynb</span><small>160.9 KB</small><span aria-hidden="true">↓</span></a>
+<h2 id="the-five-bit-experiment">The five-bit experiment</h2>
+<p>In Phase 2, two copies of a neuron could share its job. Here we test groups of neurons. Each input has five bits. The correct answer is 1 when an odd number of the <strong>first three</strong> bits are 1. The last two bits are distractors. For example, <code>10110</code> has two active signal bits, so its label is 0.</p>
+<p><strong>Training.</strong> Each network has five inputs, 16 ReLU neurons and one output score, called a logit. Scores at or above zero give class 1. Five initializations, seeds 0–4, each learned all 32 cases after 1,000 full-batch Adam updates at a learning rate of 0.03.</p>
+<p><strong>The split.</strong> The classifiers trained on every input. For the explanation experiment, 16 cases were used for discovery and 16 were reserved as eight disjoint pairs. The probe, group selection and forecast estimates used only discovery cases. The results test the explanation on reserved cases. They do not measure prediction accuracy on unseen data.</p>
+<h3 id="reading-the-signal-count-from-hidden-activations">Reading the signal count from hidden activations</h3>
+<p>A linear probe is a separate model trained to recover information from hidden activations. After rounding, it recovered the signal count in <strong>78 of 80</strong> reserved cases across the five seeds. Its mean absolute error was 0.064 in count units. Predicting the discovery mean gave 0.750. Shuffling the discovery targets 500 times per seed gave an average of 0.958.</p>
+<p>The signal count was easy to read. To test its role in the decision, we changed the network’s hidden activations and measured the effect.</p>
+<h2 id="change-four-neurons-and-measure-the-result">Change four neurons and measure the result</h2>
+<ol type="1">
+<li><p><strong>Select the group.</strong> For each network, compare all 1,820 four-neuron groups on 12 discovery pairs that differ in one signal bit. Keep the group that comes closest to reproducing the full score changes by mean squared error.</p></li>
+<li><p><strong>Predict before patching.</strong> Average that group’s contribution at each signal count from 0 to 3. Predict the signed shift by subtracting the recipient count’s average from the donor count’s average. Freeze this rule and the group.</p></li>
+<li><p><strong>Patch the activations.</strong> Copy the four donor activations into the recipient and leave the other 12 alone. A transfer succeeds if the recipient now has the donor’s class.</p></li>
+<li><p><strong>Run controls.</strong> Repeat with a donor differing in one distractor bit. For the signal pairs, also compute the expected transfer rate over every equally sized group.</p></li>
+</ol>
+<h3 id="explore-all-40-patches">Explore all 40 patches</h3>
+<p>Start with seed 0 and pair 2. Compare the recipient’s score before and after the patch. Then choose pair 4. The central line at zero is the decision threshold.</p>
+<section class="widget" id="experiment" aria-label="Five-bit activation patching results"><div class="kicker">Interactive lab &nbsp; / &nbsp; 03</div><h3>Five-bit activation patching results</h3><div id="phase3-patches" role="group" aria-label="Explore the five-bit activation patching experiment">
+<style>
+#phase3-patches {color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums;container-type:inline-size}
+#phase3-patches .choices {display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+#phase3-patches .caption {margin:1em 0 .4em;font-weight:500}
+#phase3-patches .row {display:grid;grid-template-columns:8em minmax(0,1fr) 5.2em;column-gap:.6em;align-items:center}
+#phase3-patches .values {display:grid;gap:.7em}
+#phase3-patches .scale {display:flex;justify-content:space-between}
+#phase3-patches .track {position:relative;background:var(--muted,color-mix(in srgb, CanvasText 9%, transparent));height:.88em}
+#phase3-patches .track:after {content:"";position:absolute;inset:-.2em auto -.2em 50%;width:1px;background:var(--muted-foreground,CanvasText)}
+#phase3-patches .bar {position:absolute;inset-block:0;background:var(--viz-series-1,Highlight)}
+#phase3-patches .forecast {background:var(--viz-series-2,GrayText)}
+#phase3-patches .num {text-align:right}
+#phase3-patches .note {margin-top:1em}
+@container(max-width:420px){#phase3-patches .row {grid-template-columns:6.5em minmax(0,1fr) 4.5em;column-gap:.4em}}
+@media(prefers-reduced-motion:no-preference){#phase3-patches .bar {transition:width .18s ease,left .18s ease}}
+</style>
+<div class="choices">
+<label class="form-label">Training seed<select class="form-select" aria-label="Training seed" id="p3-seed"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+<label class="form-label">Input pair<select class="form-select" aria-label="Pair number" id="p3-pair"><option value="0">1</option><option value="1" selected>2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option></select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="caption"></div>
+<div class="values">
+<div class="row text-small"><span>Score</span><span class="scale"><span class="lo"></span><span>0</span><span class="hi"></span></span><span class="num">Logit</span></div>
+</div>
+<div class="note"></div>
+</div>
+<script>
+(function(){
+const root=document.getElementById("phase3-patches");
+const select=s=>root.querySelector(s);
+const seed=select("#p3-seed"),pair=select("#p3-pair");
+const data=[["00000","00100",8.912270635077,-5.338418080498,8.430105719232,-10.011685565149,8.915215659361,"H7 H10 H14 H15"],["00101","01101",-8.648147861277,11.312433550284,-2.385342793371,8.964673038031,-8.64679158934,"H7 H10 H14 H15"],["01111","01011",9.325534016347,-11.312433550284,-10.834316647665,-8.593809935232,9.324156880416,"H7 H10 H14 H15"],["01010","11010",-8.529449321657,11.312433550284,7.116271625257,9.488036864292,-8.53044233907,"H7 H10 H14 H15"],["11000","11100",8.23358384487,-12.649941489662,0.293258944915,-7.883437421194,8.234610758812,"H7 H10 H14 H15"],["11101","10101",-8.298970842239,12.649941489662,9.253769494234,7.978410597692,-8.296334615332,"H7 H10 H14 H15"],["10111","10011",8.743872716506,-11.312433550284,-3.283233517692,-8.243352961224,8.742392338764,"H7 H10 H14 H15"],["10010","00010",-10.316590919224,5.338418080498,-9.164917154429,8.692642720887,-10.317211423128,"H7 H10 H14 H15"],["00000","00100",9.617680929483,-7.438863632714,-1.775345073769,-9.120702278463,9.715914820599,"H1 H5 H9 H15"],["00101","01101",-8.818091931646,7.499501088648,2.672692785183,9.415122403024,-8.816982972585,"H1 H5 H9 H15"],["01111","01011",8.848393770675,-7.499501088648,8.849977907276,-8.011530001168,8.848393770675,"H1 H5 H9 H15"],["01010","11010",-8.45415359522,7.499501088648,-8.45415359522,8.354722546298,-8.45415359522,"H1 H5 H9 H15"],["11000","11100",9.744647795666,-12.569957602252,-2.763098177412,-9.002312581541,9.745413022606,"H1 H5 H9 H15"],["11101","10101",-9.63831111748,12.569957602252,3.863468158019,9.453010226411,-7.812903444862,"H1 H5 H9 H15"],["10111","10011",10.817813307073,-7.499501088648,-1.050919551748,-10.85662382886,10.715747439872,"H1 H5 H9 H15"],["10010","00010",-9.089009884451,7.438863632714,3.509796704307,10.896315475935,-9.089009884451,"H1 H5 H9 H15"],["00000","00100",9.134743315828,-9.185917512011,-6.572241582742,-10.589564886283,9.134731514824,"H4 H5 H9 H15"],["00101","01101",-8.765902025929,7.672587157228,9.414425958473,9.227529158008,-8.764003615531,"H4 H5 H9 H15"],["01111","01011",9.217182933738,-7.672587157228,3.511441306614,-9.319098918408,9.364779816387,"H4 H5 H9 H15"],["01010","11010",-9.265633580445,7.672587157228,-4.352144551127,9.021756142376,-9.266644443619,"H4 H5 H9 H15"],["11000","11100",8.859732029346,-6.661320658826,-0.774334084304,-9.510194332273,8.711503105949,"H4 H5 H9 H15"],["11101","10101",-9.080665586333,6.661320658826,-9.232204665323,8.780937451985,-9.080665586333,"H4 H5 H9 H15"],["10111","10011",9.678045515068,-7.672587157228,9.678045515068,-8.7709049308,9.678045515068,"H4 H5 H9 H15"],["10010","00010",-11.10368091703,9.185917512011,-3.000943069299,9.586233231995,-11.105701479387,"H4 H5 H9 H15"],["00000","00100",7.892983655718,-13.752686044677,-8.573195392519,-10.596704902726,7.891482835082,"H5 H9 H11 H15"],["00101","01101",-8.312216012562,5.787914958594,3.835023663743,9.023551418185,-8.311383331315,"H5 H9 H11 H15"],["01111","01011",9.474811360159,-5.787914958594,2.474589103385,-8.30313399098,9.474882193812,"H5 H9 H11 H15"],["01010","11010",-8.533918045386,5.787914958594,-4.370449496282,8.338645619738,-8.425503115222,"H5 H9 H11 H15"],["11000","11100",8.606452733321,-10.71173245199,-2.786101648912,-8.412497488562,8.459506011232,"H5 H9 H11 H15"],["11101","10101",-8.353824816968,10.71173245199,-1.658744517503,8.263788369255,-8.462122631329,"H5 H9 H11 H15"],["10111","10011",9.537925670328,-5.787914958594,8.505857464016,-8.438265056123,9.686051334774,"H5 H9 H11 H15"],["10010","00010",-10.696941030747,13.752686044677,2.297408020521,8.375170561323,-10.588526100583,"H5 H9 H11 H15"],["00000","00100",9.393902161283,-8.88860457987,0.314025269845,-9.079897880937,9.705297228729,"H2 H8 H9 H11"],["00101","01101",-9.168123397113,6.013404418687,-3.443131103671,9.15455404045,-8.933205098388,"H2 H8 H9 H11"],["01111","01011",9.667261988695,-6.013404418687,1.227863125842,-9.018646421107,9.555455136282,"H2 H8 H9 H11"],["01010","11010",-9.145211608984,6.013404418687,-1.962327465594,9.346015228804,-9.145211608984,"H2 H8 H9 H11"],["11000","11100",8.81210637614,-9.572005047465,1.410545205379,-9.069543844142,8.812191923169,"H2 H8 H9 H11"],["11101","10101",-9.452020242912,9.572005047465,2.889665361647,8.792540257287,-9.453014745606,"H2 H8 H9 H11"],["10111","10011",9.308683809231,-6.013404418687,4.367650419768,-9.452769289131,9.308683809231,"H2 H8 H9 H11"],["10010","00010",-9.166035105417,8.88860457987,-4.119117187744,9.502163431187,-9.165023018961,"H2 H8 H9 H11"]];
+const vals=r=>[r[2],r[2]+r[3],r[4],r[5],r[6]];
+const lim=Math.ceil(Math.max(...data.flatMap(vals).map(Math.abs)))+1;
+select(".lo").textContent="−"+lim;
+select(".hi").textContent="+"+lim;
+function add(where,cl,text=""){const el=document.createElement("div");el.className=cl;el.textContent=text;where.appendChild(el);return el}
+function signed(n){return Math.abs(n)<.0005?"0":(n>0?"+":"−")+Math.abs(n).toFixed(3)}
+const bars=["Recipient","Forecast","Patched","Donor","Distractor"].map((name,k)=>{
+  const row=add(select(".values"),"row");
+  add(row,"",name);
+  const tr=add(row,"track");
+  tr.setAttribute("aria-hidden","true");
+  return {bar:add(tr,k===1?"bar forecast":"bar"),number:add(row,"num")};
+});
+function update(){
+  const r=data[8*Number(seed.value)+Number(pair.value)],v=vals(r);
+  select(".caption").textContent=r[0]+" → "+r[1]+"  ·  "+r[7];
+  bars.forEach(({bar,number},i)=>{
+    const x=v[i];
+    number.textContent=signed(x);
+    bar.style.width=Math.abs(x)/lim*50+"%";
+    bar.style.left=(50+Math.min(x,0)/lim*50)+"%";
+  });
+  const result=(r[4]>=0)===(r[5]>=0)?"Transferred":"No transfer";
+  select(".note").textContent=result+" · Predicted shift "+signed(r[3])+" · Measured shift "+signed(r[4]-r[2]);
+}
+seed.addEventListener("change",update);
+pair.addEventListener("change",update);
+update();
+})();
+</script>
+</div>
+<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
+<p><strong>Why the two outcomes differ.</strong> Both pairs have a donor count of 1 and a recipient count of 2. The rule predicts a rise of 11.31. On pair 2, the score rises by 6.263, from −8.648 to −2.385. On pair 4, it rises by 15.646, from −8.529 to +7.116. H7 contributes zero to the first shift and +18.31 to the second. The count alone loses this difference.</p>
+<a class="filelink" href="files/phase-3/Phase_3_Interventions.csv" download><b>CSV</b><span>Phase_3_Interventions.csv</span><small>14.2 KB</small><span aria-hidden="true">↓</span></a>
+<h3 id="results-by-training-seed">Results by training seed</h3>
+<p>Shift MAE is the mean absolute difference between predicted and measured changes in logit units. The last column gives the expected number of transfers out of eight for a uniformly chosen four-neuron group.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Seed</th>
+<th>Selected neurons</th>
+<th>Right direction</th>
+<th>Shift MAE</th>
+<th>Transfers</th>
+<th>Random mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>H7 H10 H14 H15</td>
+<td>8/8</td>
+<td>4.70</td>
+<td>4/8</td>
+<td>2.13/8</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>H1 H5 H9 H15</td>
+<td>6/8</td>
+<td>4.18</td>
+<td>6/8</td>
+<td>2.28/8</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>H4 H5 H9 H15</td>
+<td>6/8</td>
+<td>5.04</td>
+<td>3/8</td>
+<td>1.88/8</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>H5 H9 H11 H15</td>
+<td>8/8</td>
+<td>2.77</td>
+<td>4/8</td>
+<td>2.75/8</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>H2 H8 H9 H11</td>
+<td>8/8</td>
+<td>1.74</td>
+<td>1/8</td>
+<td>1.88/8</td>
+</tr>
+</tbody>
+</table></div>
+<a class="filelink" href="files/phase-3/Phase_3_Seed_Summary.csv" download><b>CSV</b><span>Phase_3_Seed_Summary.csv</span><small>2.4 KB</small><span aria-hidden="true">↓</span></a>
+<p><strong>Where the explanation failed.</strong> Direction errors occurred on pairs 3 and 4 for seed 1 and pairs 6 and 7 for seed 2. Two of these patches had no effect. Seed 4 had the smallest forecast error but transferred only one decision, below its random baseline. The same eight pairs were used in every run, so treat the totals as descriptive.</p>
+<p><strong>How much the count helped.</strong> The mean forecast error was 3.69 logits. Predicting no movement gave 8.73. A follow-up rule using only odd versus even predicted the same directions in all 40 cases and had an error of 4.45. The more detailed count improved the estimated size of the change, but its direction alone gives no evidence that the network explicitly counts.</p>
+<p><strong>Distractor control.</strong> None of the 40 distractor patches reversed the class. The mean absolute shift was 0.091 logits. The network could still respond slightly to irrelevant bits.</p>
+<h2 id="testing-necessity-and-sufficiency">Testing necessity and sufficiency</h2>
+<p><strong>Removal</strong> counts how many classes changed when the four chosen units were replaced. <strong>Retention</strong> counts how many classes stayed correct when those four were kept and the other 12 were replaced. Each test uses all 16 reserved inputs. The replacements were either zero or each neuron’s mean activation on the discovery set.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Seed</th>
+<th>Removal with zero</th>
+<th>Removal with mean</th>
+<th>Retention with zero</th>
+<th>Retention with mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>4/16</td>
+<td>4/16</td>
+<td>14/16</td>
+<td>14/16</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>6/16</td>
+<td>0/16</td>
+<td>9/16</td>
+<td>14/16</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4/16</td>
+<td>2/16</td>
+<td>10/16</td>
+<td>12/16</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>5/16</td>
+<td>0/16</td>
+<td>12/16</td>
+<td>14/16</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>0/16</td>
+<td>0/16</td>
+<td>14/16</td>
+<td>14/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>For seed 1, zeroing the selected group changed six decisions. Replacing it by its mean changed none. No selected group preserved all 16 decisions on its own under either replacement. This limits the claim we can make about these particular groups.</p>
+<h2 id="a-three-neuron-rule-for-all-32-decisions">A three-neuron rule for all 32 decisions</h2>
+<p><strong>Exploratory follow-up.</strong> After the reserved tests, we checked all 65,536 subsets in each network under both replacements. This search reused the complete truth table. It asks which units preserve the labels with fixed weights, a different objective from predicting the size of an intervention.</p>
+<p>With zero replacement, the smallest successful groups had four or five units. With mean replacement, seed 4 needed just <strong>H4, H8 and H9</strong>. The other 13 units contributed constants that could be folded into the bias. This reduced model matched all 32 classes, although its scores differed from the original by up to 8.94 logits.</p>
+<h3 id="try-the-simplified-rule-by-hand">Try the simplified rule by hand</h3>
+<p>Let <code>d</code> be the first bit minus the third bit, <code>b</code> the second bit and <code>R(t)</code> the larger of zero and <code>t</code>. Rounding the coefficients and dropping the distractors gives the following rule.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>4</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.63</mn><mi>d</mi><mo>+</mo><mn>1.62</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>8</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.21</mn><mi>d</mi><mo>+</mo><mn>1.55</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>9</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>2.68</mn><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>d</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>z</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>4.20</mn><mo>−</mo><mn>3.59</mn><msub><mi>h</mi><mn>4</mn></msub><mo>−</mo><mn>3.25</mn><msub><mi>h</mi><mn>8</mn></msub><mo>+</mo><mn>3.51</mn><msub><mi>h</mi><mn>9</mn></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+h_4 &amp;= R(2.63d+1.62(b-1))\\
+h_8 &amp;= R(-2.21d+1.55(1-b))\\
+h_9 &amp;= 2.68 R(-d-b)\\
+z &amp;= 4.20-3.59h_4-3.25h_8+3.51h_9
+\end{aligned}
+</annotation></semantics></math></p>
+<p>For <code>10110</code>, both <code>d</code> and <code>b</code> are zero. Only H8 is active, at 1.55. The simplified score is <code>4.20 − 3.25 × 1.55 = −0.8375</code>, giving class 0. The rounded rule also matched all 32 classes. This establishes agreement on binary decisions for this seed. It leaves the original scores and internal responses only partially explained.</p>
+<h3 id="research-log">Research log</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />Explain why pairs 2 and 4 in seed 0 received identical forecasts but different decisions.</label></p></li>
+<li><p><label><input type="checkbox" />Use seed 1 to explain why an ablation result depends on the replacement value.</label></p></li>
+<li><p><label><input type="checkbox" />Calculate the simplified score for <code>00101</code>. Check it against section 8 of the notebook.</label></p></li>
+<li><p><label><input type="checkbox" />Before trying new seeds, predict whether using all three signal bits separately will improve the forecast over using their count.</label></p></li>
+</ul>
+<h3 id="research-papers">Research papers</h3>
+<p><a href="https://aclanthology.org/D19-1275/">Hewitt and Liang</a> motivate probe controls. <a href="https://arxiv.org/abs/2106.02997">Geiger et al.</a> connect proposed internal variables to interventions. <a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda</a> examine how patching choices affect interpretation. <a href="https://arxiv.org/abs/2407.08734">Miller et al.</a> investigate sensitivity to ablation methods. The five-bit results above come from the accompanying notebook.</p>
+<div class="endnav"><a href="phase-2.html">← Phase 02</a><a href="phase-4.html">Phase 04 →</a></div></article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

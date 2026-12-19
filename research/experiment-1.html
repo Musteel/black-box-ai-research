@@ -1,0 +1,73 @@
+<div id="xor-ablations" role="group" aria-label="XOR logits for four binary inputs with selected neurons kept">
+<style>
+#xor-ablations {color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums; container-type:inline-size}
+#xor-ablations .ab-row {display:grid;grid-template-columns:3em minmax(0,1fr) 5.3em 4.7em;column-gap:.6em;align-items:center;padding:.5em 0}
+#xor-ablations .ab-title {color:var(--muted-foreground,CanvasText);padding-bottom:.3em}
+#xor-ablations .ab-num {text-align:right}
+#xor-ablations .ab-center {text-align:center}
+#xor-ablations .ab-score {position:relative;background:var(--muted,color-mix(in srgb, CanvasText 9%, transparent));height:1em}
+#xor-ablations .ab-score:after {content:"";position:absolute;inset:-.2em auto -.2em 50%;width:1px;background:var(--muted-foreground,CanvasText)}
+#xor-ablations .ab-bar {position:absolute;inset-block:0;background:var(--viz-series-1,Highlight)}
+#xor-ablations .ab-tick {position:absolute;inset-block:-.2em;width:2px;background:var(--foreground,CanvasText)}
+#xor-ablations .ab-note {margin-top:.75em}
+#xor-ablations .ab-legend {display:flex;flex-wrap:wrap;gap:.45em 1.25em;align-items:center;margin:.9em 0 .45em}
+#xor-ablations .ab-key {display:inline-block;vertical-align:middle;background:var(--viz-series-1,Highlight);width:1.2em;height:.65em;margin-right:.45em}
+#xor-ablations .ab-key-tick {display:inline-block;vertical-align:middle;width:2px;height:1em;background:var(--foreground,CanvasText);margin-right:.45em}
+#xor-ablations .ab-title .ab-scale {display:flex;justify-content:space-between}
+#xor-ablations .ab-controls {display:flex;flex-wrap:wrap;align-items:center;gap:.1em 1em}
+@container(max-width:415px){#xor-ablations .ab-row {grid-template-columns:2.5em minmax(0,1fr) 4.5em 3.8em;column-gap:.35em}}
+@media(prefers-reduced-motion:no-preference){#xor-ablations .ab-bar {transition:width .18s ease,left .18s ease}}
+</style>
+<div class="ab-controls" role="group" aria-label="Keep hidden neurons">
+<label class="form-check"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">H1</span></label>
+<label class="form-check"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">H2</span></label>
+<label class="form-check"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">H3</span></label>
+<label class="form-check"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">H4</span></label>
+</div>
+<div class="ab-legend text-small"><span><span class="ab-key"></span>Selected neurons</span><span><span class="ab-key-tick"></span>All neurons</span></div>
+<div class="ab-row ab-title text-small"><span>Input</span><span class="ab-scale"><span>−25</span><span>0</span><span>+25</span></span><span class="ab-num">Logit</span><span class="ab-center">Class</span></div>
+<div class="ab-results" aria-live="polite" aria-atomic="true"></div>
+</div>
+<script>
+(function(){
+const root=document.getElementById("xor-ablations");
+const choices=[...root.querySelectorAll("input")];
+const data=[[2.8400363698919904,0.0007399660292115653,-11.18068762587427,-1.3341835423593693],[1.0795718598992181,20.488391477146276,0,-15.097971093111482],[6.167789694347036,0,0,-0.0013301495737181313],[4.407325184354264,0.000418996386567734,0,-13.765117700325831]];
+const bias=1.5291335582733154;
+const inputs=["00","01","10","11"];
+const full=data.map(a=>a.reduce((z,c)=>z+c,bias));
+const view=root.querySelector(".ab-results");
+const make=(parent,cl,t="")=>{const el=document.createElement("div");el.className=cl;el.textContent=t;parent.appendChild(el);return el};
+const rows=inputs.map((input,i)=>{
+const row=make(view,"ab-row");
+make(row,"",input);
+const track=make(row,"ab-score");
+track.setAttribute("aria-hidden","true");
+const bar=make(track,"ab-bar");
+const tick=make(track,"ab-tick");
+tick.style.left=(50+full[i]*2)+"%";
+const score=make(row,"ab-num");
+const label=make(row,"ab-center");
+return {bar,score,label,row}
+});
+const summary=make(view,"ab-note text-small");
+const signed=z=>(z<0?"−":"+")+Math.abs(z).toFixed(3);
+function draw(){
+let flips=0;
+data.forEach((a,i)=>{
+const z=a.reduce((s,c,j)=>s+(choices[j].checked?c:0),bias);
+const {bar,score,label,row}=rows[i];
+const old=Number(full[i]>=0), now=Number(z>=0);
+flips+= +(old!==now);
+bar.style.left=(50+2*Math.min(z,0))+"%";
+bar.style.width=(2*Math.abs(z))+"%";
+score.textContent=signed(z);
+label.textContent=old===now?String(now):old+" → "+now;
+row.setAttribute("aria-label","Input "+inputs[i]+", all neurons "+signed(full[i])+", current logit "+signed(z)+", class "+now);
+});
+summary.textContent=flips+" of 4 classes changed";
+}
+choices.forEach(c=>c.addEventListener("change",draw));
+draw();
+})();
+</script>

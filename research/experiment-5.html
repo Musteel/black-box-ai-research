@@ -1,0 +1,79 @@
+<div id="addition-shifts" class="tabular-nums" role="group" aria-label="Compare forecasts with outcomes on the 204 held-out tests">
+<style>
+#addition-shifts{color:var(--foreground,CanvasText);container-type:inline-size;font-variant-numeric:tabular-nums}
+#addition-shifts .controls{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
+#addition-shifts .sample{font-weight:500;margin:1em 0 .4em}
+#addition-shifts .lines{display:grid;gap:.85em}
+#addition-shifts .line{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5em;gap:.65em;align-items:center}
+#addition-shifts .rail{height:.82em;background:var(--muted,color-mix(in srgb,CanvasText 10%,transparent))}
+#addition-shifts .fill{height:100%;background:var(--viz-series-1,Highlight)}
+#addition-shifts .control{background:var(--muted-foreground,GrayText)}
+#addition-shifts .num{text-align:right}
+#addition-shifts .span{display:flex;justify-content:space-between}
+#addition-shifts .summary{margin-top:1em}
+@container(max-width:480px){#addition-shifts .line{grid-template-columns:7.8em minmax(0,1fr) 4.65em;gap:.35em}}
+@media(prefers-reduced-motion:no-preference){#addition-shifts .fill{transition:width .18s ease}}
+</style>
+<div class="controls">
+<label class="form-label">Training seed<br>
+<select class="form-select" id="shift-seed" aria-label="Training seed">
+<option value="all">All three seeds</option>
+<option value="0">Seed 0</option>
+<option value="1">Seed 1</option>
+<option value="2">Seed 2</option>
+</select></label>
+<label class="form-label">Cases<br>
+<select class="form-select" id="shift-group" aria-label="Test cases">
+<option value="all">All cases</option>
+<option value="right">Originally correct</option>
+<option value="wrong">Originally wrong</option>
+<option value="seen">New pair seen in training</option>
+<option value="unseen">Both pairs held out</option>
+</select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="sample"></div>
+<div class="line text-small text-muted"><span>Answer matches</span><span class="span"><span>0%</span><span>50%</span><span>100%</span></span><span class="num">Rate</span></div>
+<div class="lines"></div>
+<div class="summary"></div>
+</div>
+<script>
+(function(){
+const root=document.getElementById("addition-shifts");
+const get=s=>root.querySelector(s);
+const seed=get("#shift-seed"),group=get("#shift-group");
+const rows=[[0,1,0,1,0,1,1],[0,0,1,0,0,1,1],[0,0,1,0,0,1,1],[0,1,1,0,0,0,0],[0,1,1,1,1,1,1],[0,1,1,1,0,1,1],[0,0,0,0,0,0,0],[0,1,1,1,0,1,1],[0,0,1,0,0,1,1],[0,1,1,1,3,1,1],[0,1,1,1,0,1,1],[0,1,1,1,0,1,1],[0,1,0,1,0,1,1],[0,0,1,0,0,1,1],[0,0,0,0,0,0,0],[0,1,1,1,0,1,1],[0,0,1,0,0,1,1],[0,1,1,1,0,1,1],[0,0,1,0,6,0,0],[0,0,1,0,0,1,1],[0,0,0,0,0,1,1],[0,1,1,1,0,1,1],[0,1,0,0,0,0,0],[0,0,1,0,0,1,1],[0,0,1,0,0,0,0],[0,1,1,1,3,1,1],[0,1,1,1,0,1,1],[0,1,1,1,0,1,1],[0,1,1,1,0,1,1],[0,1,1,1,3,1,1],[0,1,1,1,0,1,1],[0,1,0,0,0,0,0],[0,1,0,0,0,0,1],[0,1,1,1,4,1,1],[0,1,0,0,2,0,1],[0,1,1,0,0,0,0],[0,0,0,1,1,0,0],[0,0,1,0,4,1,1],[0,0,1,0,0,1,1],[0,0,1,0,1,1,1],[0,0,1,0,0,1,1],[0,0,1,0,4,1,1],[0,0,1,0,0,1,1],[0,1,1,1,0,1,1],[0,0,1,0,3,1,1],[0,0,1,0,0,1,1],[0,1,1,1,4,1,1],[0,0,1,0,3,1,1],[0,0,1,0,0,1,1],[0,0,0,0,3,0,1],[0,1,1,1,0,1,1],[0,1,1,1,1,1,1],[0,0,1,0,0,1,1],[0,1,1,1,3,1,1],[0,0,1,0,0,1,1],[0,0,0,0,0,0,1],[0,1,1,1,0,1,1],[0,1,0,1,0,1,1],[0,0,1,0,1,1,1],[0,1,1,1,0,1,1],[0,1,1,1,0,1,1],[0,1,0,0,0,0,1],[0,1,1,1,5,1,1],[0,0,1,0,0,1,1],[0,1,1,1,1,1,1],[0,1,1,0,0,0,0],[0,0,0,0,1,1,0],[0,1,1,0,1,0,0],[1,0,0,1,1,0,0],[1,0,1,0,0,0,0],[1,0,1,0,0,0,0],[1,1,1,0,1,0,0],[1,0,1,0,0,0,0],[1,0,1,0,1,1,1],[1,0,0,1,0,0,1],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,1,0,2,1,1],[1,0,1,0,1,0,0],[1,0,1,1,2,0,0],[1,0,0,0,0,1,0],[1,0,1,0,0,0,0],[1,0,0,0,0,0,1],[1,1,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,1,0,4,1,1],[1,0,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,0,0,0,0,1],[1,0,1,0,1,0,0],[1,0,0,0,3,0,1],[1,0,1,0,1,1,1],[1,0,1,0,1,0,0],[1,0,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,1,0,2,1,1],[1,0,1,0,0,1,1],[1,1,1,0,0,0,0],[1,0,0,0,0,1,0],[1,0,0,1,0,0,1],[1,0,1,0,0,0,0],[1,0,0,0,0,0,0],[1,0,1,0,0,1,1],[1,0,0,0,0,0,1],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,1,0,1,0,0],[1,0,1,0,0,0,0],[1,0,1,0,2,0,0],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,0,0,0,0,0],[1,1,1,0,0,0,0],[1,0,1,0,3,0,0],[1,0,1,0,0,0,0],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,0,1,0,0,1],[1,0,1,0,4,1,1],[1,1,0,0,0,0,1],[1,0,1,0,0,1,1],[1,0,1,0,3,1,1],[1,0,1,0,0,1,1],[1,1,0,0,0,0,1],[1,0,1,0,1,0,0],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,1,0,0,1,1],[1,0,0,0,0,0,1],[1,0,1,0,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,0,1,0,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,0,1,0,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,5,1,1],[2,0,1,0,0,1,1],[2,1,1,1,5,1,1],[2,1,1,1,1,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,0,0,0,0,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,0,1,0,0,1,1],[2,0,1,0,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,3,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,4,1,1],[2,1,1,1,1,1,1],[2,1,1,1,0,1,1],[2,1,0,1,1,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,1,1,1,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,4,1,1],[2,0,0,0,0,0,0],[2,1,1,1,0,1,1],[2,1,1,1,1,1,1],[2,1,1,1,0,1,1],[2,1,0,1,3,1,1],[2,1,1,1,0,1,1],[2,1,1,0,0,0,0],[2,1,1,1,0,1,1],[2,1,1,1,0,1,1],[2,1,0,1,0,1,1],[2,1,1,1,0,1,1]];
+const belongs={all:r=>true,right:r=>r[1]===1,wrong:r=>r[1]===0,seen:r=>r[2]===1,unseen:r=>r[2]===0};
+function add(parent,k,t=""){
+ const x=document.createElement("div");
+ x.className=k;
+ x.textContent=t;
+ parent.appendChild(x);
+ return x;
+}
+const bars=["Forecast after edit","Forecast in controls","Correct new sum","Real input change"].map((label,i)=>{
+ const r=add(get(".lines"),"line");
+ add(r,"label",label);
+ const rail=add(r,"rail");
+ rail.setAttribute("aria-hidden","true");
+ return {fill:add(rail,i===1?"fill control":"fill"),value:add(r,"num")};
+});
+function update(){
+ const tests=rows.filter(r=>(seed.value==="all"||Number(seed.value)===r[0])&&belongs[group.value](r));
+ const total=i=>tests.reduce((v,r)=>v+r[i],0);
+ const n=tests.length;
+ const nums=[total(3),total(4)/15,total(5),total(6)];
+ get(".sample").textContent=n+" tests · "+(15*n).toLocaleString("en-US")+" matched control edits";
+ bars.forEach(({fill,value},i)=>{
+   const p=100*nums[i]/n;
+   value.textContent=p.toFixed(2)+"%";
+   fill.style.width=p+"%";
+ });
+ get(".summary").textContent=nums[0]+" of "+n+" followed the forecast · "+nums[2]+" gave the correct new sum";
+}
+seed.addEventListener("change",update);
+group.addEventListener("change",update);
+update();
+})();
+</script>
+</div>
