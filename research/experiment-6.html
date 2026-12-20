@@ -33,7 +33,7 @@
 <option value="1">Changed answers</option>
 </select></label>
 </div>
-<div class="subhead">Heads to copy in your replay</div>
+<div class="subhead">Heads included in replay</div>
 <div class="fields">
 <label class="form-check"><input class="form-check-input" id="replay-h0" type="checkbox" checked><span class="form-check-label">H0</span></label>
 <label class="form-check"><input class="form-check-input" id="replay-h1" type="checkbox" checked><span class="form-check-label">H1</span></label>
@@ -73,7 +73,7 @@ function update(){
  const n=m.n[index];
  const mask=boxes.reduce((v,box,i)=>v+(box.checked?2**i:0),0);
  const ids=[0,m.left,m.right,m.pair,15-m.pair,m.triple,mask];
- const names=["Original",m.labels[m.left]+" alone",m.labels[m.right]+" alone","Pair "+m.labels[m.pair],"Other "+m.labels[15-m.pair],"Triple "+m.labels[m.triple],"Your replay"];
+ const names=["Original",m.labels[m.left]+" alone",m.labels[m.right]+" alone","Pair "+m.labels[m.pair],"Other "+m.labels[15-m.pair],"Triple "+m.labels[m.triple],"Selected replay"];
  get(".sample").textContent="Agreement with the full edit · "+n+" cases";
  bars.forEach((b,j)=>{
     const count=m.counts[ids[j]][index];
@@ -81,7 +81,7 @@ function update(){
     b.num.textContent=count+"/"+n;
     b.fill.style.width=(100*count/n)+"%";
  });
- get(".detail").textContent="Your replay · "+m.labels[mask]+" · "+(100*m.counts[mask][index]/n).toFixed(1)+"% agreement";
+ get(".detail").textContent="Selected replay · "+m.labels[mask]+" · "+(100*m.counts[mask][index]/n).toFixed(1)+"% agreement";
 }
 [pick,group,...boxes].forEach(el=>el.addEventListener("change",update));
 update();

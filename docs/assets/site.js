@@ -41,9 +41,19 @@
    };
    search.addEventListener('input',run);run();
  }
- document.querySelectorAll('.task-list input').forEach((el,i)=>{
-   const key='black-box-ai/'+location.pathname.split('/').pop()+'/'+i;
-   try{el.checked=localStorage.getItem(key)==='yes'}catch(e){}
-   el.addEventListener('change',()=>{try{localStorage.setItem(key,el.checked?'yes':'no')}catch(e){}});
- });
+ const toc=[...document.querySelectorAll('.railnav a')];
+ if(toc.length){
+   const sections=toc.map(link=>document.getElementById(link.hash.slice(1)));
+   const updateSection=()=>{
+     let current=-1;
+     sections.forEach((section,i)=>{if(section && section.getBoundingClientRect().top<=100)current=i});
+     if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)current=toc.length-1;
+     toc.forEach((link,i)=>{
+       if(i===current)link.setAttribute('aria-current','location');
+       else link.removeAttribute('aria-current');
+     });
+   };
+   updateSection();
+   window.addEventListener('scroll',updateSection,{passive:true});
+ }
 })();

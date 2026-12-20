@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · Steering the answer · Black-Box AI Research</title>
-<meta name="description" content="Advance two waves by one step and predict the resulting answer.">
+<title>Notebook · Steering modular addition by shifting two frequencies · Black-Box AI Research</title>
+<meta name="description" content="The one-step forecast rarely held when the original model gave an incorrect answer.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 05</div><h1>Steering the answer</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-5.html">← Phase 5 lab</a><a download href="files/phase-5/Phase_5_Fourier_Steering_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-5">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--set-the-rules-before-measuring-results">1 · Set the rules before measuring results</a><a href="#2--keep-the-phase-4-model-fixed">2 · Keep the Phase 4 model fixed</a><a href="#3--change-the-first-operand-only">3 · Change the first operand only</a><a href="#4--test-the-prediction-on-new-examples">4 · Test the prediction on new examples</a><a href="#5--inspect-two-decisions">5 · Inspect two decisions</a><a href="#6--test-the-whole-score-vector">6 · Test the whole score vector</a><a href="#7--explore-the-four-attention-heads">7 · Explore the four attention heads</a><a href="#8--save-and-review">8 · Save and review</a><a href="#research-log-and-next-experiment">Research log and next experiment</a></div></div></aside><article class="prose"><h2>Phase 5 · Can we shift a transformer’s answer by one?</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 05</div><h1>Steering modular addition by shifting two frequencies</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--set-the-rules-before-measuring-results">1 · Set the rules before measuring results</a><a href="#2--keep-the-phase-4-model-fixed">2 · Keep the Phase 4 model fixed</a><a href="#3--change-the-first-operand-only">3 · Change the first operand only</a><a href="#4--test-the-prediction-on-new-examples">4 · Test the prediction on new examples</a><a href="#5--inspect-two-decisions">5 · Inspect two decisions</a><a href="#6--test-the-whole-score-vector">6 · Test the whole score vector</a><a href="#7--explore-the-four-attention-heads">7 · Explore the four attention heads</a><a href="#8--save-and-review">8 · Save and review</a><a href="#research-log-and-next-experiment">Research log and next experiment</a></div><div class="railbox"><a href="phase-5.html">← Phase 05 report</a><a download href="files/phase-5/Phase_5_Fourier_Steering_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-5">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 5 · Can we shift a transformer’s answer by one?</h2>
 <p><strong>A prediction to try.</strong> A transformer says <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">0+8=10</annotation></semantics></math> on a 17-position clock. If you advance two waves inside its first input by one step, will the result be <strong>11</strong>, <strong>9</strong> or something else?</p>
 <ul>
 <li><strong>11</strong> means the model’s own answer moved by one.</li>
@@ -79,7 +79,7 @@ def manifest(key):
 
 splits=pd.concat([manifest(key) for key in KEYS],ignore_index=True)
 print(pd.crosstab(splits.split_seed,splits.split))</code></pre><pre class="result">split       test  train
-split_seed             
+split_seed
 1701          68    221
 1702          68    221
 1703          68    221
@@ -384,11 +384,11 @@ print(counts(&quot;initially_correct&quot;).to_string())
 print(counts(&quot;new_pair_in_train&quot;).to_string())
 print(&quot;Overall matches out of&quot;,len(main))
 print(main[[&quot;shift_hit&quot;,&quot;sum_hit&quot;,&quot;same_as_increment&quot;,&quot;full_hit&quot;]].sum().astype(int).to_string())</code></pre><pre class="result">                   cases  forecast_hits  arithmetic_hits  mean_control  matches_real_increment
-initially_correct                                                                             
+initially_correct
 False                 98            6.0             60.0        0.0408                    67.0
 True                 106           89.0             89.0        0.0384                    95.0
                    cases  forecast_hits  arithmetic_hits  mean_control  matches_real_increment
-new_pair_in_train                                                                             
+new_pair_in_train
 False                 45           21.0             20.0        0.0296                    33.0
 True                 159           74.0            129.0        0.0423                   129.0
 Overall matches out of 204
@@ -471,7 +471,7 @@ edited                7
 max_error    118.690426
 Secondary checks, one row per split
             shift_rate  control_rate  sum_rate  edited_equals_increment
-split_seed                                                             
+split_seed
 1701            0.5245        0.0111    0.7402                   0.7451
 1702            0.4020        0.0212    0.5882                   0.6029
 1703            0.4657        0.0395    0.7304                   0.7941

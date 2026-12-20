@@ -1,134 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roadmap · Black-Box AI Research</title>
+<title>Research agenda · Black-Box AI Research</title>
 <meta name="description" content="Experiments on neural network transparency, from XOR to attention circuits and certified predictions.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class=""><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="" href="index.html#labs">Labs</a><a class="current" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="" href="index.html#labs">Studies</a><a class="current" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Study plan &nbsp; / &nbsp; 01–10</div><h1>Black-Box AI Research Roadmap</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="index.html#labs">All labs ↗</a><a href="papers.html">Reading list ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#foundations-and-mathematical-prerequisites">Foundations and mathematical prerequisites</a><a href="#phase-1-reconstructing-xor">Phase 1 Reconstructing XOR</a><a href="#phase-2-comparing-explanations-of-one-prediction">Phase 2 Comparing explanations of one prediction</a><a href="#phase-3-mechanistic-interpretability-with-five-bits">Phase 3 Mechanistic interpretability with five bits</a><a href="#phase-4-investigating-an-open-problem">Phase 4 Investigating an open problem</a><a href="#phase-5-predicting-the-effect-of-an-internal-change">Phase 5 Predicting the effect of an internal change</a><a href="#phase-6-reverse-engineering-attention-circuits">Phase 6 Reverse engineering attention circuits</a><a href="#phase-7-reconstructing-a-relu-network">Phase 7 Reconstructing a ReLU network</a><a href="#phase-8-how-much-can-eight-neurons-explain">Phase 8 How much can eight neurons explain?</a><a href="#phase-9-when-can-we-stop-correcting">Phase 9 When can we stop correcting?</a><a href="#phase-10-can-we-certify-every-score">Phase 10 Can we certify every score?</a><a href="#established-tools-and-open-questions">Established tools and open questions</a><a href="#criteria-for-genuine-transparency">Criteria for genuine transparency</a><a href="#recommended-papers-in-reading-order">Recommended papers in reading order</a></div></div></aside><article class="prose"><p><strong>Can you turn a trained network into a rule that another person can use to predict what happens inside it?</strong> Start with XOR. Its entire input domain fits on a sheet of paper, yet two networks can learn the same answers using different neurons.</p>
-<p><strong>The research goal</strong> is to explain one trained model, on stated inputs, under stated interventions. For this small network you can check every binary input and every combination of hidden neurons switched off. Whether the explanation is understandable to someone else needs a separate test. Extending such guarantees to a large, general-purpose model is an <a href="https://arxiv.org/abs/2501.16496">open research problem</a>.</p>
-<h2 id="foundations-and-mathematical-prerequisites">Foundations and mathematical prerequisites</h2>
-<p><strong>Behavior</strong> describes what comes out for a given input. <strong>Attribution</strong> divides a prediction or a change in prediction among features. <strong>Mechanistic interpretability</strong> asks which internal computations produce the behavior and tests that account by changing them. A local explanation covers a case or neighborhood. A global explanation must state the entire domain it claims to cover.</p>
-<p>An inherently interpretable model, such as a small decision tree, can serve as a baseline you can inspect directly. A post-hoc explanation approximates or analyzes a fitted model. The Boolean rule “the bits differ” is a perfect description of XOR, yet it says nothing about which of this network’s neurons will change the score.</p>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Learn</th>
-<th>Why it matters</th>
-<th>Check your understanding</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Boolean logic and geometry</td>
-<td>XOR requires an interaction.</td>
-<td>Draw the four corners and express XOR as <code>x₁ + x₂ − 2x₁x₂</code>.</td>
-</tr>
-<tr class="even">
-<td>Vectors and matrices</td>
-<td>Each row of the first weight matrix defines a gate.</td>
-<td>Trace the shapes from two inputs to four hidden activations to one logit.</td>
-</tr>
-<tr class="odd">
-<td>Derivatives and the chain rule</td>
-<td>Gradients measure local sensitivity.</td>
-<td>Away from a ReLU threshold, derive the slope as the sum of <code>vⱼwⱼ₁</code> over active neurons. Check it with a small finite difference.</td>
-</tr>
-<tr class="even">
-<td>Probability and optimization</td>
-<td>Scores, probabilities and losses answer different questions.</td>
-<td>Explain why a logit of zero gives probability 0.5 and why loss can improve after accuracy reaches 4/4.</td>
-</tr>
-<tr class="odd">
-<td>Experimental design</td>
-<td>Initialization and reference choices can change the result.</td>
-<td>Keep every seed. Compare the same inputs under two baselines and report the spread of errors.</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="phase-1-reconstructing-xor">Phase 1 Reconstructing XOR</h2>
-<p><a href="phase-1.html">Phase 1 XOR Lab</a></p>
-<p>Reproduce the seed-42 model. Predict all four scores, then test the effects of turning off individual neurons and combinations of neurons.</p>
-<p><strong>Milestone.</strong> Use the unrounded weights to match all 64 scores within 0.00001. Record where a shorter explanation fails.</p>
-<h2 id="phase-2-comparing-explanations-of-one-prediction">Phase 2 Comparing explanations of one prediction</h2>
-<p><a href="phase-2.html">Phase 2 XOR Explanation Lab</a></p>
-<p>Start with input <code>01</code> and explain the <strong>logit</strong> throughout. Run notebook section 8 for exact two-feature Shapley values and Integrated Gradients. Then add the local surrogate and counterfactual checks below. Each method answers a different question.</p>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Established method</th>
-<th>Python experiment</th>
-<th>What to check</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="https://arxiv.org/abs/1705.07874">SHAP</a></td>
-<td>Average each bit’s marginal contribution over the two possible orders. Compare a uniform background with <code>00</code> alone.</td>
-<td>The credits should sum to the score minus the background mean. Record which credits change.</td>
-</tr>
-<tr class="even">
-<td><a href="https://proceedings.mlr.press/v70/sundararajan17a.html">Integrated Gradients</a></td>
-<td>Integrate gradients from <code>00</code> and from <code>11</code> to <code>01</code>. Use 64 and 2,048 midpoint samples.</td>
-<td>Measure the gap between summed credits and the score change. Both paths cross nonbinary inputs.</td>
-</tr>
-<tr class="odd">
-<td><a href="https://arxiv.org/abs/1602.04938">LIME</a></td>
-<td>Fit a LIME-style linear surrogate to the four logits with <code>LinearRegression</code>. Weight rows by <code>exp(−distance / width)</code> using Hamming distance and widths 0.5 and 2.</td>
-<td>Compare error at <code>01</code> with the worst error across all corners. A local fit can miss the interaction.</td>
-</tr>
-<tr class="even">
-<td>Counterfactuals</td>
-<td>Flip each bit of <code>01</code> separately. Compare the new scores with the original.</td>
-<td>Which edits change the decision? These are input changes. A neuron ablation changes the computation.</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Milestone.</strong> Produce one comparison table covering all four inputs. State the target, baseline and error for each method where applicable. Randomize the model weights and recompute the explanations. Investigate any unchanged result before interpreting it. Agreement between attribution methods alone cannot identify the internal algorithm.</p>
-<h2 id="phase-3-mechanistic-interpretability-with-five-bits">Phase 3 Mechanistic interpretability with five bits</h2>
-<p><a href="phase-3.html">Phase 3 Mechanistic Interpretability Lab</a></p>
-<p>A <strong>feature</strong> is a signal the model represents. A <strong>circuit</strong> is a set of components and connections proposed to carry out a computation. A probe can detect information in activations even if the network never uses it for the output.</p>
-<ol type="1">
-<li><p>Train a small two-layer ReLU classifier on the 32 five-bit strings. Give it label 1 if an odd number of the first three bits are 1, otherwise 0. The last two are distractors. Keep all 32 cases for exhaustive analysis and report fit separately.</p></li>
-<li><p>Group inputs by the number of active signal bits. Use a linear probe to test whether a hidden layer encodes that count. Compare with shuffled targets. Set aside eight input pairs for the final intervention test before choosing units. Keep those pairs out of probe fitting and unit selection.</p></li>
-<li><p>Pair inputs differing in one signal bit. Copy selected activations from the original run into the altered run. This is <strong>activation patching</strong>. Predict the signed logit shift first. Compare with equally sized random groups and a distractor-bit flip.</p></li>
-<li><p>Test necessity by removing the candidate group and sufficiency by retaining only that group at the chosen layer. Repeat with zero and mean replacements. Record where conclusions change.</p></li>
-</ol>
-<p><strong>Milestone.</strong> Fix the candidate group on discovery cases. Test eight reserved pairs across five seeds. Report predicted versus measured changes, mean absolute error, random-control results and failures by seed. An unstable effect is a reason to narrow the claim or revise the proposed circuit.</p>
-<h2 id="phase-4-investigating-an-open-problem">Phase 4 Investigating an open problem</h2>
-<p><a href="phase-4.html">Phase 4 Modular Addition Lab</a></p>
-<p>Try a small transformer trained on addition modulo 17. Preselect training and held-out pairs from the 289 possibilities. Learn modular arithmetic, sine and cosine, and the discrete Fourier transform as needed. Follow <a href="https://arxiv.org/abs/2301.05217">Nanda et al.</a> to test whether periodic features help implement addition in your model.</p>
-<p><strong>Milestone.</strong> Save a reproducible split and three training seeds. Measure held-out accuracy before and after removing candidate frequency components and matched random components. Report the difference for each seed. If the model fails to generalize, treat it as a case study in memorization and revisit training before claiming an addition algorithm.</p>
-<h2 id="phase-5-predicting-the-effect-of-an-internal-change">Phase 5 Predicting the effect of an internal change</h2>
-<p><a href="phase-5.html">Phase 5 Fourier Steering Lab</a></p>
-<p>Advance the two strongest waves for the first number by one clock step. Predict whether the answer and all 17 scores will shift by one. Test the rule on a fresh split, compare equally large edits to other waves and check cases the model originally got wrong.</p>
-<p><strong>Milestone.</strong> Report forecast matches, correct new sums and maximum score error separately. In the first three runs, 95 of 204 answers followed the forecast. Only 6 of 98 original mistakes moved as predicted. The simple rule failed the test for an exact explanation.</p>
-<h2 id="phase-6-reverse-engineering-attention-circuits">Phase 6 Reverse engineering attention circuits</h2>
-<p><a href="phase-6.html">Phase 6 Attention Circuits Lab</a></p>
-<p>Choose two attention heads using training inputs, then test whether copying their edited outputs reproduces the full model’s response. Compare the individual heads, the pair and the remaining heads. Derive the interaction terms created when the network squares their combined signals.</p>
-<p><strong>Milestone.</strong> On two fresh splits, the chosen pairs matched 82/204 and 137/204 edited decisions. Including all four heads and six interaction terms reproduced all 17 scores within 0.0001 across 19,992 replay tests. The formula uses the learned weights and the squaring layer. Why the heads learned their roles remains open.</p>
-<h2 id="phase-7-reconstructing-a-relu-network">Phase 7 Reconstructing a ReLU network</h2>
-<p><a href="phase-7.html">Phase 7 ReLU Gates Lab</a></p>
-<p>Replace the square with ReLU and repeat the 11 measurements for each input. Forecast what happens when three or four heads change together. Track which hidden units switch on or off during each measurement and check whether those switches explain the errors.</p>
-<p><strong>Milestone.</strong> The original rule matched 1,942 of 2,040 ReLU decisions. Only 178 also matched all 17 scores within 0.0001. Using the internal head outputs, weights and gate changes reproduced the scores in all 19,992 tests across 49 edit settings. Whether a person can predict the same behavior with a short explanation remains open.</p>
-<h2 id="phase-8-how-much-can-eight-neurons-explain">Phase 8 How much can eight neurons explain?</h2>
-<p><a href="phase-8.html">Phase 8 Eight-Unit Explanations Lab</a></p>
-<p>Choose up to eight correction terms for each input before testing five edits. Compare the list with eight units chosen from training data and a random selection. Bound how much the omitted units could help each competing answer. Certify the winner only if every competitor stays behind.</p>
-<p><strong>Milestone.</strong> Across six new models and 2,040 replays, the input-specific list certified 831 winners, up from 667 with the fixed list. All certified winners matched the model. The dynamic list made 113 errors across all forecasts versus 110 for the fixed list. Only 86 dynamic forecasts matched all 17 scores and the winner. The method still needs the full network for the initial measurements.</p>
-<h2 id="phase-9-when-can-we-stop-correcting">Phase 9 When can we stop correcting?</h2>
-<p><a href="phase-9.html">Phase 9 Adaptive Stopping Lab</a> · <a href="updates.html">Research updates</a></p>
-<p>Start with eight corrections and add eight more only while a rival can still overtake the forecast winner. Compare this with a fixed budget using the same ranking. Hold out the outcomes of each three-head and four-head edit until both policies finish.</p>
-<p><strong>Milestone.</strong> At a cap of 64, early stopping used 23.96 corrections per edit versus 51.85. Both policies certified the same 1,927 of 2,040 winners, deferred 113 times and issued zero false certificates. Early stopping reproduced the winner and all 17 scores in 152 cases versus 1,309 with the fixed budget.</p>
-<h2 id="phase-10-can-we-certify-every-score">Phase 10 Can we certify every score?</h2>
-<p><a href="phase-10.html">Phase 10 Score Lab</a> · <a href="updates.html#phase-10-supplement">Research supplement</a></p>
-<p>Test whether a short correction list can guarantee both the winner and all 17 centered scores. Compare three stopping rules at six caps and three tolerances on fresh splits.</p>
-<p><strong>Milestone.</strong> At cap 64 and tolerance 0.0001 the joint rule certified 787 of 2,040 edits with zero false certificates and saved only 0.32% of correction terms versus the fixed budget. Of 1,253 deferrals, 1,198 missed the target on inspection. Raising the cap to 96 certified 1,673 edits.</p>
-<p><strong>Proposed Phase 11.</strong> Rank the units separately for each edit. Compare with shared and seeded random rankings on new splits under identical caps and stopping rules. Measure actual score misses as well as certificate coverage.</p>
-<h2 id="established-tools-and-open-questions">Established tools and open questions</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Black-Box AI Research</div><h1>Research agenda</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#research-programme">Research programme</a><a href="#open-questions">Open questions</a><a href="#criteria-for-genuine-transparency">Criteria for genuine transparency</a><a href="#mathematical-foundations">Mathematical foundations</a><a href="#selected-references">Selected references</a></div><div class="railbox"><a href="index.html#labs">All studies ↗</a><a href="papers.html">Bibliography ↗</a></div></div></aside><article class="prose"><p>How much of a trained network’s computation can we omit while still predicting its response to a change? The project measures the cost of giving progressively stronger answers, from identifying the winning class to reconstructing every score.</p>
+<h2 id="research-programme">Research programme</h2>
+<p><strong>Attribution and causal tests.</strong> <a href="phase-1.html">Phase 1</a> reconstructs the scores of a four-neuron XOR network under every binary mask. <a href="phase-2.html">Phase 2</a> finds a counterexample to inferring neuron behavior from feature importance. <a href="phase-3.html">Phase 3</a> shows that a signal can be easy to decode and difficult to transfer by intervention.</p>
+<p><strong>Transformer mechanisms.</strong> <a href="phase-4.html">Phase 4</a> tests whether modular addition depends on periodic components. <a href="phase-5.html">Phase 5</a> isolates the effect of shifting those components. <a href="phase-6.html">Phase 6</a> accounts for interactions between attention heads when the next layer squares its inputs.</p>
+<p><strong>Verification.</strong> <a href="phase-7.html">Phase 7</a> isolates the effect of ReLU gates. <a href="phase-8.html">Phase 8</a> bounds the influence of omitted units. <a href="phase-9.html">Phase 9</a> tests early stopping for the winner. <a href="phase-10.html">Phase 10</a> asks what changes when the guarantee also covers every score.</p>
+<h2 id="open-questions">Open questions</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -151,8 +37,9 @@
 </tr>
 </tbody>
 </table></div>
+<p><strong>Proposed Phase 11.</strong> In Phase 10, 1,198 of the 1,253 deferred forecasts actually missed the target. An edit-specific ranking may correct more of these errors. The proposed comparison holds the stopping rule and budget fixed across edit-specific, shared and seeded random rankings on fresh splits. No results are available yet.</p>
 <h2 id="criteria-for-genuine-transparency">Criteria for genuine transparency</h2>
-<p><strong>Judge each claim separately.</strong> These are proposed project tests. They do not form a universal certification standard.</p>
+<p>We assess claims individually. These criteria define project tests and have no standing as a universal certification standard.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -175,7 +62,7 @@
 </tr>
 <tr class="even">
 <td>Human understanding</td>
-<td>Have a peer predict four new cases from the rule without running the network. Aim for 4/4 within ten minutes. Ask which step was hardest.</td>
+<td>Proposed test of whether a reader can use the rule to predict four unfamiliar cases correctly within ten minutes, without running the model. This has yet to be measured.</td>
 </tr>
 <tr class="odd">
 <td>Completeness and simplicity</td>
@@ -188,25 +75,54 @@
 </tbody>
 </table></div>
 <p><strong>Defensible conclusion for Phase 1.</strong> The full rule reproduces this checkpoint’s scores within tolerance on every binary input under all tested on/off masks. The shorter explanation preserves the decisions on that domain. Its fractional counterexample rules out a broader claim. Human understanding remains to be tested. A claim over a continuous domain would need a separate argument, such as checking every feasible ReLU region analytically.</p>
-<h2 id="recommended-papers-in-reading-order">Recommended papers in reading order</h2>
-<h3 id="start-with-the-evaluation-question">Start with the evaluation question</h3>
+<h2 id="mathematical-foundations">Mathematical foundations</h2>
+<p><strong>Behavior</strong> describes what comes out for a given input. <strong>Attribution</strong> divides a prediction or a change in prediction among features. <strong>Mechanistic interpretability</strong> asks which internal computations produce the behavior and tests that account by changing them. A local explanation covers a case or neighborhood. A global explanation must state the entire domain it claims to cover.</p>
+<p>An inherently interpretable model, such as a small decision tree, can serve as a directly inspectable baseline. A post-hoc explanation approximates or analyzes a fitted model. The Boolean rule “the bits differ” is a perfect description of XOR, yet it says nothing about which of this network’s neurons will change the score.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Concept</th>
+<th>Role in these experiments</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Boolean logic</td>
+<td>XOR requires an interaction term, expressed as <code>x₁ + x₂ − 2x₁x₂</code> on binary inputs.</td>
+</tr>
+<tr class="even">
+<td>Matrix products</td>
+<td>Each row of the first weight matrix defines a hidden gate. Output weights convert activations to score contributions.</td>
+</tr>
+<tr class="odd">
+<td>Differentiation</td>
+<td>Away from a ReLU threshold, local sensitivity to the first bit is the sum of <code>vⱼwⱼ₁</code> over active neurons.</td>
+</tr>
+<tr class="even">
+<td>Probability and loss</td>
+<td>A zero binary logit corresponds to probability 0.5. Loss can improve after accuracy reaches 100%.</td>
+</tr>
+<tr class="odd">
+<td>Fourier analysis</td>
+<td>The discrete transform separates embeddings by frequency. Removing and shifting those components tests dependence.</td>
+</tr>
+<tr class="even">
+<td>Interval arithmetic</td>
+<td>Bounding omitted terms limits the largest possible change to a score or decision margin.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="selected-references">Selected references</h2>
 <ul>
-<li><p><a href="https://arxiv.org/abs/1702.08608">Doshi-Velez and Kim · Towards a Rigorous Science of Interpretable Machine Learning</a> (2017). Decide which evidence needs a human participant and which checks can be automated.</p></li>
-<li><p><a href="https://arxiv.org/abs/1811.10154">Rudin · Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead</a> (2019). Compare what a small tree exposes directly with what you had to reconstruct.</p></li>
+<li><p><a href="https://arxiv.org/abs/1702.08608">Doshi-Velez and Kim · Towards a Rigorous Science of Interpretable Machine Learning</a> (2017)</p></li>
+<li><p><a href="https://arxiv.org/abs/1811.10154">Rudin · Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead</a> (2019)</p></li>
+<li><p><a href="https://arxiv.org/abs/1810.03292">Adebayo et al. · Sanity Checks for Saliency Maps</a> (2018)</p></li>
+<li><p><a href="https://arxiv.org/abs/2106.02997">Geiger et al. · Causal Abstractions of Neural Networks</a> (2021)</p></li>
+<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a> (2024)</p></li>
+<li><p><a href="https://arxiv.org/abs/2209.10652">Elhage et al. · Toy Models of Superposition</a> (2022)</p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> (2023)</p></li>
+<li><p><a href="https://arxiv.org/abs/2501.16496">Sharkey et al. · Open Problems in Mechanistic Interpretability</a> (2025)</p></li>
 </ul>
-<h3 id="test-explanations-and-internal-computations">Test explanations and internal computations</h3>
-<ul>
-<li><p><a href="https://arxiv.org/abs/1810.03292">Adebayo et al. · Sanity Checks for Saliency Maps</a> (2018). Design a randomization control before interpreting a convincing plot.</p></li>
-<li><p><a href="https://arxiv.org/abs/2106.02997">Geiger et al. · Causal Abstractions of Neural Networks</a> (2021). Map a proposed variable to activations and ask what a swap should do.</p></li>
-<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a> (2024). Change the perturbation and metric to see if the same components still appear important.</p></li>
-</ul>
-<h3 id="choose-a-research-question">Choose a research question</h3>
-<ul>
-<li><p><a href="https://arxiv.org/abs/2209.10652">Elhage et al. · Toy Models of Superposition</a> (2022). Explore why a single neuron can carry several signals.</p></li>
-<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> (2023). Identify the intervention that supports the proposed modular-addition algorithm.</p></li>
-<li><p><a href="https://arxiv.org/abs/2501.16496">Sharkey et al. · Open Problems in Mechanistic Interpretability</a> (2025). Choose one unresolved issue and write down a result that would change your mind.</p></li>
-</ul>
-<p><strong>How much can I simplify a learned computation before I lose the ability to predict what happens when I change it?</strong> Use the seed-0 experiment to give your first answer.</p>
 </article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

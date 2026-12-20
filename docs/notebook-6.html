@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · Attention circuits · Black-Box AI Research</title>
-<meta name="description" content="Reconstruct how four attention heads interact in a squaring layer.">
+<title>Notebook · Pairwise interactions between attention heads · Black-Box AI Research</title>
+<meta name="description" content="Cross terms in a squaring layer explained why replaying individual heads missed changes in the winner.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 06</div><h1>Attention circuits</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-6.html">← Phase 6 lab</a><a download href="files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-6">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--what-is-a-successful-explanation">1 · What is a successful explanation?</a><a href="#2--keep-the-model-and-edit-from-phase-5">2 · Keep the model and edit from Phase 5</a><a href="#3--choose-heads-using-training-inputs-only">3 · Choose heads using training inputs only</a><a href="#4--derive-the-interaction-formula">4 · Derive the interaction formula</a><a href="#5--does-the-selected-pair-reproduce-the-edit">5 · Does the selected pair reproduce the edit?</a><a href="#6--a-case-where-the-interaction-changes-the-winner">6 · A case where the interaction changes the winner</a><a href="#7--check-the-formula-on-settings-excluded-from-the-measurements">7 · Check the formula on settings excluded from the measurements</a><a href="#8--rebuild-the-model-from-its-weights-with-numpy">8 · Rebuild the model from its weights with NumPy</a><a href="#9--save-the-audit-trail">9 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#research-papers">Research papers</a></div></div></aside><article class="prose"><h2>Phase 6 · Reverse-engineering attention circuits</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 06</div><h1>Pairwise interactions between attention heads</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--what-is-a-successful-explanation">1 · What is a successful explanation?</a><a href="#2--keep-the-model-and-edit-from-phase-5">2 · Keep the model and edit from Phase 5</a><a href="#3--choose-heads-using-training-inputs-only">3 · Choose heads using training inputs only</a><a href="#4--derive-the-interaction-formula">4 · Derive the interaction formula</a><a href="#5--does-the-selected-pair-reproduce-the-edit">5 · Does the selected pair reproduce the edit?</a><a href="#6--a-case-where-the-interaction-changes-the-winner">6 · A case where the interaction changes the winner</a><a href="#7--check-the-formula-on-settings-excluded-from-the-measurements">7 · Check the formula on settings excluded from the measurements</a><a href="#8--rebuild-the-model-from-its-weights-with-numpy">8 · Rebuild the model from its weights with NumPy</a><a href="#9--save-the-audit-trail">9 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#research-papers">Research papers</a></div><div class="railbox"><a href="phase-6.html">← Phase 06 report</a><a download href="files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-6">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 6 · Reverse-engineering attention circuits</h2>
 <p><strong>Can two heads explain a four-head transformer?</strong> In Phase 5, advancing two waves in one number’s embedding sometimes changed a model’s answer by one. Here we first try to reproduce the complete edited model by copying two head outputs. We then derive a formula for the effects of <strong>all four heads and all six pairwise interactions</strong>.</p>
 <p>Try this case before reading the results. On split 1704, seed 1 originally answers <strong>2</strong> for <code>0 + 2</code>. Copying H0 alone gives 6. Copying H2 alone gives 2. Copying those two together gives 6. Can you tell what the complete edit does?</p>
 <p><strong>Quick route.</strong> Read sections 1, 5 and 6. Use the worked example to predict which score wins. Sections 7–9 test whether the formula works on new combinations and on fractional changes.</p>
@@ -75,7 +75,7 @@ def manifest(key):
 
 splits=pd.concat([manifest(key) for key in KEYS],ignore_index=True)
 print(pd.crosstab(splits.split_seed,splits.split))</code></pre><pre class="result">split       test  train
-split_seed             
+split_seed
 1704          68    221
 1705          68    221
 </pre>
@@ -434,7 +434,7 @@ changed_n           154   187
 changed_pair_hits    33   122
 Agreement and error by split
             pair_agreement  mean_pair_agreement  pair_mae  mean_pair_mae
-split_seed                                                              
+split_seed
 1704                0.4020               0.3954    7.7409         8.2643
 1705                0.6716               0.4371    4.7909         6.0347
 Any proper subset exactly sufficient False
@@ -525,7 +525,7 @@ print(&quot;Full edit without interaction terms&quot;,int(summary.additive_hits.
 assert (exact.matches==exact.n).all() and exact.max_error.max()&lt;TOL
 assert (tests.query(&quot;method==&#x27;fifteen_probes&#x27;&quot;).max_error&lt;TOL).all()
 assert (tests.query(&quot;method==&#x27;eleven_probes&#x27; and setting&lt;16&quot;).max_error&lt;TOL).all()</code></pre><pre class="result">                                matches      n  worst_error
-method         group                                       
+method         group
 additive       all half             314    408         15.8
                observed binary     4139   4488         34.8
                random mixture     10792  13056         47.7
@@ -625,7 +625,7 @@ assert (end_to_end.n==end_to_end.full_matches).all() and end_to_end.max_error.ma
        1705     2 ordinary 289           289 2.842171e-14
        1705     2   edited 289           289 4.263256e-14
              n  full_matches
-mode                        
+mode
 edited    1734          1734
 ordinary  1734          1734
 </pre>

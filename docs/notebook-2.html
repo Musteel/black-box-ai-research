@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · Explaining one prediction · Black-Box AI Research</title>
-<meta name="description" content="Compare SHAP, Integrated Gradients, LIME and single-bit edits.">
+<title>Notebook · Feature attribution and causal influence in XOR · Black-Box AI Research</title>
+<meta name="description" content="A bit assigned zero credit could reverse the model’s decision when changed.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 02</div><h1>Explaining one prediction</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-2.html">← Phase 2 lab</a><a download href="files/phase-2/Phase_2_XOR_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-2">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--keep-the-model-fixed">1 · Keep the model fixed</a><a href="#2--exact-shap-for-two-features">2 · Exact SHAP for two features</a><a href="#3--integrated-gradients">3 · Integrated Gradients</a><a href="#4--lime-style-local-regression">4 · LIME-style local regression</a><a href="#5--compare-the-four-inputs">5 · Compare the four inputs</a><a href="#6--randomization-control">6 · Randomization control</a><a href="#7--a-direct-test-of-the-limit-of-input-explanations">7 · A direct test of the limit of input explanations</a><a href="#research-log">Research log</a><a href="#paper-guide">Paper guide</a></div></div></aside><article class="prose"><h2>Phase 2 · Explaining the same XOR prediction four ways</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 02</div><h1>Feature attribution and causal influence in XOR</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--keep-the-model-fixed">1 · Keep the model fixed</a><a href="#2--exact-shap-for-two-features">2 · Exact SHAP for two features</a><a href="#3--integrated-gradients">3 · Integrated Gradients</a><a href="#4--lime-style-local-regression">4 · LIME-style local regression</a><a href="#5--compare-the-four-inputs">5 · Compare the four inputs</a><a href="#6--randomization-control">6 · Randomization control</a><a href="#7--a-direct-test-of-the-limit-of-input-explanations">7 · A direct test of the limit of input explanations</a><a href="#research-log">Research log</a><a href="#paper-guide">Paper guide</a></div><div class="railbox"><a href="phase-2.html">← Phase 02 report</a><a download href="files/phase-2/Phase_2_XOR_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-2">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 2 · Explaining the same XOR prediction four ways</h2>
 <p><strong>Question.</strong> If flipping either bit of 01 changes the decision, why might an explanation give one bit zero credit?</p>
 <p>Start with a prediction. Relative to 00, which bit changed on the way to 01? Relative to 11, which bit changed? Now ask a different question. What happens if you flip the first bit of 01?</p>
 <p><strong>How to use this lab.</strong> Run it top to bottom in Jupyter. The trained weights and solved examples are included. No retraining, separate checkpoint, GPU or external data are required. To practice, clear outputs first and use the prediction prompts. If a package is missing, uncomment the install line, run once and restart the kernel.</p>
@@ -375,7 +375,7 @@ for key, mask in unchanged.items():
         expected = A==A[bits.index(key.split()[1])]
     assert np.array_equal(mask,expected), (key,mask)
 assert report.changed_runs.eq(20).all()</code></pre><pre class="result">                   changed_runs  median_change  median_cosine  defined_cosines  fixed_entries
-method                                                                                       
+method
 SHAP uniform                 20         3.9583         0.0314               19              0
 SHAP 00                      20         4.0404         0.1046               19              4
 IG 00 / 64                   20         6.5966        -0.0004               19              4

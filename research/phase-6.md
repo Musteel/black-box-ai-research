@@ -1,28 +1,10 @@
-**Can two attention heads reproduce what all four do together?** No fixed pair reproduced every edited answer in any of the six models. We could, however, reconstruct all 17 output scores to numerical precision by accounting for the individual head changes and the six ways they interact in the model’s squaring layer.
+No fixed pair of heads reproduced every edited decision in any of six transformers. A formula including pairwise interactions reconstructed all 19,992 tested score vectors within 0.0001. The key architectural feature was the squaring layer after attention.
 
-> [!CALLOUT]
->
-> **First 15 minutes**
->
-> Start with split 1704 and seed 0. Compare the selected pair on all test cases and then on cases where the edit changed the answer. Explain why 56 matches can be misleading. Next, try the calculation for `0 + 2` in section 6 of the notebook.
+# Results
 
-[Phase_6_Attention_Circuits_Lab.ipynb](../docs/files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb)
+We compared partial substitutions of attention heads with the complete four-head edit. Pair selection used training cases only. Agreement with the edited model is the outcome, including cases in which its arithmetic is wrong.
 
-# What counts as a match?
-
-Phase 5 changed the model’s internal representation of the first number in an addition problem. We repeat that edit here. On a clock numbered 0 to 16, advance the two strongest repeating patterns in the first number’s learned vector by one step. Leave the other number and all model weights alone.
-
-**Record two runs.** Each attention head returns a vector. Save the four vectors from the original run and the four from the edited run, just before the network combines them. The edited model’s answer is the target, even when it gets the arithmetic wrong.
-
-**Replay a subset.** Copy the edited vectors for the chosen heads into the original run. Keep the remaining heads at their original values. Run the rest of the model normally. Count how often the resulting answer matches the full edit and measure the errors across all 17 scores.
-
-**Choose the pair before testing.** For each model, compare the six possible pairs on 221 training examples. Freeze the pair with the smallest mean absolute score error. Use the same procedure separately for a single head and a triple. The selected groups can differ.
-
-## Which heads reproduce the edited answer?
-
-Choose a model and switch between **All cases** and **Changed answers**. The second view keeps only examples where the complete edit changed the original answer. H0 through H3 are head indices within one model. The same index may serve a different purpose in another model.
-
-[Interactive experiment · Attention head replay across six models](../docs/phase-6.html#experiment)
+[Interactive figure · Attention head replay across six models](../docs/phase-6.html#experiment)
 
 **Why the baseline matters.** On split 1704, seed 0, the selected pair matched 56 of 68 answers. Leaving every head unchanged already matched 50. Of the 18 answers that actually changed, the pair reproduced only 7. The underlying model also solved just 2 of 68 original sums correctly.
 
@@ -41,15 +23,13 @@ Each split keeps an input and its reverse together. The 68 test rows represent 3
 
 The first three count columns use 68 tests each. On the primary split, the chosen pairs matched **82/204** answers (40.2%). A uniformly chosen pair averaged 39.5%. On the second split, the chosen pairs matched **137/204** (67.2%), against a random average of 43.7%. The advantage varied substantially across splits.
 
-[Phase_6_Seed_Results.csv](../docs/files/phase-6/Phase_6_Seed_Results.csv)
-
 **The strict test.** Every choice must match and every centered score must be within 0.0001 of the full edit. The worst score error for a selected pair ranged from 14.32 to 60.26 across models. Even after checking all 16 subsets, no fixed group of fewer than four edited heads matched every choice for any model.
 
-# Why the winning answer changed
+## A change in the leading class
 
-Take `0 + 2` on split 1704, seed 1. The model starts at **2**. Replaying only H0 gives 6, only H2 gives 2, and both give 6. Adding up the effects of all four heads measured separately predicts **12**. The actual edited answer is **3**.
+Consider `0 + 2` on split 1704, seed 1. The model starts at **2**. Replaying only H0 gives 6, only H2 gives 2, and both give 6. Adding up the effects of all four heads measured separately predicts **12**. The actual edited answer is **3**.
 
-To see why, look at the scores for candidates 3 and 12. A logit is a score before conversion to a probability. Subtracting the average of all 17 logits keeps the winner unchanged. Higher scores win.
+The scores of candidates 3 and 12 explain the reversal. A logit is a score before conversion to a probability. Subtracting the average of all 17 logits keeps the winner unchanged. Higher scores win.
 
 | Candidate | Original score | Sum of four changes | Before interactions | Interaction correction | Final score |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -58,9 +38,15 @@ To see why, look at the scores for candidates 3 and 12. A logit is a score befor
 
 Before the correction, 12 leads by 1.92. The interactions reduce its score far more than they reduce the score for 3. After the correction, 3 leads by 12.76. Across all six models, leaving out these terms changed **136 of 408** predictions for the complete edit.
 
-## Where the interaction comes from
+# Methods
 
-The four heads work in parallel. The next layer mixes their outputs and squares the result. Squaring two contributions together gives a term that disappears if you only measure each one separately.
+We repeated the [Phase 5](phase-5.md) edit, advancing the two strongest Fourier components of the first operand by one step. The second operand and model weights remained fixed. We saved all four head outputs immediately before mixing in both the original and the edited run.
+
+For a subset replay, the selected heads supplied their edited vectors. All remaining heads retained the original vectors. We measured class agreement and error across 17 centered scores. For each model we selected the pair with the smallest mean absolute score error on 221 training examples. The same procedure independently selected a single head and a triple.
+
+## Pairwise interactions
+
+The four heads work in parallel. The next layer mixes their outputs and squares the result. Squaring two contributions together gives a term that disappears when the heads are measured separately.
 
 ```math
 (x+y)^2=x^2+y^2+2xy
@@ -74,11 +60,9 @@ z(a)=z(0)+\sum_{i=0}^3(a_iL_i+a_i^2Q_i)+\sum_{i<j}a_i a_j C_{ij}
 
 `Lᵢ` and `Qᵢ` capture the linear and squared effects of one change. The six `Cᵢⱼ` terms capture products between changes. Each term contains 17 numbers, one per output. Section 4 of the notebook derives them directly from the learned weights and the original and edited head vectors.
 
-## Can we predict combinations we never measured?
+## Binary and fractional replays
 
-**Start with 11 measurements per input.** Record the original scores, the four single-head replays and all six pair replays. The interaction for heads `i` and `j` is the pair’s score vector minus both single vectors plus the original. This leaves four triples and the full four-head replay for testing.
-
-**Try a harder case.** For binary switches, squaring a switch gives the same value. At half strength, 0.5 squared is 0.25. Measuring each head alone at half strength separates these effects. This adds four measurements, bringing the total to 15 per input.
+The original response, four singles and six pairs provided 11 measurements per input. The interaction of two heads is their paired score vector minus both single vectors plus the original. Four triples and the full edit remained unseen. Binary switches obey `a² = a`, which breaks down at intermediate strengths. Four additional single-head measurements at half strength separate the linear and squared effects.
 
 | Test | Matching decisions | Largest score error |
 | --- | ---: | ---: |
@@ -89,7 +73,7 @@ z(a)=z(0)+\sum_{i=0}^3(a_iL_i+a_i^2Q_i)+\sum_{i<j}a_i a_j C_{ij}
 
 The 49 settings include all 16 binary choices, one midpoint and 32 reproducible random mixtures. These are repeated measurements on 408 model-input cases. The largest error for the weight-based formula was about 8.53 × 10⁻¹⁴. The measurement-based rules need new measurements for each input.
 
-# What is now transparent?
+# Discussion and limitations
 
 **Reconstructed computation.** A separate NumPy calculation started from token vectors and trained weights, computed the attention heads and expanded the score formula. It matched every prediction for all 289 ordered inputs in all six models, both before and after the edit. That covers 3,468 predictions, including training examples.
 
@@ -97,32 +81,18 @@ The 49 settings include all 16 binary choices, one midpoint and 32 reproducible 
 
 **Established methods** include activation patching, held-out evaluation and expanding a quadratic expression. The results here concern these trained models and this edit. Other nonlinearities and deeper networks may require different explanations.
 
-## Reproduce the experiment
+# References
 
-Run the notebook with the ZIP beside it. Leave the ZIP closed to load the six checkpoints, or set `CACHE = None` to train again on CPU. The archive includes the original test plan, both splits, training histories, case-level predictions, coefficients and numerical checks.
+- [Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability](https://arxiv.org/abs/2301.05217)
 
-[Phase_6_Experiment.zip](../docs/files/phase-6/Phase_6_Experiment.zip)
+- [Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models](https://arxiv.org/abs/2309.16042)
+
+- [Conmy et al. · Towards Automated Circuit Discovery for Mechanistic Interpretability](https://arxiv.org/abs/2304.14997)
+
+- [Zhong et al. · The Clock and the Pizza](https://arxiv.org/abs/2306.17844)
+
+# Data and reproducibility
+
+The CPU notebook loads six checkpoints from the unopened ZIP in the same directory. The setting `CACHE = None` repeats training. The archive includes the original test plan, both splits, training histories, case-level predictions, coefficients and numerical checks.
 
 **Data guide.** The seed table has one row per model. The replay table has all 16 head subsets for each model. `matches` counts agreement with the complete edit. `changed_matches` restricts the count to decisions the edit changed. `max_error` is the largest absolute centered-logit error.
-
-[Phase_6_Head_Replays.csv](../docs/files/phase-6/Phase_6_Head_Replays.csv)
-
-## Research log
-
-- [ ] Recalculate the score for candidate 3 by hand. Explain why adding four effects gives the wrong winner.
-
-- [ ] Find a case where leaving out interactions preserves the winning class but changes its score. Use `cases.csv` in the archive.
-
-- [ ] Give a peer four examples with the original scores, individual effects and interaction terms. Record whether they can predict all four winners in ten minutes. This human test is still open.
-
-- [ ] For the next experiment, replace the square with ReLU. Fit the 11-measurement rule again and test the unseen triples and full edit. Check whether changes in which hidden units are active explain the largest errors.
-
-## Research papers
-
-- [Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability](https://arxiv.org/abs/2301.05217). Compare their evidence for a modular addition algorithm with the narrower task of reconstructing output scores.
-
-- [Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models](https://arxiv.org/abs/2309.16042). Consider how the intervention and evaluation metric change a conclusion.
-
-- [Conmy et al. · Towards Automated Circuit Discovery for Mechanistic Interpretability](https://arxiv.org/abs/2304.14997). Explore how to search for small circuits when checking every subset becomes impractical.
-
-- [Zhong et al. · The Clock and the Pizza](https://arxiv.org/abs/2306.17844). Ask how different models can learn different procedures for the same arithmetic task.

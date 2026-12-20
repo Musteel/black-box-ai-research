@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · How much can eight neurons explain? · Black-Box AI Research</title>
-<meta name="description" content="Bound what omitted units can do to a predicted winner.">
+<title>Notebook · Certifying predictions with eight hidden units · Black-Box AI Research</title>
+<meta name="description" content="Selecting units for each input guaranteed more winners, with three additional prediction errors overall.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 08</div><h1>How much can eight neurons explain?</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-8.html">← Phase 8 lab</a><a download href="files/phase-8/Phase_8_Eight_Unit_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-8">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#warm-up--which-answer-is-safe">Warm-up · Which answer is safe?</a><a href="#1--keep-the-model-and-intervention-fixed">1 · Keep the model and intervention fixed</a><a href="#2--set-aside-the-five-target-replays">2 · Set aside the five target replays</a><a href="#3--pick-the-units-without-seeing-test-answers">3 · Pick the units without seeing test answers</a><a href="#4--lock-the-predictions-and-measure-the-errors">4 · Lock the predictions and measure the errors</a><a href="#5--one-input-three-different-outcomes">5 · One input, three different outcomes</a><a href="#6--explore-the-cost-of-a-stricter-decision">6 · Explore the cost of a stricter decision</a><a href="#7--check-the-result-with-a-separate-implementation">7 · Check the result with a separate implementation</a><a href="#8--save-the-audit-trail">8 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#reading-guide">Reading guide</a></div></div></aside><article class="prose"><h2>Phase 8 · Can eight units explain a decision?</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 08</div><h1>Certifying predictions with eight hidden units</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#warm-up--which-answer-is-safe">Warm-up · Which answer is safe?</a><a href="#1--keep-the-model-and-intervention-fixed">1 · Keep the model and intervention fixed</a><a href="#2--set-aside-the-five-target-replays">2 · Set aside the five target replays</a><a href="#3--pick-the-units-without-seeing-test-answers">3 · Pick the units without seeing test answers</a><a href="#4--lock-the-predictions-and-measure-the-errors">4 · Lock the predictions and measure the errors</a><a href="#5--one-input-three-different-outcomes">5 · One input, three different outcomes</a><a href="#6--explore-the-cost-of-a-stricter-decision">6 · Explore the cost of a stricter decision</a><a href="#7--check-the-result-with-a-separate-implementation">7 · Check the result with a separate implementation</a><a href="#8--save-the-audit-trail">8 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#reading-guide">Reading guide</a></div><div class="railbox"><a href="phase-8.html">← Phase 08 report</a><a download href="files/phase-8/Phase_8_Eight_Unit_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-8">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 8 · Can eight units explain a decision?</h2>
 <p><strong>The short answer is sometimes.</strong> In six new models, the input-specific list let us rule out every competing answer in <strong>831 of 2,040</strong> replays, compared with <strong>667</strong> for the fixed list. Predicting a winner anyway produced 113 errors with the input-specific list and 110 with the fixed one. We need to separate how often we guess correctly from how often we can justify that guess.</p>
 <p><strong>First 15 minutes.</strong> Do the two calculations below. Run the notebook, then look at <code>2 + 14</code> in section 5. Try another input from <code>selections</code>. In section 6, change the unit budget and compare the number of winners you can justify.</p>
 <p><strong>Reproduction.</strong> Leave <code>Phase_8_Experiment.zip</code> zipped beside this notebook and run the cells in order. With the saved weights, the analysis only needs a CPU. To train all six models from scratch, set <code>CACHE = None</code> before running section 1. A missing ZIP also triggers training. Every run creates a new results directory. No separate dataset is needed. Different software versions may change training results.</p>
@@ -76,7 +76,7 @@ def manifest(key):
 
 splits=pd.concat([manifest(key) for key in KEYS],ignore_index=True)
 print(pd.crosstab(splits.split_seed,splits.split))</code></pre><pre class="result">split       test  train
-split_seed             
+split_seed
 1706          68    221
 1707          68    221
 </pre>
@@ -462,7 +462,7 @@ print(&#x27;Matched and certified, matched but deferred, missed and deferred&#x2
 hit=cases.dynamic_pred==cases.actual
 print(int((hit&amp;cases.dynamic_certified).sum()),int((hit&amp;~cases.dynamic_certified).sum()),
       int((~hit&amp;~cases.dynamic_certified).sum()))</code></pre><pre class="result">                    wrong  strict  certified     mae
-split_seed method                                   
+split_seed method
 1706       dynamic     70       9        287  0.5583
            fixed       63       9        215  0.5595
 1707       dynamic     43      77        544  0.3476
@@ -470,8 +470,8 @@ split_seed method
 Fixed misses repaired 16
 New misses 19
 Dynamic coverage by fixed coverage
-fixed_certified    False  True 
-dynamic_certified              
+fixed_certified    False  True
+dynamic_certified
 False               1189     20
 True                 184    647
 Matched and certified, matched but deferred, missed and deferred
@@ -679,7 +679,7 @@ def numpy_model(m,x):
 audit=independent_audit(bank,raw,cases)
 print(audit.groupby(&#x27;method&#x27;).agg({&#x27;tests&#x27;:&#x27;sum&#x27;,&#x27;certified&#x27;:&#x27;sum&#x27;,
       &#x27;max_forecast_diff&#x27;:&#x27;max&#x27;,&#x27;max_slack_diff&#x27;:&#x27;max&#x27;}).to_string())</code></pre><pre class="result">         tests  certified  max_forecast_diff  max_slack_diff
-method                                                      
+method
 dynamic   2040        831       1.563194e-13    1.341149e-13
 fixed     2040        667       1.634248e-13    1.363354e-13
 </pre>

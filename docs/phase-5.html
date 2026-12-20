@@ -1,22 +1,26 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steering the answer · Black-Box AI Research</title>
-<meta name="description" content="Advance two waves by one step and predict the resulting answer.">
+<title>Steering modular addition by shifting two frequencies · Black-Box AI Research</title>
+<meta name="description" content="The one-step forecast rarely held when the original model gave an incorrect answer.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 05 &nbsp; / &nbsp; Interventions</div><h1>Steering the answer</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-5.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-5/Phase_5_Fourier_Steering_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-5">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#two-predictions-for-the-same-edit">Two predictions for the same edit</a><a href="#how-to-change-one-internal-representation">How to change one internal representation</a><a href="#how-close-is-the-explanation">How close is the explanation?</a><a href="#reproduce-the-experiment">Reproduce the experiment</a></div></div></aside><article class="prose"><p><strong>Can you change a model’s answer by exactly one?</strong> We advanced two repeating patterns inside a transformer trained to add on a 17-position clock. Its answer moved by one in <strong>95 of 204 tests (46.57%)</strong>. Equally large edits to other patterns did so 3.95% of the time. The clearest limit appeared when the model started with a wrong answer.</p>
-<blockquote>
-<p><strong>First 15 minutes</strong></p>
-<p>Seed 0 guessed that <code>0 + 8 = 10</code>. If you advance the first number by one inside the model, would you expect 11 or 9? Write down your reason, then check the two examples below. Open sections 4 and 5 of the notebook to see every output score.</p>
-</blockquote>
-<a class="filelink" href="files/phase-5/Phase_5_Fourier_Steering_Lab.ipynb" download><b>IPYNB</b><span>Phase_5_Fourier_Steering_Lab.ipynb</span><small>246.3 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="two-predictions-for-the-same-edit">Two predictions for the same edit</h2>
-<p>Phase 4 showed that removing strong waves could damage accuracy. Phase 5 asks a harder question. If we advance two of those waves by one clock step, can we predict the new answer and the scores of all 17 choices?</p>
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 05 <span>/</span> Representation editing</div>
+<h1>Steering modular addition by shifting two frequencies</h1>
+<div class="abstract"><h2>Abstract</h2><p>Advancing two Fourier components shifted a transformer’s answer by one in 95 of 204 tests. Equally large edits to other components achieved 3.95% agreement. The forecast was most fragile when the original prediction was wrong.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-5.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Agreement with the forecast</figcaption><div class="comparison" data-tone="blue"><div><span>Originally correct</span><strong>84.0%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:84.0%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Originally wrong</span><strong>6.1%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:6.1%"></i></div></div><div class="comparison" data-tone="blue"><div><span>All inputs</span><strong>46.57%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:46.57%"></i></div></div>
+<p>The forecast matched 89 of 106 initially correct answers and 6 of 98 initially wrong answers.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#exploratory-head-interventions">Exploratory head interventions</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-5.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
 <p><strong>The model forecast</strong> advances the model’s original answer by one, wrapping 16 to 0. <strong>The arithmetic target</strong> advances the true sum by one. These targets disagree whenever the model was wrong to begin with.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -46,9 +50,7 @@
 </tbody>
 </table></div>
 <p>For <code>9 + 7</code>, the forecast correctly predicted the wrap to zero. For <code>0 + 8</code>, the edited model gave the correct answer to <code>1 + 8</code>. The forecast failed because it carried the original mistake forward. Both new input pairs had appeared in training.</p>
-<h3 id="explore-the-204-tests">Explore the 204 tests</h3>
-<p>Start with all three seeds. Switch from <strong>Originally correct</strong> to <strong>Originally wrong</strong>. The first bar measures agreement with the model forecast. The controls use the same forecast. The last two bars compare the edited answer with the new sum and with the model’s response to changing the actual input.</p>
-<section class="widget" id="experiment" aria-label="One-step forecasts and model responses on 204 test cases"><div class="kicker">Interactive lab &nbsp; / &nbsp; 05</div><h3>One-step forecasts and model responses on 204 test cases</h3><div id="addition-shifts" class="tabular-nums" role="group" aria-label="Compare forecasts with outcomes on the 204 held-out tests">
+<section class="widget" id="experiment" aria-label="One-step forecasts and model responses on 204 test cases"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 05</div><h3>One-step forecasts and model responses on 204 test cases</h3><div id="addition-shifts" class="tabular-nums" role="group" aria-label="Compare forecasts with outcomes on the 204 held-out tests">
 <style>
 #addition-shifts{color:var(--foreground,CanvasText);container-type:inline-size;font-variant-numeric:tabular-nums}
 #addition-shifts .controls{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
@@ -128,19 +130,9 @@ update();
 </script>
 </div>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
-<p><strong>The difference is largest on mistakes.</strong> The forecast matched 89 of 106 originally correct answers (84.0%) and only 6 of 98 originally wrong answers (6.1%). Among the 98 mistakes, the edit instead gave the correct new sum 60 times. Seed 1 supplied 62 of the mistakes, so compare seeds individually too.</p>
+<p><strong>The difference is largest on mistakes.</strong> The forecast matched 89 of 106 originally correct answers (84.0%) and only 6 of 98 originally wrong answers (6.1%). Among the 98 mistakes, the edit instead gave the correct new sum 60 times. Seed 1 supplied 62 of the mistakes and heavily influenced this subgroup.</p>
 <p><strong>Which sums were new?</strong> Every starting pair was held out. After the increment, 159 cases mapped to training pairs. The edited model got 129 of those 159 new sums right (81.1%). When both pairs were held out, it got 20 of 45 right (44.4%). The overall arithmetic score of 149/204 therefore includes familiar inputs.</p>
-<h2 id="how-to-change-one-internal-representation">How to change one internal representation</h2>
-<p><strong>Use a fresh split.</strong> Split 1703 contains 221 training rows and 68 test rows. Each pair stays with its reverse, leaving 34 distinct unordered test problems. We edit only the first operand, so the two orders give different interventions. Across three seeds this produces 204 tests on related cases.</p>
-<p><strong>Keep the Phase 4 model.</strong> Train a one-block transformer with four attention heads, 48 coordinates per number vector and 128 hidden units with a squaring activation. Use 6,000 steps for each seed. Keep the final weights even if another checkpoint scored better. All three models fit every training example.</p>
-<p><strong>Select two waves.</strong> The discrete Fourier transform separates the learned number vectors into a mean and eight sine–cosine components. Rank those components by their total squared size across the 17 numbers, without using the test results. Call the two strongest frequencies K.</p>
-<p><strong>Advance only those components.</strong> For the first input <code>a</code>, replace the selected parts of its vector with their values at <code>(a + 1) mod 17</code>. Leave the other six waves, mean, second operand and weights fixed. The resulting hybrid vector may never occur for a real number.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>K</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>F</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>17</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>F</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
-E&#39;(a)=E(a)+\sum_{k\in K}\left[F_k((a+1)\bmod 17)-F_k(a)\right]
-</annotation></semantics></math></p>
-<p>Here <code>E</code> is the learned number vector and <code>Fₖ</code> is the contribution of wave <code>k</code>. For a code check, advancing all eight waves recovered the output of a real input increment to numerical precision.</p>
-<h3 id="compare-equal-changes">Compare equal changes</h3>
-<p>For each case, try all 15 pairs of the six remaining waves. Rescale each change to move the first number vector the same distance as the selected edit. Average the 15 outcomes. The last column gives the advantage over that average in percentage points.</p>
+<h3 id="matched-distance-comparison">Matched-distance comparison</h3>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -179,12 +171,10 @@ E&#39;(a)=E(a)+\sum_{k\in K}\left[F_k((a+1)\bmod 17)-F_k(a)\right]
 </tr>
 </tbody>
 </table></div>
-<a class="filelink" href="files/phase-5/Phase_5_Seed_Results.csv" download><b>CSV</b><span>Phase_5_Seed_Results.csv</span><small>2.7 KB</small><span aria-hidden="true">↓</span></a>
 <p><strong>The result depends on edit size.</strong> At full strength the selected pair beat the control for all three seeds. But matching distances enlarged some control edits by as much as 14.18 times. When we shortened both edits to the smaller natural length, the average hit rates were 6.05% and 1.05%. Seed 2 then had zero hits for either edit.</p>
-<p><strong>Check the earlier models.</strong> On the six saved Phase 4 networks, forecast matches averaged 52.45% on split 1701 and 40.20% on split 1702. Their matched controls averaged 1.11% and 2.12%. The splits overlap, so these are additional checks on the same task.</p>
-<h2 id="how-close-is-the-explanation">How close is the explanation?</h2>
-<h3 id="predicting-every-output-score">Predicting every output score</h3>
-<p>A logit is a score assigned to one possible answer. Subtract the average of all 17 logits for that input. This keeps the winning answer and probabilities unchanged. Now forecast that every score moves one place around the clock. Compare the edited scores with that forecast and with a forecast of no change.</p>
+<p><strong>Previously trained models.</strong> On the six saved Phase 4 networks, forecast matches averaged 52.45% on split 1701 and 40.20% on split 1702. Their matched controls averaged 1.11% and 2.12%. The splits overlap, so these are additional checks on the same task.</p>
+<h3 id="error-in-the-full-score-vector">Error in the full score vector</h3>
+<p>A logit is a score assigned to one possible answer. We centered the 17 logits for each input by subtracting their mean. This preserves the winning answer and probabilities. One forecast shifted the entire vector one place around the clock. The control kept the scores unchanged.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -215,10 +205,19 @@ E&#39;(a)=E(a)+\sum_{k\in K}\left[F_k((a+1)\bmod 17)-F_k(a)\right]
 </tr>
 </tbody>
 </table></div>
-<p>Errors are absolute differences in centered logits. Lower is better. The one-step forecast improved on no change for seeds 0 and 2. For seed 1, predicting no change worked better. Even the successful <code>9 + 7</code> forecast missed one score by 12.03.</p>
+<p>Errors are absolute differences in centered logits. The one-step forecast improved on no change for seeds 0 and 2. For seed 1, predicting no change worked better. Even the successful <code>9 + 7</code> forecast missed one score by 12.03.</p>
 <p><strong>Exact reconstruction failed.</strong> The project test required every edited choice to match and every score error to be at most 0.0001. The worst miss was 118.69. Shifting two waves helps steer the answer, but this rule leaves much of the computation unexplained.</p>
-<h3 id="can-a-single-attention-head-reproduce-the-edit">Can a single attention head reproduce the edit?</h3>
-<p><strong>Exploratory test.</strong> Record the outputs of the four attention heads before and after the edit. Copy the edited output of one head into the original run, then let the rest of the model finish normally. Select the head with the smallest score error on training rows. Use its held-out answers to check agreement with the complete two-wave edit.</p>
+<h2 id="methods">Methods</h2>
+<p>The comparison used a fresh split, 1703, with 221 training rows and 68 test rows. Keeping reversed pairs together left 34 distinct unordered test problems. Editing only the first operand gave different interventions for the two orders. Results from three seeds produced 204 related tests.</p>
+<p>A one-block transformer with four attention heads, 48 coordinates per embedding and 128 squaring units trained for 6,000 steps per seed. All three final checkpoints fit every training example. We retained the final weights regardless of intermediate performance.</p>
+<p>We decomposed the learned embeddings into a mean and eight sine–cosine components. The two frequencies with the greatest total squared magnitude across the 17 numbers formed the set K. For operand <code>a</code> we replaced these components with the corresponding values at <code>(a + 1) mod 17</code>. The other six components, mean, second operand and weights remained fixed. The resulting hybrid embedding may differ from every real number embedding.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>K</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>F</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>17</mn></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>F</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+E&#39;(a)=E(a)+\sum_{k\in K}\left[F_k((a+1)\bmod 17)-F_k(a)\right]
+</annotation></semantics></math></p>
+<p>Here <code>E</code> is the learned number vector and <code>Fₖ</code> is the contribution of wave <code>k</code>. For a code check, advancing all eight waves recovered the output of a real input increment to numerical precision.</p>
+<p>For each case, we tested all 15 pairs of the six remaining waves. We rescaled each change to move the first number vector the same distance as the selected edit. The control reports the average of those 15 outcomes. The advantage is the difference in percentage points.</p>
+<h2 id="exploratory-head-interventions">Exploratory head interventions</h2>
+<p><strong>Exploratory test.</strong> We recorded the outputs of the four attention heads before and after the edit. We copied the edited output of one head into the original run, then let the rest of the model finish normally. We selected the head with the smallest training score error and compared its held-out answers with the complete two-wave edit.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -250,28 +249,19 @@ E&#39;(a)=E(a)+\sum_{k\in K}\left[F_k((a+1)\bmod 17)-F_k(a)\right]
 </tbody>
 </table></div>
 <p>Head numbers run from 0 to 3. None of the selected heads could reproduce the edit alone. The result leaves room for the heads to work together and for later layers to change their effect.</p>
-<h3 id="what-the-evidence-supports">What the evidence supports</h3>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
 <p><strong>Established methods</strong> include Fourier decomposition, interventions on internal values, and testing predictions on held-out examples. Here they show that targeted edits can move the answer in a predictable direction more often than the chosen controls.</p>
 <p><strong>Open question.</strong> Can a compact rule explain when the model will preserve a mistake, correct it or produce a different one? A complete account still needs to predict downstream scores and explain why the same edit works differently across training seeds.</p>
-<h2 id="reproduce-the-experiment">Reproduce the experiment</h2>
-<p>Place the notebook and ZIP file together and run the notebook in Jupyter. Leave the ZIP closed to load the nine saved models. Set <code>CACHE = None</code> to retrain them on CPU. The archive includes weights, splits, training histories, 9,180 control comparisons, full score vectors and the original experiment plan.</p>
-<a class="filelink" href="files/phase-5/Phase_5_Experiment.zip" download><b>ZIP</b><span>Phase_5_Experiment.zip</span><small>1.1 MB</small><span aria-hidden="true">↓</span></a>
-<p><strong>Read the case table.</strong> Filter <code>split_seed</code> to <code>1703</code> for the primary test. Compare <code>original</code>, <code>forecast</code>, <code>edited</code>, <code>shifted_truth</code> and <code>real_increment</code>. Filter <code>new_pair_in_train</code> to false to retain only cases where both pairs were held out.</p>
-<a class="filelink" href="files/phase-5/Phase_5_Cases.csv" download><b>CSV</b><span>Phase_5_Cases.csv</span><small>102.7 KB</small><span aria-hidden="true">↓</span></a>
-<h3 id="research-log">Research log</h3>
-<ul class="task-list">
-<li><p><label><input type="checkbox" />Find an example where the model advances a wrong prediction by one and the edited sum remains wrong.</label></p></li>
-<li><p><label><input type="checkbox" />Use seed 2 to explain how reducing edit length changes the conclusion. Record the full-size and smaller-size hit rates.</label></p></li>
-<li><p><label><input type="checkbox" />Give a peer four examples and ten minutes to predict the model’s responses. Record the result separately from arithmetic accuracy. This human test is still open.</label></p></li>
-<li><p><label><input type="checkbox" />For the next experiment, choose a pair of heads on training examples from a fresh split. Freeze the choice. Compare replaying each alone and both together using label agreement and maximum score error.</label></p></li>
-</ul>
-<h3 id="research-papers">Research papers</h3>
+<h2 id="references">References</h2>
 <ul>
-<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a>. Compare the paper’s evidence for a Fourier computation with the two-wave intervention here.</p></li>
-<li><p><a href="https://arxiv.org/abs/2106.02997">Geiger et al. · Causal Abstractions of Neural Networks</a>. Ask what a simpler explanation should predict when an internal variable changes.</p></li>
-<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a>. Examine how the choice of baseline and metric affects the conclusion.</p></li>
-<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a>. Consider how different internal algorithms could produce the same correct sum.</p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2106.02997">Geiger et al. · Causal Abstractions of Neural Networks</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a></p></li>
 </ul>
-<div class="endnav"><a href="phase-4.html">← Phase 04</a><a href="phase-6.html">Phase 06 →</a></div></article></div></main>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The notebook loads the nine saved models directly from the ZIP in the same folder. The setting <code>CACHE = None</code> repeats training on CPU. The archive includes weights, splits, training histories, 9,180 control comparisons, full score vectors and the original experiment plan.</p>
+<p>Rows with <code>split_seed = 1703</code> identify the primary test. The case table separates the original output, forecast, edited output, shifted truth and real increment. The flag <code>new_pair_in_train</code> indicates whether the new pair appeared in training.</p>
+<a class="filelink" href="files/phase-5/Phase_5_Fourier_Steering_Lab.ipynb" download><b>IPYNB</b><span>Phase_5_Fourier_Steering_Lab.ipynb</span><small>246.3 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-5/Phase_5_Experiment.zip" download><b>ZIP</b><span>Phase_5_Experiment.zip</span><small>1.1 MB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-5/Phase_5_Cases.csv" download><b>CSV</b><span>Phase_5_Cases.csv</span><small>102.7 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-5/Phase_5_Seed_Results.csv" download><b>CSV</b><span>Phase_5_Seed_Results.csv</span><small>2.7 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-4.html">← Phase 04</a><a href="phase-6.html">Phase 06 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

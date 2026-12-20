@@ -1,22 +1,10 @@
-**Can a bit get zero credit and still change a decision?** Yes. For input `01`, the first bit gets zero credit when the reference is `00`. Flip that same bit and the model switches from class 1 to class 0. The reference tells us what changed on the way to `01`. The flip tells us what would change the decision now.
+All eight directed one-bit edits reversed the XOR decision. Yet a bit could receive zero attribution. We compared four approaches to explaining the same network and found that even identical input explanations could conceal different responses to neuron removal.
 
-> [!CALLOUT]
->
-> **First 15 minutes**
->
-> Open the notebook in Jupyter. Clear the outputs to try the questions yourself. Before running section 1, predict the class after each one-bit edit of `01`. Before section 3, predict which bit will get zero credit when the starting point changes from `00` to `11`.
+# Results
 
-[Phase_2_XOR_Lab.ipynb](../docs/files/phase-2/Phase_2_XOR_Lab.ipynb)
+At input `01`, the first bit receives zero credit relative to `00` because it has the same value in both inputs. Flipping it still reverses the class. The result depends on whether the question concerns a change from a reference or a new intervention.
 
-**Experiment setup.** The notebook includes all 17 trained parameters from Phase 1, seed 42, after 1,000 updates. It uses double precision for the calculations. All four scores agree with the original run within 0.000002. Every result below uses the **logit**, the score before the sigmoid. A score of zero or higher gives class 1.
-
-# Where the credit goes
-
-Choose `01` first. Compare how much each bit contributes when the starting point changes. Then choose `11` and compare the two methods that start at `00`. The bars show signed contributions in logit units.
-
-[Interactive experiment · Bit contributions by reference input](../docs/phase-2.html#experiment)
-
-## Why changing the reference changes the answer
+[Interactive figure · Bit contributions by reference input](../docs/phase-2.html#experiment)
 
 - **SHAP with all four inputs.** The average score is −0.070. The first and second bits contribute +3.955 and +4.114 relative to that average. Together with the average, they reproduce the score of +7.999.
 
@@ -28,9 +16,24 @@ Choose `01` first. Compare how much each bit contributes when the starting point
 
 **Same starting point, different answers.** From `00` to `11` the score rises by just 0.317. SHAP assigns +0.007 and +0.310 by averaging two orders of changing discrete bits. Integrating the gradient exactly along the diagonal gives −10.237 and +10.554. Both sums agree. The second method also uses the model’s behavior at fractional inputs.
 
-# All four inputs
+## Identical input explanations, different mechanisms
 
-Read each pair as **first bit, second bit**. SHAP and Integrated Gradients (IG) divide a score difference. The local slopes estimate the effect of going from 0 to 1. Flip effects measure the change from the current input. A bit already equal to 1 flips in the opposite direction to a positive step.
+We duplicated H3, assigning each copy half the original output weight. The copies sum to H3’s original contribution on every input. All nine attribution and edit settings produced identical results across networks. Removing one neuron on `00` exposed a difference.
+
+| Intervention on 00 | Logit | Class |
+| --- | --- | --- |
+| Both networks intact | −8.145 | 0 |
+| Remove H3 from the original | +3.036 | 1 |
+| Remove one copy from the second network | −2.555 | 0 |
+| Remove both copies | +3.036 | 1 |
+
+# Methods
+
+**Experiment setup.** The notebook includes all 17 trained parameters from Phase 1, seed 42, after 1,000 updates. It uses double precision for the calculations. All four scores agree with the original run within 0.000002. Every result uses the **logit**, the score before the sigmoid. A score of zero or higher gives class 1.
+
+## Attribution and intervention estimates
+
+Each pair lists the first bit followed by the second. SHAP and Integrated Gradients (IG) divide a score difference. The local slopes estimate the effect of going from 0 to 1. Flip effects measure the change from the current input. A bit already equal to 1 flips in the opposite direction to a positive step.
 
 | Method and reference | 00 | 01 | 10 | 11 |
 | --- | --- | --- | --- | --- |
@@ -45,15 +48,13 @@ Read each pair as **first bit, second bit**. SHAP and Integrated Gradients (IG) 
 
 IG uses 2,048 midpoints here. Both 64 and 2,048 samples give the same displayed values. The CSV keeps both settings and lists the error for each input. A blank metric means it does not apply to that method.
 
-[Phase_2_XOR_Comparison.csv](../docs/files/phase-2/Phase_2_XOR_Comparison.csv)
-
-## Checks on the explanations
+## Numerical checks and local fit
 
 **SHAP.** With only two features, we can evaluate every subset exactly. For both backgrounds, the two contributions add to the model score minus the reference score within `1e−10` across all inputs.
 
 **Integrated Gradients.** The largest sum error was 0.001138 from `00` and 0.000732 from `11` at both sample counts. On the `00` to `01` path, H3 turns off about 99.9905% of the way along. Both grids miss that last segment. Integrating each interval between changes in the active neurons reduces the maximum sum error below `1e−10`.
 
-**LIME-style regression.** For each target, fit a weighted line to all four scores. A neighbor’s weight is `exp(−number of differing bits / width)`. A smaller width puts more weight on nearby inputs. This controlled version uses every corner and ordinary weighted least squares.
+**LIME-style regression.** For each target, we fitted a weighted line to all four scores. A neighbor’s weight is `exp(−number of differing bits / width)`. A smaller width puts more weight on nearby inputs. This controlled version uses every corner and ordinary weighted least squares.
 
 | Width | Absolute error at 01 | Worst error for the fit centered on 01 | Mean absolute error across eight flips |
 | --- | --- | --- | --- |
@@ -62,35 +63,22 @@ IG uses 2,048 midpoints here. Both 64 and 2,048 samples give the same displayed 
 
 The narrow fit is closer at `01`, but it predicts the wrong class at `10`. Adding the interaction `x₁ × x₂` makes a single regression fit all four corners within rounding error. These are training cases. The calculation offers no guarantee for fractional inputs.
 
-## What survived randomization
+## Parameter randomization
 
 All nine settings changed in every one of 20 fresh, untrained networks with seeds 100–119. Each comparison used all eight values from four inputs and two bits. A vector counted as changed if any entry moved by more than `1e−8`.
 
 Some **individual zeros** remained. When a bit matched a fixed reference, its contribution was forced to zero in this setup. Seed 102 produced identical scores at all four corners. Its zero vectors have no direction, so the notebook omits them from cosine similarity. These checks show sensitivity to the trained parameters. They do not identify the hidden mechanism.
 
-# Two networks with identical input explanations
+# Discussion and limitations
 
-Copy hidden neuron H3 and give each copy half its original output weight. For every input, the two copies add back to the original contribution. All nine explanation settings give the same results for both networks. Now try the Phase 1 intervention on `00`.
+**What this establishes.** Identical input explanations are compatible with different responses to a single-neuron intervention. The two copies together play the role that H3 played alone. This is a reason to test groups of neurons in [Phase 3](phase-3.md).
 
-| Intervention on 00 | Logit | Class |
-| --- | --- | --- |
-| Both networks intact | −8.145 | 0 |
-| Remove H3 from the original | +3.036 | 1 |
-| Remove one copy from the second network | −2.555 | 0 |
-| Remove both copies | +3.036 | 1 |
+The four inputs exhaust the binary domain. Gradient paths also traverse fractional inputs, where the model was never trained. Agreement on total attribution therefore leaves the division between features unresolved.
 
-**What this establishes.** Identical input explanations are compatible with different responses to a single-neuron intervention. The two copies together play the role that H3 played alone. This is a reason to test groups of neurons in Phase 3.
+# References
 
-## Your next experiment
+[Lundberg and Lee on SHAP](https://arxiv.org/abs/1705.07874) and [Sundararajan, Taly and Yan on Integrated Gradients](https://proceedings.mlr.press/v70/sundararajan17a.html) describe how feature credit is assigned. [Ribeiro, Singh and Guestrin on LIME](https://arxiv.org/abs/1602.04938) motivate the local fit. [Wachter, Mittelstadt and Russell on counterfactuals](https://arxiv.org/abs/1711.00399) motivate the input edits. [Adebayo et al. on sanity checks](https://arxiv.org/abs/1810.03292) motivate parameter randomization. The numbers and duplicate-neuron test are from this study.
 
-- [ ] In section 7, predict what will happen if one copy carries 80% of H3’s output weight and the other carries 20%.
+# Data and reproducibility
 
-- [ ] Change the two `0.5` factors in the split to `0.8` and `0.2`. Compare removal of `[2]`, `[4]` and `[2,4]` using the notebook’s zero-based indices.
-
-- [ ] Verify that the intact scores and all nine explanations still match within `1e−10`. Record which single removal flips the class and why.
-
-**Phase 2 milestone.** The four-input comparison and randomization checks are complete. For your own research log, explain in two sentences why zero attribution can coexist with a decisive bit flip. Then explain which experiment reveals the difference between the two networks.
-
-## Papers behind the experiments
-
-[Lundberg and Lee on SHAP](https://arxiv.org/abs/1705.07874) and [Sundararajan, Taly and Yan on Integrated Gradients](https://proceedings.mlr.press/v70/sundararajan17a.html) describe how feature credit is assigned. [Ribeiro, Singh and Guestrin on LIME](https://arxiv.org/abs/1602.04938) motivate the local fit. [Wachter, Mittelstadt and Russell on counterfactuals](https://arxiv.org/abs/1711.00399) motivate the input edits. [Adebayo et al. on sanity checks](https://arxiv.org/abs/1810.03292) motivate parameter randomization. The numbers and duplicate-neuron test are from this lab.
+The notebook embeds the seed-42 checkpoint. The comparison table includes both integration resolutions, both kernel widths and direct changes for each binary input.

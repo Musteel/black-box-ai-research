@@ -1,72 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reconstructing XOR · Black-Box AI Research</title>
-<meta name="description" content="Trace four neurons through every possible input and ablation.">
+<title>Reconstructing a four-neuron XOR network · Black-Box AI Research</title>
+<meta name="description" content="A shorter rule preserved every binary decision but failed between the training inputs.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 01 &nbsp; / &nbsp; Neural networks</div><h1>Reconstructing XOR</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-1.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-1/Phase_1_XOR_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-1">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#the-experiment">The experiment</a><a href="#when-to-move-on">When to move on</a></div></div></aside><article class="prose"><p><strong>Can you turn a trained network into a rule that another person can use to predict what happens inside it?</strong> Start with XOR. Its entire input domain fits on a sheet of paper, yet two networks can learn the same answers using different neurons.</p>
-<blockquote>
-<p><strong>Your first 30 minutes</strong></p>
-<p>Open the notebook in Jupyter. Clear the saved outputs for a blind attempt. Run sections 1–4, then stop. For input <code>00</code>, predict what happens to the score and class if you switch off H3. Write down why before running section 5.</p>
-</blockquote>
-<a class="filelink" href="files/phase-1/Phase_1_XOR_Lab.ipynb" download><b>IPYNB</b><span>Phase_1_XOR_Lab.ipynb</span><small>128.7 KB</small><span aria-hidden="true">↓</span></a>
-<p><strong>The research goal</strong> is to explain one trained model, on stated inputs, under stated interventions. For this small network you can check every binary input and every combination of hidden neurons switched off. Whether the explanation is understandable to someone else needs a separate test. Extending such guarantees to a large, general-purpose model is an <a href="https://arxiv.org/abs/2501.16496">open research problem</a>.</p>
-<h2 id="the-experiment">The experiment</h2>
-<p>XOR returns 1 when the two bits differ. In the order <code>00</code>, <code>01</code>, <code>10</code>, <code>11</code>, the targets are <code>0, 1, 1, 0</code>. A single straight line cannot separate the two opposite positive corners from the negative pair. A hidden layer can change the geometry. All four cases are training examples, so perfect accuracy here measures fit.</p>
-<p>Use Python, Jupyter and PyTorch on CPU. The notebook runs without a dataset download. Its reference run used Python 3.12 and PyTorch 2.8. Install missing packages in a notebook cell with <code>%pip install torch numpy matplotlib</code>.</p>
-<p><strong>Keep the first run fixed.</strong> Use <code>Linear(2, 4) → ReLU → Linear(4, 1)</code>, seed 42, Adam at 0.03 and 1,000 full-batch updates. The network has 17 parameters. Feed the raw output to <a href="https://docs.pytorch.org/docs/2.8/generated/torch.nn.BCEWithLogitsLoss.html">BCEWithLogitsLoss</a>. It already applies the sigmoid needed for the loss.</p>
-<h3 id="five-study-sessions">Five study sessions</h3>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Session</th>
-<th>What to do</th>
-<th>Evidence to keep</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1 · 30 min</td>
-<td>Train the model. Compare steps 0, 50 and 1,000. Find the first row with four correct predictions in <code>history.csv</code>.</td>
-<td>Loss curve, first correct step and four final scores.</td>
-</tr>
-<tr class="even">
-<td>2 · 45 min</td>
-<td>Work through <code>00</code> by hand. For each of H1–H4, list the inputs that activate it and whether it raises or lowers the score.</td>
-<td>A 4 × 4 contribution table and one sentence per neuron.</td>
-</tr>
-<tr class="odd">
-<td>3 · 45 min</td>
-<td>Predict changes before switching neurons off. Try H3 on <code>00</code>, H1 on <code>10</code>, then H2 and H4 together on <code>01</code>.</td>
-<td>Predicted and measured changes, including every wrong guess.</td>
-</tr>
-<tr class="even">
-<td>4 · 60 min</td>
-<td>Write a short rule. Compare it with the full calculation across all 16 on/off combinations per input. Then try fractional inputs.</td>
-<td>Maximum error, class disagreements and one counterexample.</td>
-</tr>
-<tr class="odd">
-<td>5 · 45 min</td>
-<td>Hide the answers for seed 0. Derive a fresh rule and predict four interventions. Compare seeds 0–9 with 42.</td>
-<td>A new explanation, four predictions and a record of failed fits.</td>
-</tr>
-</tbody>
-</table></div>
-<p>Each run saves eight checkpoints including initialization, weights, hidden activations, gradients and scores. The <code>xor_runs</code> folder also contains <code>history.csv</code>, <code>neurons.csv</code>, <code>mask_tests.csv</code>, <code>scope_test.csv</code>, <code>seeds.csv</code>, figures and a research log. If a run misses a corner, keep it and inspect which units never activate. Compare <a href="https://docs.pytorch.org/docs/2.8/notes/randomness.html">software versions and devices</a> before comparing weights.</p>
-<h3 id="the-calculation-to-understand">The calculation to understand</h3>
-<p>Each neuron adds its bias to a weighted sum of the two bits. ReLU sets negative values to zero. Multiply the remaining activation by the output weight to find the neuron’s signed contribution. The final score, or <strong>logit</strong>, is the output bias plus all four contributions.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>w</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>=</mo><mi>b</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><msub><mi>v</mi><mi>j</mi></msub><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
-h_j=\max(0,w_{j1}x_1+w_{j2}x_2+u_j),\qquad z=b+\sum_{j=1}^{4}v_jh_j
-</annotation></semantics></math></p>
-<p>Here <code>u</code> and <code>b</code> are the hidden and output biases. The sigmoid converts <code>z</code> into a probability. Predict 1 when <code>z ≥ 0</code>. Setting the output of neuron <code>j</code> to zero changes this model’s logit by exactly <code>−vⱼhⱼ</code> because the final layer is linear. Deeper networks can have interactions downstream.</p>
-<h3 id="switch-neurons-off">Switch neurons off</h3>
-<p>In the seed-42 experiment, each checked box keeps one neuron active when its gate opens. Predict the effect first, then uncheck H3 and inspect <code>00</code>. Restore H3, uncheck H1 and inspect <code>10</code>. Watch how far the logit moves even when the class stays the same.</p>
-<section class="widget" id="experiment" aria-label="XOR neuron ablation experiment"><div class="kicker">Interactive lab &nbsp; / &nbsp; 01</div><h3>XOR neuron ablation experiment</h3><div id="xor-ablations" role="group" aria-label="XOR logits for four binary inputs with selected neurons kept">
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 01 <span>/</span> Neuron ablation</div>
+<h1>Reconstructing a four-neuron XOR network</h1>
+<div class="abstract"><h2>Abstract</h2><p>The four-neuron network yielded an exact account of its binary decisions across all 16 neuron masks. A shorter rule preserved every class on that domain but disagreed with the network at 75 of 441 points between the corners.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-1.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart signed"><figcaption>Logit for input 00</figcaption><div class="comparison" data-tone="blue"><div><span>All neurons</span><strong>−8.145</strong></div>
+<div class="track" aria-hidden="true"><i style="left:9.274999999999999%;width:40.725%"></i></div></div><div class="comparison" data-tone="teal"><div><span>H3 removed</span><strong>3.036</strong></div>
+<div class="track" aria-hidden="true"><i style="left:50%;width:15.18%"></i></div></div>
+<p>Removing H3 shifts the score across the decision boundary at zero.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-1.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p>The full reconstruction reproduced all 64 masked scores to within 0.00001 logit units. Its largest absolute error was about 0.00000159. The compact rule preserved the 64 decisions while increasing the largest score error to about 0.00074.</p>
+<p><strong>Ablation effects.</strong> On <code>00</code>, H3 contributes −11.181. Removing it raises the logit from −8.145 to +3.036, flipping the class. On <code>10</code>, removing H1 lowers the logit from +7.696 to +1.528. The class stays 1. Looking only at label changes would hide H1’s contribution.</p>
+<section class="widget" id="experiment" aria-label="Changes in the four XOR scores under neuron removal"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 01</div><h3>Changes in the four XOR scores under neuron removal</h3><div id="xor-ablations" role="group" aria-label="XOR logits for four binary inputs with selected neurons kept">
 <style>
 #xor-ablations {color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums; container-type:inline-size}
 #xor-ablations .ab-row {display:grid;grid-template-columns:3em minmax(0,1fr) 5.3em 4.7em;column-gap:.6em;align-items:center;padding:.5em 0}
@@ -140,28 +96,30 @@ draw();
 })();
 </script>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
-<p><strong>Worked example.</strong> On <code>00</code>, H3 contributes −11.181. Removing it raises the logit from −8.145 to +3.036, flipping the class. On <code>10</code>, removing H1 lowers the logit from +7.696 to +1.528. The class stays 1. Looking only at label changes would hide H1’s contribution.</p>
-<h3 id="what-the-trained-model-learned">What the trained model learned</h3>
+<p>Each bar shows the reconstructed logit for a single input. The zero line marks the decision boundary. The ticks show the unmodified model.</p>
+<h2 id="methods">Methods</h2>
+<p>XOR returns 1 when the two bits differ. In the order <code>00</code>, <code>01</code>, <code>10</code>, <code>11</code>, the targets are <code>0, 1, 1, 0</code>. A single straight line cannot separate the two opposite positive corners from the negative pair. A hidden layer can change the geometry. All four cases are training examples, so perfect accuracy here measures fit.</p>
+<p>We fit a network with 17 parameters, <code>Linear(2, 4) → ReLU → Linear(4, 1)</code>, using seed 42, Adam at 0.03 and 1,000 full-batch updates. The loss was <a href="https://docs.pytorch.org/docs/2.8/generated/torch.nn.BCEWithLogitsLoss.html">binary cross-entropy on logits</a>. We crossed the four binary inputs with all 16 masks and compared the reconstructed scores with a separate forward pass through the masked PyTorch layer.</p>
+<h3 id="contribution-of-a-hidden-unit">Contribution of a hidden unit</h3>
+<p>Each neuron adds its bias to a weighted sum of the two bits. ReLU sets negative values to zero. The product of that activation and the output weight gives the signed contribution. The final score, or <strong>logit</strong>, is the output bias plus all four contributions.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>w</mi><mrow><mi>j</mi><mn>1</mn></mrow></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mrow><mi>j</mi><mn>2</mn></mrow></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>u</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>z</mi><mo>=</mo><mi>b</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><msub><mi>v</mi><mi>j</mi></msub><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+h_j=\max(0,w_{j1}x_1+w_{j2}x_2+u_j),\qquad z=b+\sum_{j=1}^{4}v_jh_j
+</annotation></semantics></math></p>
+<p>Here <code>u</code> and <code>b</code> are the hidden and output biases. The sigmoid converts <code>z</code> into a probability. The network predicts 1 when <code>z ≥ 0</code>. Setting the output of neuron <code>j</code> to zero changes this model’s logit by exactly <code>−vⱼhⱼ</code> because the final layer is linear. Deeper networks can have interactions downstream.</p>
+<h3 id="the-compact-rule">The compact rule</h3>
 <p>In the reference run, H1 and H4 are active at every corner. Together with the output bias they give a base score. H2 adds a large positive correction at <code>01</code>. H3 subtracts a large amount only at <code>00</code>. This gives a short, approximate rule for the intact model.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>≈</mo><mn>3.035</mn><mo>+</mo><mn>4.661</mn><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>15.524</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>20.488</mn><msub><mi>I</mi><mn>01</mn></msub><mo>−</mo><mn>11.181</mn><msub><mi>I</mi><mn>00</mn></msub></mrow><annotation encoding="application/x-tex">
 z_{\mathrm{short}}\approx 3.035+4.661x_1-15.524x_2+20.488 I_{01}-11.181 I_{00}
 </annotation></semantics></math></p>
 <p><code>I₀₁</code> is 1 only at <code>01</code> and <code>I₀₀</code> is 1 only at <code>00</code>. The displayed numbers are rounded. The notebook keeps full precision and separates the two base neurons so either can be switched off. Its compact rule drops H2’s tiny contributions on <code>00</code> and <code>11</code>.</p>
-<p><strong>Full reconstruction.</strong> Record each neuron’s active corners from its weights. Express the gate using binary indicators, keep every contribution and compare the resulting score with a separate run of the masked PyTorch layer. For seed 42, all 64 scores matched within 0.00001 logit units. The maximum absolute error was about 0.00000159.</p>
-<p><strong>Where the shortcut fails.</strong> The compact rule gave the same 64 classes, with a maximum score error of about 0.00074. Extending its indicators as <code>(1−x₁)x₂</code> and <code>(1−x₁)(1−x₂)</code> to a 21 × 21 grid changed 75 of 441 decisions relative to the network. At <code>(0.5, 1)</code> the network scored +0.085 and the shortcut scored −5.037. Fractional inputs have no assigned XOR label here.</p>
-<p><strong>A useful failure.</strong> Ten of the eleven seeds learned all four labels. Seed 6 learned three. The full reconstruction still matched its scores. An explanation can faithfully describe a mistake.</p>
-<h2 id="when-to-move-on">When to move on</h2>
-<ul class="task-list">
-<li><p><label><input type="checkbox" />Calculate one score by hand within 0.01 and explain how all four neurons contribute.</label></p></li>
-<li><p><label><input type="checkbox" />Reproduce the four intact scores and all 16 single-neuron ablations within 0.00001 using unrounded weights. Check the combined interventions too.</label></p></li>
-<li><p><label><input type="checkbox" />On a fresh run, record four predictions before revealing results. Aim for four correct directions, including zero, and four correct classes. Investigate every miss.</label></p></li>
-<li><p><label><input type="checkbox" />Give a peer a one-page explanation and four unseen intervention questions. Record correct answers and time. Revise any part they cannot use.</label></p></li>
-<li><p><label><input type="checkbox" />Save one failure, the boundary of the claim and the next experiment.</label></p></li>
-</ul>
-<p><strong>Research log entry</strong></p>
-<blockquote>
-<p>I tested seed [seed] on [inputs]. I predicted [change] because [reason]. The largest error was [value]. The explanation failed on [case]. My next test is [experiment].</p>
-</blockquote>
-<div class="endnav"><a href="roadmap.html">← Roadmap</a><a href="phase-2.html">Phase 02 →</a></div></article></div></main>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
+<p><strong>Scope of the approximation.</strong> We extended the two indicator terms to <code>(1−x₁)x₂</code> and <code>(1−x₁)(1−x₂)</code> on a 21 × 21 grid. The shortcut changed 75 decisions relative to the network. At <code>(0.5, 1)</code> the network scored +0.085 and the shortcut scored −5.037. The fractional inputs have no assigned XOR labels. This comparison tests fidelity outside the binary domain.</p>
+<p><strong>Variation across seeds.</strong> Ten of the eleven seeds learned all four labels. Seed 6 learned three. The full reconstruction still matched its scores. An explanation can faithfully describe a mistake.</p>
+<p>The exhaustive result applies to this checkpoint and these masks. Whether a person can use the rule to predict unfamiliar interventions remains untested. <a href="phase-2.html">Phase 2</a> examines how much of this internal structure can be inferred from input attributions.</p>
+<h2 id="references">References</h2>
+<p><a href="https://arxiv.org/abs/1702.08608">Doshi-Velez and Kim</a> distinguish several ways to evaluate interpretability. <a href="https://arxiv.org/abs/2501.16496">Sharkey et al.</a> discuss the challenge of extending mechanistic explanations to larger models.</p>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The CPU reference run used Python 3.12 and PyTorch 2.8. The notebook generates the four inputs locally and saves eight checkpoints per run, including initialization, weights, activations, gradients and scores. The <code>xor_runs</code> directory contains the training history, neuron contributions, mask tests, scope test, seed comparisons and figures.</p>
+<a class="filelink" href="files/phase-1/Phase_1_XOR_Lab.ipynb" download><b>IPYNB</b><span>Phase_1_XOR_Lab.ipynb</span><small>128.7 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="index.html#labs">← Studies</a><a href="phase-2.html">Phase 02 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

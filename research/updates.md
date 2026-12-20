@@ -22,7 +22,7 @@ A sparse autoencoder encodes a model activation using a small number of active f
 
 ## Decision for the next experiment
 
-At the primary setting, 1,198 of 1,253 deferrals missed the empirical target. Better bounds alone have limited room to help at the current forecasts. [Phase 11 is proposed in the lab](phase-10.md). It will test which units we choose to correct. The earlier review below records the starting point for Phase 10.
+At the primary setting, 1,198 of 1,253 deferrals missed the empirical target. Better bounds alone have limited room to help at the current forecasts. [The Phase 10 report proposes Phase 11](phase-10.md). It will test which units we choose to correct. The earlier review below records the starting point for Phase 10.
 
 # Review 2026-12-19
 

@@ -1,20 +1,66 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can we certify every score? · Black-Box AI Research</title>
-<meta name="description" content="Test whether a short explanation preserves the winner and all 17 scores.">
+<title>Certifying the winner and all 17 scores · Black-Box AI Research</title>
+<meta name="description" content="A guarantee for the winning answer often left the rest of the model’s scores unresolved.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 10 &nbsp; / &nbsp; Score guarantees</div><h1>Can we certify every score?</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-10.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-10/Phase_10_Score_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-10">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#what-counts-as-a-successful-explanation">What counts as a successful explanation?</a><a href="#why-did-1253-edits-get-deferred">Why did 1,253 edits get deferred?</a><a href="#reproduce-the-test">Reproduce the test</a></div></div></aside><article class="prose"><p><strong>We could guarantee the winning answer in 1,767 of 2,040 edits. Requiring all 17 scores to agree within 0.0001 cut that number to 787.</strong> At the planned cap of 64, the stronger stopping rule saved just 0.32% of the corrections used by a fixed budget. It issued no false certificates.</p>
-<blockquote>
-<p><strong>Try this in five minutes</strong></p>
-<p>Start with 64 corrections. Relax the tolerance from 0.0001 to 0.1. Then return to 0.0001 and raise the cap to 96. Which change certifies more edits? In section 5 of the notebook, see why two forecasts with secure winners were both deferred even though one was accurate.</p>
-</blockquote>
-<section class="widget" id="experiment" aria-label="How much can we guarantee about all 17 scores?"><div class="kicker">Interactive lab &nbsp; / &nbsp; 10</div><h3>How much can we guarantee about all 17 scores?</h3><div id="scores10">
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 10 <span>/</span> Score guarantees</div>
+<h1>Certifying the winner and all 17 scores</h1>
+<div class="abstract"><h2>Abstract</h2><p>At a cap of 64 corrections, we could guarantee the winning answer in 1,767 of 2,040 edits. Requiring all 17 scores to agree within 0.0001 reduced coverage to 787 edits. The stronger stopping rule saved just 0.32% of correction terms relative to the fixed budget.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-10.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Certificates in 2,040 edits</figcaption><div class="comparison" data-tone="teal"><div><span>Winner</span><strong>1,767</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:86.61764705882354%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Winner and scores</span><strong>787</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:38.57843137254902%"></i></div></div>
+<p>At 64 corrections, 980 edits met the winner criterion alone. The absolute tolerance for each centered score was 0.0001.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-10.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p>The model assigns a score, or logit, to each possible answer from 0 to 16. The largest score wins. We subtract the average score from all 17 so a common shift cannot change our verdict. The <strong>tolerance</strong> is the largest absolute error we allow in any one of these centered scores.</p>
+<p>A <strong>certificate</strong> is a guarantee calculated before seeing the edited model’s scores. A <strong>strict match</strong> is what we observe after revealing them. It requires the same winner and every score within tolerance. The model can be wrong about arithmetic and the explanation can still match it perfectly.</p>
+<p>In <a href="phase-9.html">Phase 9</a>, we stopped as soon as the winner was safe. Here we ask whether we can save work while guaranteeing the scores as well. A correction restores the missing contribution of one hidden unit for one edit.</p>
+<h3 id="the-primary-comparison">The primary comparison</h3>
+<p>All policies used the same rankings, the same held-out edits and the same cap of 64. We judged them all by the same joint criterion, including the policy that stops on the winner alone.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Stopping rule</th>
+<th style="text-align: right;">Mean corrections</th>
+<th style="text-align: right;">Winner certified</th>
+<th style="text-align: right;">Both certified</th>
+<th style="text-align: right;">Strict matches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed budget</td>
+<td style="text-align: right;">56.44</td>
+<td style="text-align: right;">1,767</td>
+<td style="text-align: right;">787</td>
+<td style="text-align: right;">842</td>
+</tr>
+<tr class="even">
+<td>Winner alone</td>
+<td style="text-align: right;">31.75</td>
+<td style="text-align: right;">1,767</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">143</td>
+</tr>
+<tr class="odd">
+<td>Winner and scores</td>
+<td style="text-align: right;">56.26</td>
+<td style="text-align: right;">1,767</td>
+<td style="text-align: right;">787</td>
+<td style="text-align: right;">842</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fixed and joint policies certified the same 787 edits. The joint policy used 114,767 terms versus 115,140 fixed, saving 373. Both skip units whose bounds show zero potential. The winner alone was predicted correctly 1,973 times under each policy. An accurate guess and an advance guarantee answer different questions.</p>
+<section class="widget" id="experiment" aria-label="Joint coverage across correction budgets and error tolerances"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 10</div><h3>Joint coverage across correction budgets and error tolerances</h3><div id="scores10">
 <style>
 #scores10{container-type:inline-size;font-variant-numeric:tabular-nums}
 #scores10 .options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
@@ -76,49 +122,7 @@
 })();
 </script>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
-<h2 id="what-counts-as-a-successful-explanation">What counts as a successful explanation?</h2>
-<p>The model assigns a score, or logit, to each possible answer from 0 to 16. The largest score wins. We subtract the average score from all 17 so a common shift cannot change our verdict. The <strong>tolerance</strong> is the largest absolute error we allow in any one of these centered scores.</p>
-<p>A <strong>certificate</strong> is a guarantee calculated before seeing the edited model’s scores. A <strong>strict match</strong> is what we observe after revealing them. It requires the same winner and every score within tolerance. The model can be wrong about arithmetic and the explanation can still match it perfectly.</p>
-<p>In <a href="phase-9.html">Phase 9</a>, we stopped as soon as the winner was safe. Here we ask whether we can save work while guaranteeing the scores as well. A correction restores the missing contribution of one hidden unit for one edit.</p>
-<h3 id="the-primary-comparison">The primary comparison</h3>
-<p>All policies used the same rankings, the same held-out edits and the same cap of 64. We judged them all by the same joint criterion, including the policy that stops on the winner alone.</p>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Stopping rule</th>
-<th style="text-align: right;">Mean corrections</th>
-<th style="text-align: right;">Winner certified</th>
-<th style="text-align: right;">Both certified</th>
-<th style="text-align: right;">Strict matches</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Fixed budget</td>
-<td style="text-align: right;">56.44</td>
-<td style="text-align: right;">1,767</td>
-<td style="text-align: right;">787</td>
-<td style="text-align: right;">842</td>
-</tr>
-<tr class="even">
-<td>Winner alone</td>
-<td style="text-align: right;">31.75</td>
-<td style="text-align: right;">1,767</td>
-<td style="text-align: right;">20</td>
-<td style="text-align: right;">143</td>
-</tr>
-<tr class="odd">
-<td>Winner and scores</td>
-<td style="text-align: right;">56.26</td>
-<td style="text-align: right;">1,767</td>
-<td style="text-align: right;">787</td>
-<td style="text-align: right;">842</td>
-</tr>
-</tbody>
-</table></div>
-<p>The fixed and joint policies certified the same 787 edits. The joint policy used 114,767 terms versus 115,140 fixed, saving 373. Both skip units whose bounds show zero potential. The winner alone was predicted correctly 1,973 times under each policy. An accurate guess and an advance guarantee answer different questions.</p>
-<a class="filelink" href="files/phase-10/Phase_10_Budget_Results.csv" download><b>CSV</b><span>Phase_10_Budget_Results.csv</span><small>6.1 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="why-did-1253-edits-get-deferred">Why did 1,253 edits get deferred?</h2>
+<h3 id="analysis-of-1253-deferrals">Analysis of 1,253 deferrals</h3>
 <p>Only <strong>55</strong> of those forecasts met the strict target after we revealed the model outputs. In the other <strong>1,198</strong> the forecast itself missed the target. Tightening the bound alone could recover at most those 55 with the current forecasts. Of the 1,198 misses, 67 predicted the wrong winner.</p>
 <p>Both examples below use split 1710, seed 0 and heads 0, 1 and 2. Both used 64 corrections and cleared the winner test.</p>
 <div class="tablewrap" tabindex="0"><table>
@@ -149,7 +153,6 @@
 </tbody>
 </table></div>
 <p>In the first case, the leading class still had over 9.65 points of guaranteed margin. Its scores missed the tolerance by a factor of about 204. In the second, the range allowed by the omitted units was wide, but their realized effect was negligible.</p>
-<a class="filelink" href="files/phase-10/Phase_10_Replay_Cases.csv" download><b>CSV</b><span>Phase_10_Replay_Cases.csv</span><small>1.2 MB</small><span aria-hidden="true">↓</span></a>
 <h3 id="where-the-rule-worked">Where the rule worked</h3>
 <p>Each model contributed 68 original inputs and five edits per input. The first three result columns below refer to edited behavior. The final column measures ordinary addition modulo 17 before any edit.</p>
 <div class="tablewrap" tabindex="0"><table>
@@ -257,19 +260,14 @@
 </table></div>
 <p>As an exploratory check, the winner changed in 1,768 edits. The joint rule certified 586 of those and 201 of the 272 edits that retained the winner. An unchanged winner can still hide changes to the scores. These groups differ in several ways, so this comparison cannot explain the cause of the gap.</p>
 <p>At cap 64, relaxing the tolerance to 0.01 certified 814 edits and relaxing it to 0.1 certified 968. Keeping 0.0001 and raising the cap to 96 certified 1,673. At 128 all 2,040 passed, using 71.25 terms on average versus 71.79 fixed. This is close to paying for every eligible correction.</p>
-<h2 id="reproduce-the-test">Reproduce the test</h2>
-<a class="filelink" href="files/phase-10/Phase_10_Score_Lab.ipynb" download><b>IPYNB</b><span>Phase_10_Score_Lab.ipynb</span><small>146.8 KB</small><span aria-hidden="true">↓</span></a>
-<a class="filelink" href="files/phase-10/Phase_10_Experiment.zip" download><b>ZIP</b><span>Phase_10_Experiment.zip</span><small>849.6 KB</small><span aria-hidden="true">↓</span></a>
-<p>Keep the ZIP closed beside the notebook and run the cells in order on CPU. For a standalone replay, copy <code>run_phase10.py</code> from the archive beside the ZIP and run <code>python run_phase10.py</code>. Set <code>CACHE = None</code> to retrain. The archive includes the plan recorded before training, split assignments, six checkpoints, training histories, per-model and per-edit tables, and an audit log.</p>
-<ol type="1">
-<li><strong>Train six models.</strong> For split seeds 1710 and 1711, hold out 34 pairs in both orders. Fit each one-block, four-head transformer on 221 ordered examples for 6,000 steps with seeds 0, 1 and 2. Retain every model. No accuracy filter or checkpoint selection.</li>
-<li><strong>Make the edit.</strong> Advance the first operand’s two strongest Fourier components by one step. Substitute the corresponding edited head outputs for each group of three and for all four heads. Check the original replay against the direct network output.</li>
-<li><strong>Keep the targets hidden.</strong> Fit a pairwise forecast using 11 probes per input, covering the baseline, four single edits and six pairs. Rank the 128 ReLU units by the mean of their largest absolute residual endpoints across the five targets times their mean absolute centered output weight. All policies share this input-specific order.</li>
-<li><strong>Stop on the planned rule.</strong> Check every eight positions, skipping terms with zero potential. Fixed continues to the cap. The winner rule stops when all rivals are ruled out. The joint rule also requires the score bound below. Report caps 8, 16, 32, 64, 96 and 128 at tolerances 0.1, 0.01 and 0.0001. Defer at the cap if either condition is unresolved.</li>
-<li><strong>Reveal and audit.</strong> Only after fixing the forecasts, evaluate all five targets. Log matches and every false guarantee. Require complete reconstruction at the full fixed budget. Independently recompute the inputs, rankings, bounds and first passing batches with NumPy.</li>
-</ol>
+<h2 id="methods">Methods</h2>
+<p><strong>Training and evaluation.</strong> Six one-block, four-head transformers trained on addition modulo 17. Each split (1710 and 1711) held out 34 pairs in both orders. We fitted each 128-unit ReLU model on 221 ordered examples for 6,000 steps with seeds 0, 1 and 2. All six final checkpoints were retained.</p>
+<p><strong>Interventions.</strong> We advanced the first operand’s two strongest Fourier components by one step. Substituting edited head outputs for each triple and for all four heads produced five targets. The original replay had to agree with the direct network output.</p>
+<p><strong>Forecasts and controls.</strong> Eleven probes per input covered the baseline, four single substitutions and six pairs. We ranked units by the mean of the largest absolute residual endpoints across the five targets times the mean absolute centered output weight. All three policies shared this order.</p>
+<p><strong>Stopping criteria.</strong> The policies checked every eight positions, skipping terms with no potential effect. The fixed rule continued to the cap. The winner rule stopped when all rivals were excluded. The joint rule also required that every score pass the error bound. We evaluated caps of 8, 16, 32, 64, 96 and 128 at tolerances of 0.1, 0.01 and 0.0001. Unresolved forecasts at the cap were deferred.</p>
+<p><strong>Audit.</strong> After locking all forecasts, we evaluated the five targets and logged errors. The full fixed budget had to reconstruct every score. An independent NumPy implementation recomputed inputs, rankings, bounds and first passing batches.</p>
 <h3 id="how-the-bound-works">How the bound works</h3>
-<p>Remove the linear part of each ReLU at the original input. Its remaining hinge is nonnegative. Dropping every negative signed step from the edit gives an upper bound on this hinge. Subtract the pair forecast for the hinge from both endpoints to get the omitted residual interval <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>L</mi><mi>j</mi></msub><mo>,</mo><msub><mi>U</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L_j,U_j]</annotation></semantics></math> for unit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. For an already corrected unit set both endpoints to zero.</p>
+<p>Removing the linear part of each ReLU at the original input leaves a nonnegative hinge. Dropping every negative signed step from the edit gives an upper bound on this hinge. Subtract the pair forecast for the hinge from both endpoints to get the omitted residual interval <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>L</mi><mi>j</mi></msub><mo>,</mo><msub><mi>U</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[L_j,U_j]</annotation></semantics></math> for unit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. For an already corrected unit set both endpoints to zero.</p>
 <p>For centered output weight <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{cj}</annotation></semantics></math>, bound the missing contribution to class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> by choosing the smaller and larger products separately, then summing over units.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mi>c</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><msub><mi>L</mi><mi>j</mi></msub><mo>,</mo><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><msub><mi>U</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 l_c=\sum_j\min(B_{cj}L_j,B_{cj}U_j)
@@ -278,17 +276,15 @@ l_c=\sum_j\min(B_{cj}L_j,B_{cj}U_j)
 u_c=\sum_j\max(B_{cj}L_j,B_{cj}U_j)
 </annotation></semantics></math></p>
 <p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><msub><mo>max</mo><mi>c</mi></msub><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>l</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>u</mi><mi>c</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">R=\max_c\max(|l_c|,|u_c|)</annotation></semantics></math>. The score test requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>+</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">R+10^{-9}</annotation></semantics></math> to be at most the tolerance. For the winner test use each rival’s weights minus the winner’s weights. Require the forecast lead over each rival to exceed its maximum possible gain by more than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math>. This second test protects close decisions.</p>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
 <p><strong>Checks and limits.</strong> A repeat training run reproduced all six parameter sets and the result tables. Across 110,160 policy, budget and tolerance rows, an independent NumPy implementation matched the stops and the largest numerical discrepancy in checked values was under <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>13</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4.2\times10^{-13}</annotation></semantics></math>. No winner, score or joint certificate failed. These are sufficient bounds in real arithmetic with float64 checks and a numerical guard. Rigorous floating-point verification remains open.</p>
 <p>The six models got only <strong>38 of 408</strong> unedited sums right. Inputs, edits and settings repeat, so the 2,040 edits are dependent. Term counts exclude probes, ranking, bound calculations and audit work. They say little about runtime. The method requires access to weights and activations. It explains a specified intervention in these small models and leaves open whether people understand the computation or whether it transfers to a larger network.</p>
-<h3 id="phase-10-milestone">Phase 10 milestone</h3>
-<ul class="task-list">
-<li><label><input type="checkbox" />Reproduce 787 joint certificates, 1,253 deferrals and zero false certificates at 64.</label></li>
-<li><label><input type="checkbox" />Explain why 55 deferrals could pass after reveal.</label></li>
-<li><label><input type="checkbox" />Find a case with a guaranteed winner and an error above 0.0001.</label></li>
-<li><label><input type="checkbox" />Compare the effect of 96 corrections with that of relaxing the tolerance to 0.1.</label></li>
-</ul>
-<p><strong>Proposed Phase 11.</strong> Can a ranking specific to each edit prevent the actual score misses? Rank by the largest absolute endpoint for that edit times the largest absolute centered output weight. Compare against the shared ranking and a seeded random order on fresh splits. Keep the same stopping rule, caps and tolerances. Compare joint coverage, strict matches, mean corrections and false certificates, separating edits that change the winner. This comparison has yet to run.</p>
-<p><a href="updates.html#phase-10-supplement">19 December research supplement</a> · <a href="roadmap.html">Research roadmap</a></p>
-<div class="endnav"><a href="phase-9.html">← Phase 09</a><a href="downloads.html">All downloads →</a></div></article></div></main>
+<h3 id="proposed-phase-11">Proposed Phase 11</h3>
+<p>Only 55 of the 1,253 deferrals met the target on inspection. That limits the gain possible from tightening bounds alone. The next comparison will rank units separately for each edit by its largest absolute endpoint times the largest absolute centered output weight. Shared and seeded random rankings will serve as controls on fresh splits. The planned outcomes are coverage, strict matches, mean corrections and false certificates, stratified by whether the winner changed.</p>
+<h2 id="references">References</h2>
+<p><a href="phase-9.html">Phase 9</a> supplies the winner-only control. The <a href="updates.html#phase-10-supplement">19 December research supplement</a> discusses <a href="https://arxiv.org/abs/2612.29399">CRISP</a> and <a href="https://arxiv.org/abs/2612.18644">Kay et al.</a> on replay validity and the information retained by a short explanation.</p>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The CPU notebook loads the unopened ZIP from its working directory. For a standalone replay, copy <code>run_phase10.py</code> from the archive beside the ZIP and run <code>python run_phase10.py</code>. Set <code>CACHE = None</code> to retrain. The archive includes the plan recorded before training, split assignments, six checkpoints, training histories, per-model and per-edit tables, and an audit log.</p>
+<a class="filelink" href="files/phase-10/Phase_10_Score_Lab.ipynb" download><b>IPYNB</b><span>Phase_10_Score_Lab.ipynb</span><small>146.8 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-10/Phase_10_Experiment.zip" download><b>ZIP</b><span>Phase_10_Experiment.zip</span><small>849.6 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-10/Phase_10_Budget_Results.csv" download><b>CSV</b><span>Phase_10_Budget_Results.csv</span><small>6.1 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-10/Phase_10_Replay_Cases.csv" download><b>CSV</b><span>Phase_10_Replay_Cases.csv</span><small>1.2 MB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-9.html">← Phase 09</a><a href="roadmap.html#open-questions">Open questions →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

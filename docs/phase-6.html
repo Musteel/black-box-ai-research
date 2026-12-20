@@ -1,28 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attention circuits · Black-Box AI Research</title>
-<meta name="description" content="Reconstruct how four attention heads interact in a squaring layer.">
+<title>Pairwise interactions between attention heads · Black-Box AI Research</title>
+<meta name="description" content="Cross terms in a squaring layer explained why replaying individual heads missed changes in the winner.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 06 &nbsp; / &nbsp; Transformers</div><h1>Attention circuits</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-6.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-6">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#what-counts-as-a-match">What counts as a match?</a><a href="#why-the-winning-answer-changed">Why the winning answer changed</a><a href="#what-is-now-transparent">What is now transparent?</a></div></div></aside><article class="prose"><p><strong>Can two attention heads reproduce what all four do together?</strong> No fixed pair reproduced every edited answer in any of the six models. We could, however, reconstruct all 17 output scores to numerical precision by accounting for the individual head changes and the six ways they interact in the model’s squaring layer.</p>
-<blockquote>
-<p><strong>First 15 minutes</strong></p>
-<p>Start with split 1704 and seed 0. Compare the selected pair on all test cases and then on cases where the edit changed the answer. Explain why 56 matches can be misleading. Next, try the calculation for <code>0 + 2</code> in section 6 of the notebook.</p>
-</blockquote>
-<a class="filelink" href="files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb" download><b>IPYNB</b><span>Phase_6_Attention_Circuits_Lab.ipynb</span><small>127.3 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="what-counts-as-a-match">What counts as a match?</h2>
-<p>Phase 5 changed the model’s internal representation of the first number in an addition problem. We repeat that edit here. On a clock numbered 0 to 16, advance the two strongest repeating patterns in the first number’s learned vector by one step. Leave the other number and all model weights alone.</p>
-<p><strong>Record two runs.</strong> Each attention head returns a vector. Save the four vectors from the original run and the four from the edited run, just before the network combines them. The edited model’s answer is the target, even when it gets the arithmetic wrong.</p>
-<p><strong>Replay a subset.</strong> Copy the edited vectors for the chosen heads into the original run. Keep the remaining heads at their original values. Run the rest of the model normally. Count how often the resulting answer matches the full edit and measure the errors across all 17 scores.</p>
-<p><strong>Choose the pair before testing.</strong> For each model, compare the six possible pairs on 221 training examples. Freeze the pair with the smallest mean absolute score error. Use the same procedure separately for a single head and a triple. The selected groups can differ.</p>
-<h3 id="which-heads-reproduce-the-edited-answer">Which heads reproduce the edited answer?</h3>
-<p>Choose a model and switch between <strong>All cases</strong> and <strong>Changed answers</strong>. The second view keeps only examples where the complete edit changed the original answer. H0 through H3 are head indices within one model. The same index may serve a different purpose in another model.</p>
-<section class="widget" id="experiment" aria-label="Attention head replay across six models"><div class="kicker">Interactive lab &nbsp; / &nbsp; 06</div><h3>Attention head replay across six models</h3><div id="circuit-replay" class="tabular-nums" role="group" aria-label="Compare head replays against the full edit">
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 06 <span>/</span> Circuit analysis</div>
+<h1>Pairwise interactions between attention heads</h1>
+<div class="abstract"><h2>Abstract</h2><p>No fixed pair of heads reproduced every edited decision in any of six transformers. A formula including pairwise interactions reconstructed all 19,992 tested score vectors within 0.0001. The key architectural feature was the squaring layer after attention.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-6.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Half-strength edits · 408 tests</figcaption><div class="comparison" data-tone="blue"><div><span>11 probes</span><strong>318</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:77.94117647058823%"></i></div></div><div class="comparison" data-tone="blue"><div><span>15 probes</span><strong>408</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:100.0%"></i></div></div>
+<p>Four additional measurements isolated squared effects and recovered every decision at half strength.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-6.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p>We compared partial substitutions of attention heads with the complete four-head edit. Pair selection used training cases only. Agreement with the edited model is the outcome, including cases in which its arithmetic is wrong.</p>
+<section class="widget" id="experiment" aria-label="Attention head replay across six models"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 06</div><h3>Attention head replay across six models</h3><div id="circuit-replay" class="tabular-nums" role="group" aria-label="Compare head replays against the full edit">
 <style>
 #circuit-replay{container-type:inline-size;color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums}
 #circuit-replay .options{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
@@ -57,7 +56,7 @@
 <option value="1">Changed answers</option>
 </select></label>
 </div>
-<div class="subhead">Heads to copy in your replay</div>
+<div class="subhead">Heads included in replay</div>
 <div class="fields">
 <label class="form-check"><input class="form-check-input" id="replay-h0" type="checkbox" checked><span class="form-check-label">H0</span></label>
 <label class="form-check"><input class="form-check-input" id="replay-h1" type="checkbox" checked><span class="form-check-label">H1</span></label>
@@ -97,7 +96,7 @@ function update(){
  const n=m.n[index];
  const mask=boxes.reduce((v,box,i)=>v+(box.checked?2**i:0),0);
  const ids=[0,m.left,m.right,m.pair,15-m.pair,m.triple,mask];
- const names=["Original",m.labels[m.left]+" alone",m.labels[m.right]+" alone","Pair "+m.labels[m.pair],"Other "+m.labels[15-m.pair],"Triple "+m.labels[m.triple],"Your replay"];
+ const names=["Original",m.labels[m.left]+" alone",m.labels[m.right]+" alone","Pair "+m.labels[m.pair],"Other "+m.labels[15-m.pair],"Triple "+m.labels[m.triple],"Selected replay"];
  get(".sample").textContent="Agreement with the full edit · "+n+" cases";
  bars.forEach((b,j)=>{
     const count=m.counts[ids[j]][index];
@@ -105,7 +104,7 @@ function update(){
     b.num.textContent=count+"/"+n;
     b.fill.style.width=(100*count/n)+"%";
  });
- get(".detail").textContent="Your replay · "+m.labels[mask]+" · "+(100*m.counts[mask][index]/n).toFixed(1)+"% agreement";
+ get(".detail").textContent="Selected replay · "+m.labels[mask]+" · "+(100*m.counts[mask][index]/n).toFixed(1)+"% agreement";
 }
 [pick,group,...boxes].forEach(el=>el.addEventListener("change",update));
 update();
@@ -186,11 +185,10 @@ update();
 </tbody>
 </table></div>
 <p>The first three count columns use 68 tests each. On the primary split, the chosen pairs matched <strong>82/204</strong> answers (40.2%). A uniformly chosen pair averaged 39.5%. On the second split, the chosen pairs matched <strong>137/204</strong> (67.2%), against a random average of 43.7%. The advantage varied substantially across splits.</p>
-<a class="filelink" href="files/phase-6/Phase_6_Seed_Results.csv" download><b>CSV</b><span>Phase_6_Seed_Results.csv</span><small>3.2 KB</small><span aria-hidden="true">↓</span></a>
 <p><strong>The strict test.</strong> Every choice must match and every centered score must be within 0.0001 of the full edit. The worst score error for a selected pair ranged from 14.32 to 60.26 across models. Even after checking all 16 subsets, no fixed group of fewer than four edited heads matched every choice for any model.</p>
-<h2 id="why-the-winning-answer-changed">Why the winning answer changed</h2>
-<p>Take <code>0 + 2</code> on split 1704, seed 1. The model starts at <strong>2</strong>. Replaying only H0 gives 6, only H2 gives 2, and both give 6. Adding up the effects of all four heads measured separately predicts <strong>12</strong>. The actual edited answer is <strong>3</strong>.</p>
-<p>To see why, look at the scores for candidates 3 and 12. A logit is a score before conversion to a probability. Subtracting the average of all 17 logits keeps the winner unchanged. Higher scores win.</p>
+<h3 id="a-change-in-the-leading-class">A change in the leading class</h3>
+<p>Consider <code>0 + 2</code> on split 1704, seed 1. The model starts at <strong>2</strong>. Replaying only H0 gives 6, only H2 gives 2, and both give 6. Adding up the effects of all four heads measured separately predicts <strong>12</strong>. The actual edited answer is <strong>3</strong>.</p>
+<p>The scores of candidates 3 and 12 explain the reversal. A logit is a score before conversion to a probability. Subtracting the average of all 17 logits keeps the winner unchanged. Higher scores win.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -222,8 +220,11 @@ update();
 </tbody>
 </table></div>
 <p>Before the correction, 12 leads by 1.92. The interactions reduce its score far more than they reduce the score for 3. After the correction, 3 leads by 12.76. Across all six models, leaving out these terms changed <strong>136 of 408</strong> predictions for the complete edit.</p>
-<h3 id="where-the-interaction-comes-from">Where the interaction comes from</h3>
-<p>The four heads work in parallel. The next layer mixes their outputs and squares the result. Squaring two contributions together gives a term that disappears if you only measure each one separately.</p>
+<h2 id="methods">Methods</h2>
+<p>We repeated the <a href="phase-5.html">Phase 5</a> edit, advancing the two strongest Fourier components of the first operand by one step. The second operand and model weights remained fixed. We saved all four head outputs immediately before mixing in both the original and the edited run.</p>
+<p>For a subset replay, the selected heads supplied their edited vectors. All remaining heads retained the original vectors. We measured class agreement and error across 17 centered scores. For each model we selected the pair with the smallest mean absolute score error on 221 training examples. The same procedure independently selected a single head and a triple.</p>
+<h3 id="pairwise-interactions">Pairwise interactions</h3>
+<p>The four heads work in parallel. The next layer mixes their outputs and squares the result. Squaring two contributions together gives a term that disappears when the heads are measured separately.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">
 (x+y)^2=x^2+y^2+2xy
 </annotation></semantics></math></p>
@@ -232,9 +233,8 @@ update();
 z(a)=z(0)+\sum_{i=0}^3(a_iL_i+a_i^2Q_i)+\sum_{i&lt;j}a_i a_j C_{ij}
 </annotation></semantics></math></p>
 <p><code>Lᵢ</code> and <code>Qᵢ</code> capture the linear and squared effects of one change. The six <code>Cᵢⱼ</code> terms capture products between changes. Each term contains 17 numbers, one per output. Section 4 of the notebook derives them directly from the learned weights and the original and edited head vectors.</p>
-<h3 id="can-we-predict-combinations-we-never-measured">Can we predict combinations we never measured?</h3>
-<p><strong>Start with 11 measurements per input.</strong> Record the original scores, the four single-head replays and all six pair replays. The interaction for heads <code>i</code> and <code>j</code> is the pair’s score vector minus both single vectors plus the original. This leaves four triples and the full four-head replay for testing.</p>
-<p><strong>Try a harder case.</strong> For binary switches, squaring a switch gives the same value. At half strength, 0.5 squared is 0.25. Measuring each head alone at half strength separates these effects. This adds four measurements, bringing the total to 15 per input.</p>
+<h3 id="binary-and-fractional-replays">Binary and fractional replays</h3>
+<p>The original response, four singles and six pairs provided 11 measurements per input. The interaction of two heads is their paired score vector minus both single vectors plus the original. Four triples and the full edit remained unseen. Binary switches obey <code>a² = a</code>, which breaks down at intermediate strengths. Four additional single-head measurements at half strength separate the linear and squared effects.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -267,29 +267,20 @@ z(a)=z(0)+\sum_{i=0}^3(a_iL_i+a_i^2Q_i)+\sum_{i&lt;j}a_i a_j C_{ij}
 </tbody>
 </table></div>
 <p>The 49 settings include all 16 binary choices, one midpoint and 32 reproducible random mixtures. These are repeated measurements on 408 model-input cases. The largest error for the weight-based formula was about 8.53 × 10⁻¹⁴. The measurement-based rules need new measurements for each input.</p>
-<h2 id="what-is-now-transparent">What is now transparent?</h2>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
 <p><strong>Reconstructed computation.</strong> A separate NumPy calculation started from token vectors and trained weights, computed the attention heads and expanded the score formula. It matched every prediction for all 289 ordered inputs in all six models, both before and after the edit. That covers 3,468 predictions, including training examples.</p>
 <p><strong>Remaining questions.</strong> The formula accounts for how these heads combine in a one-block transformer with a squaring layer and dropout disabled. It still uses the learned weights. We have yet to explain why particular heads learned their roles, why some models barely generalize or whether a person can use the explanation reliably.</p>
 <p><strong>Established methods</strong> include activation patching, held-out evaluation and expanding a quadratic expression. The results here concern these trained models and this edit. Other nonlinearities and deeper networks may require different explanations.</p>
-<h3 id="reproduce-the-experiment">Reproduce the experiment</h3>
-<p>Run the notebook with the ZIP beside it. Leave the ZIP closed to load the six checkpoints, or set <code>CACHE = None</code> to train again on CPU. The archive includes the original test plan, both splits, training histories, case-level predictions, coefficients and numerical checks.</p>
-<a class="filelink" href="files/phase-6/Phase_6_Experiment.zip" download><b>ZIP</b><span>Phase_6_Experiment.zip</span><small>2.2 MB</small><span aria-hidden="true">↓</span></a>
-<p><strong>Data guide.</strong> The seed table has one row per model. The replay table has all 16 head subsets for each model. <code>matches</code> counts agreement with the complete edit. <code>changed_matches</code> restricts the count to decisions the edit changed. <code>max_error</code> is the largest absolute centered-logit error.</p>
-<a class="filelink" href="files/phase-6/Phase_6_Head_Replays.csv" download><b>CSV</b><span>Phase_6_Head_Replays.csv</span><small>14.0 KB</small><span aria-hidden="true">↓</span></a>
-<h3 id="research-log">Research log</h3>
-<ul class="task-list">
-<li><p><label><input type="checkbox" />Recalculate the score for candidate 3 by hand. Explain why adding four effects gives the wrong winner.</label></p></li>
-<li><p><label><input type="checkbox" />Find a case where leaving out interactions preserves the winning class but changes its score. Use <code>cases.csv</code> in the archive.</label></p></li>
-<li><p><label><input type="checkbox" />Give a peer four examples with the original scores, individual effects and interaction terms. Record whether they can predict all four winners in ten minutes. This human test is still open.</label></p></li>
-<li><p><label><input type="checkbox" />For the next experiment, replace the square with ReLU. Fit the 11-measurement rule again and test the unseen triples and full edit. Check whether changes in which hidden units are active explain the largest errors.</label></p></li>
-</ul>
-<h3 id="research-papers">Research papers</h3>
+<h2 id="references">References</h2>
 <ul>
-<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a>. Compare their evidence for a modular addition algorithm with the narrower task of reconstructing output scores.</p></li>
-<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a>. Consider how the intervention and evaluation metric change a conclusion.</p></li>
-<li><p><a href="https://arxiv.org/abs/2304.14997">Conmy et al. · Towards Automated Circuit Discovery for Mechanistic Interpretability</a>. Explore how to search for small circuits when checking every subset becomes impractical.</p></li>
-<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a>. Ask how different models can learn different procedures for the same arithmetic task.</p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2304.14997">Conmy et al. · Towards Automated Circuit Discovery for Mechanistic Interpretability</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a></p></li>
 </ul>
-<div class="endnav"><a href="phase-5.html">← Phase 05</a><a href="phase-7.html">Phase 07 →</a></div></article></div></main>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The CPU notebook loads six checkpoints from the unopened ZIP in the same directory. The setting <code>CACHE = None</code> repeats training. The archive includes the original test plan, both splits, training histories, case-level predictions, coefficients and numerical checks.</p>
+<p><strong>Data guide.</strong> The seed table has one row per model. The replay table has all 16 head subsets for each model. <code>matches</code> counts agreement with the complete edit. <code>changed_matches</code> restricts the count to decisions the edit changed. <code>max_error</code> is the largest absolute centered-logit error.</p>
+<a class="filelink" href="files/phase-6/Phase_6_Attention_Circuits_Lab.ipynb" download><b>IPYNB</b><span>Phase_6_Attention_Circuits_Lab.ipynb</span><small>127.3 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-6/Phase_6_Experiment.zip" download><b>ZIP</b><span>Phase_6_Experiment.zip</span><small>2.2 MB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-6/Phase_6_Head_Replays.csv" download><b>CSV</b><span>Phase_6_Head_Replays.csv</span><small>14.0 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-6/Phase_6_Seed_Results.csv" download><b>CSV</b><span>Phase_6_Seed_Results.csv</span><small>3.2 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-5.html">← Phase 05</a><a href="phase-7.html">Phase 07 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

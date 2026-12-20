@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · Transferring a decision · Black-Box AI Research</title>
-<meta name="description" content="Test whether four neurons can carry a parity decision between inputs.">
+<title>Notebook · Decision transfer through activation patching · Black-Box AI Research</title>
+<meta name="description" content="Four-neuron patches frequently moved the score in the predicted direction without changing the decision.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 03</div><h1>Transferring a decision</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-3.html">← Phase 3 lab</a><a download href="files/phase-3/Phase_3_Parity_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-3">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--reserve-the-intervention-cases-first">1 · Reserve the intervention cases first</a><a href="#2--train-five-networks">2 · Train five networks</a><a href="#3--can-a-linear-probe-read-out-the-count">3 · Can a linear probe read out the count?</a><a href="#4--choose-four-units-and-freeze-the-predictions">4 · Choose four units and freeze the predictions</a><a href="#5--run-the-activation-patches">5 · Run the activation patches</a><a href="#6--remove-the-group-or-keep-only-the-group">6 · Remove the group or keep only the group</a><a href="#7--inspect-the-failures">7 · Inspect the failures</a><a href="#8--challenge-the-interpretation">8 · Challenge the interpretation</a><a href="#9--keep-the-evidence">9 · Keep the evidence</a><a href="#research-log-and-next-test">Research log and next test</a><a href="#related-reading">Related reading</a></div></div></aside><article class="prose"><h2>Phase 3 · Which neurons carry a five-bit decision?</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 03</div><h1>Decision transfer through activation patching</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--reserve-the-intervention-cases-first">1 · Reserve the intervention cases first</a><a href="#2--train-five-networks">2 · Train five networks</a><a href="#3--can-a-linear-probe-read-out-the-count">3 · Can a linear probe read out the count?</a><a href="#4--choose-four-units-and-freeze-the-predictions">4 · Choose four units and freeze the predictions</a><a href="#5--run-the-activation-patches">5 · Run the activation patches</a><a href="#6--remove-the-group-or-keep-only-the-group">6 · Remove the group or keep only the group</a><a href="#7--inspect-the-failures">7 · Inspect the failures</a><a href="#8--challenge-the-interpretation">8 · Challenge the interpretation</a><a href="#9--keep-the-evidence">9 · Keep the evidence</a><a href="#research-log-and-next-test">Research log and next test</a><a href="#related-reading">Related reading</a></div><div class="railbox"><a href="phase-3.html">← Phase 03 report</a><a download href="files/phase-3/Phase_3_Parity_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-3">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 3 · Which neurons carry a five-bit decision?</h2>
 <p>Phase 2 showed that one neuron’s contribution can be split between two copies. This time we test groups. <strong>Can four hidden neurons transfer a decision from one input to another? Can we predict how much the score will move using only the number of active signal bits?</strong></p>
 <p><strong>First 20 minutes.</strong> Run through section 4. Pause before revealing the measured shifts. Choose the largest predicted change for seed 0. Write down its direction and decide whether you expect the class to change. Check your reasoning in section 5.</p>
 <p>Use a Python 3 Jupyter kernel on CPU. The notebook runs without a data download or an earlier checkpoint. The saved results use the settings below. Clear outputs before running if you prefer a blind exercise. If needed, uncomment the install line, run once, then restart the kernel.</p>
@@ -121,7 +121,7 @@ Seed 2 · 32/32 correct · minimum signed margin 8.687
 Seed 3 · 32/32 correct · minimum signed margin 7.893
 Seed 4 · 32/32 correct · minimum signed margin 8.680
           min    mean     max
-count                        
+count
 0     -10.322 -10.189 -10.012
 1       8.690   9.102   9.973
 2      -8.699  -8.433  -7.883

@@ -1,42 +1,74 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modular addition · Black-Box AI Research</title>
-<meta name="description" content="Remove two waves and measure how much accuracy survives.">
+<title>Frequency ablation in modular addition · Black-Box AI Research</title>
+<meta name="description" content="Removing the strongest pair of waves sharply reduced accuracy. Matching the perturbation size weakened the effect.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 04 &nbsp; / &nbsp; Fourier analysis</div><h1>Modular addition</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-4.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-4/Phase_4_Modular_Addition_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-4">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#addition-on-a-17-position-clock">Addition on a 17-position clock</a><a href="#what-changed-when-we-removed-two-waves">What changed when we removed two waves?</a><a href="#how-transparent-is-the-model">How transparent is the model?</a></div></div></aside><article class="prose"><p><strong>Does a transformer use repeating patterns to add numbers?</strong> Removing the two strongest waves in its number representations cut average accuracy on unseen sums from <strong>67.65% to 7.84%</strong>. Removing two waves at random left <strong>42.68%</strong> accuracy. The waves matter. How the network combines them to add is still an open question.</p>
-<blockquote>
-<p><strong>First 15 minutes</strong></p>
-<p>Start with split 1701 and seed 0. Predict which pair will hurt accuracy more when removed, frequencies 2 and 8 or 1 and 4. Try both in the explorer below. Then open section 5 of the notebook and check how many individual predictions changed.</p>
-</blockquote>
-<a class="filelink" href="files/phase-4/Phase_4_Modular_Addition_Lab.ipynb" download><b>IPYNB</b><span>Phase_4_Modular_Addition_Lab.ipynb</span><small>179.5 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="addition-on-a-17-position-clock">Addition on a 17-position clock</h2>
-<p>Imagine a clock numbered 0 through 16. Start at 13 and move 9 steps. You land on 5 because <code>13 + 9 = 22</code> and <code>22 − 17 = 5</code>. The transformer gets the two numbers and an equals sign. It learns to choose one of the 17 possible answers.</p>
-<p><strong>The split.</strong> Of 289 ordered pairs, 221 went into training and 68 into testing. Each answer appears 13 times in training and four times in the test. We kept each pair and its reverse together, so the 68 test rows represent 34 distinct problems. All doubles stayed in training.</p>
-<a class="filelink" href="files/phase-4/Phase_4_Split.csv" download><b>CSV</b><span>Phase_4_Split.csv</span><small>10.4 KB</small><span aria-hidden="true">↓</span></a>
-<p><strong>The model.</strong> After a pilot on a 19-position clock, we fixed a one-block transformer with four attention heads, 48 numbers per embedding and a 128-unit hidden layer that squares its inputs. It has no positional encoding. We trained three copies with different random seeds for 6,000 steps each and always used the last checkpoint.</p>
-<p><strong>Memorization check.</strong> By step 500 all three copies got every training example right. At that point seed 1 got 0 of 68 test answers right. It reached 48 of 68 by step 6,000. The model learned something that transferred to unseen pairs, but it still made 20 errors.</p>
-<h3 id="why-look-for-waves">Why look for waves?</h3>
-<p>A number’s <strong>embedding</strong> is the vector the network learns for that number. The discrete Fourier transform rewrites the 17 vectors as their mean plus eight repeating patterns. Frequency 2 makes two full turns as the input goes around the clock. Each frequency includes a sine and a cosine.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi></mrow><mn>17</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>cos</mo><mi>x</mi><mo>cos</mo><mi>y</mi><mo>−</mo><mo>sin</mo><mi>x</mi><mo>sin</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">
-\theta_k(n)=\frac{2\pi kn}{17},\qquad \cos(x+y)=\cos x\cos y-\sin x\sin y
-</annotation></semantics></math></p>
-<p>With <code>x = θₖ(a)</code> and <code>y = θₖ(b)</code>, the right side combines features of the two operands. Squaring a sum can produce the products this identity needs. That makes this a plausible way to add. The experiment tests one part of that idea.</p>
-<h2 id="what-changed-when-we-removed-two-waves">What changed when we removed two waves?</h2>
-<ol type="1">
-<li><p><strong>Select by energy.</strong> Measure each wave’s squared size across all number vectors. Choose the top two for each model without using test accuracy to rank them.</p></li>
-<li><p><strong>Remove both waves.</strong> Subtract them from the number vectors for both operands. Leave the mean, the equals sign and every later weight untouched. Run the same 68 test examples again.</p></li>
-<li><p><strong>Compare with random removal.</strong> Average over all 28 ways to choose two of eight frequencies, including the selected pair. This gives the exact average for a uniform random choice.</p></li>
-<li><p><strong>Keep just the selected pair and the mean.</strong> Check whether the simplified model gives the same answers as the original.</p></li>
-</ol>
-<h3 id="try-any-of-the-28-pairs">Try any of the 28 pairs</h3>
-<p>Choose a split, training seed and pair of frequencies. Compare your choice with the strongest pair and the random average. Each bar shows accuracy on that model’s held-out examples.</p>
-<section class="widget" id="experiment" aria-label="Held-out accuracy after removing two frequencies"><div class="kicker">Interactive lab &nbsp; / &nbsp; 04</div><h3>Held-out accuracy after removing two frequencies</h3><div id="clock-waves" class="tabular-nums" role="group" aria-label="Compare frequency removals on 68 held-out sums">
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 04 <span>/</span> Fourier analysis</div>
+<h1>Frequency ablation in modular addition</h1>
+<div class="abstract"><h2>Abstract</h2><p>Removing the two strongest Fourier components of number embeddings reduced mean held-out accuracy from 67.65% to 7.84%. Random pairs left 42.68% accuracy. Matching the size of the perturbation weakened the evidence that these particular frequencies were essential.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-4.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Mean held-out accuracy</figcaption><div class="comparison" data-tone="blue"><div><span>Intact model</span><strong>67.65%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:67.65%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Random pair removed</span><strong>42.68%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:42.68%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Top pair removed</span><strong>7.84%</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:7.84%"></i></div></div>
+<p>Averages across three seeds on split 1701. The random baseline includes all 28 pairs.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-4.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p>On the primary split (1701), all three models lost more accuracy when the two strongest frequencies were removed than when two frequencies were removed at random. The difference ranged from 23.00 to 42.02 percentage points.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Seed</th>
+<th>Strongest pair</th>
+<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Pair removed</th>
+<th style="text-align: right;">Random removal</th>
+<th style="text-align: right;">Extra drop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>2 and 8</td>
+<td style="text-align: right;">64.71%</td>
+<td style="text-align: right;">5.88%</td>
+<td style="text-align: right;">45.38%</td>
+<td style="text-align: right;">39.50</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>5 and 8</td>
+<td style="text-align: right;">70.59%</td>
+<td style="text-align: right;">17.65%</td>
+<td style="text-align: right;">40.65%</td>
+<td style="text-align: right;">23.00</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>7 and 8</td>
+<td style="text-align: right;">67.65%</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">42.02%</td>
+<td style="text-align: right;">42.02</td>
+</tr>
+<tr class="even">
+<td><strong>Mean</strong></td>
+<td></td>
+<td style="text-align: right;"><strong>67.65%</strong></td>
+<td style="text-align: right;"><strong>7.84%</strong></td>
+<td style="text-align: right;"><strong>42.68%</strong></td>
+<td style="text-align: right;"><strong>34.84</strong></td>
+</tr>
+</tbody>
+</table></div>
+<section class="widget" id="experiment" aria-label="Held-out accuracy after removing two frequencies"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 04</div><h3>Held-out accuracy after removing two frequencies</h3><div id="clock-waves" class="tabular-nums" role="group" aria-label="Compare frequency removals on 68 held-out sums">
 <style>
 #clock-waves{color:var(--foreground,CanvasText);container-type:inline-size;font-variant-numeric:tabular-nums}
 #clock-waves .fields{display:flex;flex-wrap:wrap;gap:1em;align-items:center}
@@ -121,58 +153,8 @@ update();
 </script>
 </div>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
-<p><strong>Check your prediction.</strong> On split 1701, seed 0 started with 44 correct answers. Removing 2 and 8 left only 4 correct and changed 64 decisions. Removing 1 and 4 raised accuracy to 48 correct and changed 8 decisions.</p>
-<a class="filelink" href="files/phase-4/Phase_4_Frequency_Tests.csv" download><b>CSV</b><span>Phase_4_Frequency_Tests.csv</span><small>22.8 KB</small><span aria-hidden="true">↓</span></a>
-<h3 id="results-by-training-seed">Results by training seed</h3>
-<p>These are the primary results for split 1701. The last column gives the extra drop from removing the strongest pair, in percentage points. For seed 0, subtract 5.88% from 45.38% to get 39.50 points.</p>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Seed</th>
-<th>Strongest pair</th>
-<th style="text-align: right;">Original</th>
-<th style="text-align: right;">Pair removed</th>
-<th style="text-align: right;">Random removal</th>
-<th style="text-align: right;">Extra drop</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>0</td>
-<td>2 and 8</td>
-<td style="text-align: right;">64.71%</td>
-<td style="text-align: right;">5.88%</td>
-<td style="text-align: right;">45.38%</td>
-<td style="text-align: right;">39.50</td>
-</tr>
-<tr class="even">
-<td>1</td>
-<td>5 and 8</td>
-<td style="text-align: right;">70.59%</td>
-<td style="text-align: right;">17.65%</td>
-<td style="text-align: right;">40.65%</td>
-<td style="text-align: right;">23.00</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>7 and 8</td>
-<td style="text-align: right;">67.65%</td>
-<td style="text-align: right;">0.00%</td>
-<td style="text-align: right;">42.02%</td>
-<td style="text-align: right;">42.02</td>
-</tr>
-<tr class="even">
-<td><strong>Mean</strong></td>
-<td></td>
-<td style="text-align: right;"><strong>67.65%</strong></td>
-<td style="text-align: right;"><strong>7.84%</strong></td>
-<td style="text-align: right;"><strong>42.68%</strong></td>
-<td style="text-align: right;"><strong>34.84</strong></td>
-</tr>
-</tbody>
-</table></div>
-<a class="filelink" href="files/phase-4/Phase_4_Seed_Results.csv" download><b>CSV</b><span>Phase_4_Seed_Results.csv</span><small>2.5 KB</small><span aria-hidden="true">↓</span></a>
-<h3 id="does-the-size-of-the-change-explain-the-result">Does the size of the change explain the result?</h3>
+<p><strong>Pair dependence.</strong> On split 1701, seed 0 started with 44 correct answers. Removing 2 and 8 left only 4 correct and changed 64 decisions. Removing 1 and 4 raised accuracy to 48 correct and changed 8 decisions.</p>
+<h3 id="perturbation-size-as-a-control">Perturbation size as a control</h3>
 <p>The strongest pair held 57% to 83% of the energy in the changing part of the embeddings. Removing it usually makes a larger change. For each of the 15 pairs that share neither selected frequency, we removed that pair and then ran a separate test that weakened the strongest pair by the same total distance in the embedding table.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -205,7 +187,7 @@ update();
 </tbody>
 </table></div>
 <p><strong>Seed 1 changes the conclusion.</strong> At equal distance, weakening its strongest pair did less damage on average. The size of the change matters, and this control compares partial weakening with full removal. We cannot isolate a special role for these frequencies from this evidence alone.</p>
-<h3 id="what-happened-with-a-different-split">What happened with a different split?</h3>
+<h3 id="replication-on-a-second-split">Replication on a second split</h3>
 <p>After the primary test, we repeated the same training procedure on split 1702. Seven of the 34 unordered test pairs also appeared in the first test, so this is a sensitivity check. All three models again reached perfect training accuracy.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -253,29 +235,34 @@ update();
 </tr>
 </tbody>
 </table></div>
-<p><strong>Keep the weak run.</strong> Seeds 1 and 2 picked the same frequencies, yet one solved 54 test rows and the other only 16. Inspect their training curves and errors before claiming either learned a general addition rule. Frequency 8 appeared in all three primary pairs and only one pair on the second split.</p>
-<h2 id="how-transparent-is-the-model">How transparent is the model?</h2>
+<p>On split 1702, seeds 1 and 2 selected the same frequencies, yet one solved 54 test rows and the other only 16. Frequency 8 appeared in all three primary pairs and only one pair on the second split.</p>
+<h2 id="methods">Methods</h2>
+<p>The one-block transformer learned addition modulo 17. For example, 13 + 9 yields 5 after wrapping at 17. Given two numbers and an equals sign, the model chooses one of 17 answers.</p>
+<p><strong>The split.</strong> Of 289 ordered pairs, 221 went into training and 68 into testing. Each answer appears 13 times in training and four times in the test. We kept each pair and its reverse together, so the 68 test rows represent 34 distinct problems. All doubles stayed in training.</p>
+<p><strong>The model.</strong> After a pilot on a 19-position clock, we fixed a one-block transformer with four attention heads, 48 numbers per embedding and a 128-unit hidden layer that squares its inputs. It has no positional encoding. We trained three copies with different random seeds for 6,000 steps each and always used the last checkpoint.</p>
+<p><strong>Memorization check.</strong> By step 500 all three copies got every training example right. At that point seed 1 got 0 of 68 test answers right. It reached 48 of 68 by step 6,000. The model learned something that transferred to unseen pairs, but it still made 20 errors.</p>
+<h3 id="frequency-decomposition">Frequency decomposition</h3>
+<p>A number’s <strong>embedding</strong> is the vector the network learns for that number. The discrete Fourier transform rewrites the 17 vectors as their mean plus eight repeating patterns. Frequency 2 makes two full turns as the input goes around the clock. Each frequency includes a sine and a cosine.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi></mrow><mn>17</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>cos</mo><mi>x</mi><mo>cos</mo><mi>y</mi><mo>−</mo><mo>sin</mo><mi>x</mi><mo>sin</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">
+\theta_k(n)=\frac{2\pi kn}{17},\qquad \cos(x+y)=\cos x\cos y-\sin x\sin y
+</annotation></semantics></math></p>
+<p>With <code>x = θₖ(a)</code> and <code>y = θₖ(b)</code>, the right side combines features of the two operands. Squaring a sum can produce the products this identity needs. That makes this a plausible way to add. The experiment tests one part of that idea.</p>
+<h3 id="ablation-and-retention">Ablation and retention</h3>
+<p>For each trained model we ranked the eight frequencies by total squared magnitude across the number vectors. We subtracted the strongest pair from both operands, leaving the mean, equals sign and weights unchanged. The random baseline averages all 28 pairs, including the selected pair. A complementary retention test kept only the strongest pair and the mean.</p>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
 <p><strong>A simpler model can score higher and still explain less.</strong> Keeping only frequencies 2 and 8 plus the mean raised seed 0 from 44 to 52 correct answers on split 1701. It also changed 18 of 68 decisions. In Phase 3, identical labels hid differences in scores. Here, even the labels changed.</p>
 <p><strong>A rule that gets the math right can miss the model’s mistakes.</strong> We fitted four sine and cosine coefficients to training scores using the expression <code>a + b − candidate answer</code>. That expression already contains the sum. The formula solved every test example but agreed with the original models only 67.65% of the time on average on split 1701. For <code>0 + 7</code> it correctly said 7. Seed 0 predicted 15.</p>
 <p><strong>Established tools.</strong> Fourier decomposition identifies what is represented. Controlled removal measures dependence under a specified edit. Testing on unseen pairs measures generalization. Each answers a different question.</p>
 <p><strong>Open research problem.</strong> Which attention heads and hidden units combine the operands, and can a proposed computation predict errors and changes in output scores? We have evidence that the models rely on periodic information. A complete explanation of their computation remains out of reach.</p>
-<h3 id="research-log">Research log</h3>
-<ul class="task-list">
-<li><p><label><input type="checkbox" checked="" />Reproduce the 39.50-point difference for seed 0 and explain why the equal-distance comparison gives 10.98 points.</label></p></li>
-<li><p><label><input type="checkbox" checked="" />Use the saved predictions to find a sum where the two-wave version fixes a mistake and a sum where it creates one.</label></p></li>
-<li><p><label><input type="checkbox" checked="" />Compare the seed 2 errors across the two splits. Record which errors recur on the seven shared problems.</label></p></li>
-<li><p><label><input type="checkbox" checked="" />Design a follow-up on a fresh split. Rotate the selected waves for one operand by one clock step. Predict whether the output scores will shift by one class, then compare with equal-size changes to other waves. Score both correct and incorrect cases.</label></p></li>
-</ul>
-<h3 id="reproduce-the-experiment">Reproduce the experiment</h3>
-<p><strong>Start from scratch</strong> by running the notebook in order on CPU. <strong>Skip training</strong> by extracting the archive beside the notebook and setting <code>WEIGHTS = Path("Phase_4_Checkpoints")</code> in section 1. The archive includes the six trained models, settings, training curves, predictions and all tables.</p>
-<a class="filelink" href="files/phase-4/Phase_4_Checkpoints.zip" download><b>ZIP</b><span>Phase_4_Checkpoints.zip</span><small>500.2 KB</small><span aria-hidden="true">↓</span></a>
-<p><strong>Data guide.</strong> The split file lists all 289 pairs twice, once per split. The seed results contain six rows. The frequency tests cover all 168 two-wave removals. Accuracy is stored as a fraction. Columns ending in <code>_pp</code> use percentage points.</p>
-<h3 id="research-papers">Research papers</h3>
+<h2 id="references">References</h2>
 <ul>
-<li><p><a href="https://arxiv.org/abs/2201.02177">Power et al. · Grokking</a> (2022). Compare the timing of training and test accuracy gains with seed 1.</p></li>
-<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> (2023). Compare their evidence for a computation inside the network with our narrower test of the input embeddings.</p></li>
-<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a> (2023). Look for a test that can distinguish two ways of computing the same sum.</p></li>
+<li><p><a href="https://arxiv.org/abs/2201.02177">Power et al. · Grokking</a> (2022)</p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> (2023)</p></li>
+<li><p><a href="https://arxiv.org/abs/2306.17844">Zhong et al. · The Clock and the Pizza</a> (2023)</p></li>
 </ul>
-<div class="endnav"><a href="phase-3.html">← Phase 03</a><a href="phase-5.html">Phase 05 →</a></div></article></div></main>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The notebook supports CPU training or replay from the extracted archive with <code>WEIGHTS = Path("Phase_4_Checkpoints")</code>. The archive includes six models, settings, training curves, predictions and tables.</p>
+<p><strong>Data guide.</strong> The split file lists all 289 pairs twice, once per split. The seed results contain six rows. The frequency tests cover all 168 two-wave removals. Accuracy is stored as a fraction. Columns ending in <code>_pp</code> use percentage points.</p>
+<a class="filelink" href="files/phase-4/Phase_4_Modular_Addition_Lab.ipynb" download><b>IPYNB</b><span>Phase_4_Modular_Addition_Lab.ipynb</span><small>179.5 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-4/Phase_4_Checkpoints.zip" download><b>ZIP</b><span>Phase_4_Checkpoints.zip</span><small>500.2 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-4/Phase_4_Frequency_Tests.csv" download><b>CSV</b><span>Phase_4_Frequency_Tests.csv</span><small>22.8 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-4/Phase_4_Seed_Results.csv" download><b>CSV</b><span>Phase_4_Seed_Results.csv</span><small>2.5 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-4/Phase_4_Split.csv" download><b>CSV</b><span>Phase_4_Split.csv</span><small>10.4 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-3.html">← Phase 03</a><a href="phase-5.html">Phase 05 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

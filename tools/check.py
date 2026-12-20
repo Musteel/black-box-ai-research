@@ -39,6 +39,21 @@ for p,doc in pages.items():
         if link.fragment:assert unquote(link.fragment) in pages[f].ids,(p,target)
         n+=1
 print(len(pages),'pages and',n,'local links verified')
+studies=json.loads(read(root/'research/studies.json'))
+assert len(studies)==len(labs)
+for i,study in enumerate(studies,1):
+    page=docs/f'phase-{i}.html'
+    anchors={'results','methods','discussion-and-limitations','references',
+             'data-and-reproducibility','experiment'}
+    assert anchors.issubset(pages[page].ids),page
+    source=read(root/f'research/phase-{i}.md')
+    assert not re.search(r'(?im)^- \[[ x]\]|first \d+ minutes|study sessions|research log',source)
+    assert 'class="abstract"' in read(page) and 'class="summarychart' in read(page)
+    assert f'notebook-{i}.html' in pages[page].links
+    for f in (docs/f'files/phase-{i}').iterdir():
+        assert f.relative_to(docs).as_posix() in pages[page].links
+    assert len(study['bars'])>=2 and all(abs(v)<=study['scale'] for _,v in study['bars'])
+print(len(studies),'research reports verified')
 supplied={p for p in (docs/'files').rglob('*') if p.is_file()}
 expected={}
 for line in read(docs/'SHA256SUMS.txt').splitlines():

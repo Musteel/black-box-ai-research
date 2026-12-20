@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · When ReLU gates switch · Black-Box AI Research</title>
-<meta name="description" content="Follow the hidden switches that change the network’s scores.">
+<title>Notebook · ReLU gate changes and missing score terms · Black-Box AI Research</title>
+<meta name="description" content="Tracking which units crossed zero recovered score changes that a pairwise rule missed.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 07</div><h1>When ReLU gates switch</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-7.html">← Phase 7 lab</a><a download href="files/phase-7/Phase_7_ReLU_Gates_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-7">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--set-the-comparison-before-training">1 · Set the comparison before training</a><a href="#2--keep-the-model-and-task-comparable">2 · Keep the model and task comparable</a><a href="#3--recreate-the-phase-6-rule">3 · Recreate the Phase 6 rule</a><a href="#4--find-the-missing-terms">4 · Find the missing terms</a><a href="#5--winning-answer-versus-score-agreement">5 · Winning answer versus score agreement</a><a href="#6--inspect-the-largest-error">6 · Inspect the largest error</a><a href="#7--test-the-controls">7 · Test the controls</a><a href="#8--which-units-could-ever-switch">8 · Which units could ever switch?</a><a href="#9--independent-verification">9 · Independent verification</a><a href="#10--save-the-audit-trail">10 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#research-papers">Research papers</a></div></div></aside><article class="prose"><h2>Phase 7 · What happens when a ReLU unit switches on?</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 07</div><h1>ReLU gate changes and missing score terms</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--set-the-comparison-before-training">1 · Set the comparison before training</a><a href="#2--keep-the-model-and-task-comparable">2 · Keep the model and task comparable</a><a href="#3--recreate-the-phase-6-rule">3 · Recreate the Phase 6 rule</a><a href="#4--find-the-missing-terms">4 · Find the missing terms</a><a href="#5--winning-answer-versus-score-agreement">5 · Winning answer versus score agreement</a><a href="#6--inspect-the-largest-error">6 · Inspect the largest error</a><a href="#7--test-the-controls">7 · Test the controls</a><a href="#8--which-units-could-ever-switch">8 · Which units could ever switch?</a><a href="#9--independent-verification">9 · Independent verification</a><a href="#10--save-the-audit-trail">10 · Save the audit trail</a><a href="#research-log">Research log</a><a href="#research-papers">Research papers</a></div><div class="railbox"><a href="phase-7.html">← Phase 07 report</a><a download href="files/phase-7/Phase_7_ReLU_Gates_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-7">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 7 · What happens when a ReLU unit switches on?</h2>
 <p>Phase 6 used a transformer whose hidden layer squares its inputs. Eleven measurements per example reproduced its responses to three- and four-head edits. This lab changes the hidden activation to <strong>ReLU</strong>, which returns the input if it is positive and zero otherwise.</p>
 <p><strong>Try it by hand.</strong> Three heads can each add 1 to a hidden value starting at −2.5. After zero, one or two of the edits, the ReLU output stays at 0. After all three, it jumps to 0.5. A rule trained only on the first measurements would miss that change.</p>
 <p><strong>First 15 minutes.</strong> Check the toy example, the comparison in section 5 and the failure in section 6. Write down what the model predicted, whether that was correct arithmetic and whether the reconstruction matched. These are three different questions.</p>
@@ -82,7 +82,7 @@ def manifest(key):
 
 splits=pd.concat([manifest(key) for key in KEYS],ignore_index=True)
 print(pd.crosstab(splits.split_seed,splits.split))</code></pre><pre class="result">split       test  train
-split_seed             
+split_seed
 1704          68    221
 1705          68    221
 </pre>
@@ -447,14 +447,14 @@ print(cases.assign(kind=np.where(cases.setting==15,&quot;All four&quot;,&quot;Tr
       relu        1705     2                66      340        334            4     7.725
 Original correct counts are out of 68. Replay counts are out of 340.
             tests  labels  strict         worst
-activation                                     
+activation
 relu         2040    1942     178  1.589809e+01
 square       2040    2040    2040  1.776357e-13
 ReLU tests where the actual label differs from the original
 1507 matches in 1601 tests
 ReLU triples versus the full edit
           tests  label_matches  mean_abs_error
-kind                                          
+kind
 All four    408            370          0.8194
 Triple     1632           1572          0.3019
 </pre>
@@ -628,7 +628,7 @@ print(&quot;Average units that could switch&quot;,round(bound.variable.mean(),2)
 print(&quot;Reconstruction&quot;,bound.matches.sum(),&quot;of&quot;,bound.n.sum(),&quot;· worst&quot;,bound.max_error.max())
 assert (bound.fixed_on+bound.fixed_off+bound.variable==FF).all()
 assert (bound.max_error&lt;=TOL).all()</code></pre><pre class="result">                 min  median   mean  max
-split_seed seed                         
+split_seed seed
 1704       0      13    53.0  51.49  103
            1       4    57.0  56.37  121
            2      61    91.0  90.47  127

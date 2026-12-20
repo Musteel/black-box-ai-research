@@ -1,37 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transferring a decision · Black-Box AI Research</title>
-<meta name="description" content="Test whether four neurons can carry a parity decision between inputs.">
+<title>Decision transfer through activation patching · Black-Box AI Research</title>
+<meta name="description" content="Four-neuron patches frequently moved the score in the predicted direction without changing the decision.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 03 &nbsp; / &nbsp; Mechanisms</div><h1>Transferring a decision</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-3.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-3/Phase_3_Parity_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-3">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#the-five-bit-experiment">The five-bit experiment</a><a href="#change-four-neurons-and-measure-the-result">Change four neurons and measure the result</a><a href="#testing-necessity-and-sufficiency">Testing necessity and sufficiency</a><a href="#a-three-neuron-rule-for-all-32-decisions">A three-neuron rule for all 32 decisions</a></div></div></aside><article class="prose"><p><strong>Can four neurons carry a decision from one input to another?</strong> Across five trained networks, copying four selected neurons transferred the decision in <strong>18 of 40 tests</strong>. Random groups of the same size averaged 10.9 transfers. A rule based on the number of active signal bits predicted the direction of the score change in 36 tests. Often the score moved in the expected direction but stopped short of changing the class.</p>
-<blockquote>
-<p><strong>First 20 minutes</strong></p>
-<p>Open the notebook in Jupyter. Run sections 1–4, then stop before the measured results. For seed 0, compare pairs 2 and 4. Both have the same predicted change. Write down whether you think both decisions will flip, then run section 5.</p>
-</blockquote>
-<a class="filelink" href="files/phase-3/Phase_3_Parity_Lab.ipynb" download><b>IPYNB</b><span>Phase_3_Parity_Lab.ipynb</span><small>160.9 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="the-five-bit-experiment">The five-bit experiment</h2>
-<p>In Phase 2, two copies of a neuron could share its job. Here we test groups of neurons. Each input has five bits. The correct answer is 1 when an odd number of the <strong>first three</strong> bits are 1. The last two bits are distractors. For example, <code>10110</code> has two active signal bits, so its label is 0.</p>
-<p><strong>Training.</strong> Each network has five inputs, 16 ReLU neurons and one output score, called a logit. Scores at or above zero give class 1. Five initializations, seeds 0–4, each learned all 32 cases after 1,000 full-batch Adam updates at a learning rate of 0.03.</p>
-<p><strong>The split.</strong> The classifiers trained on every input. For the explanation experiment, 16 cases were used for discovery and 16 were reserved as eight disjoint pairs. The probe, group selection and forecast estimates used only discovery cases. The results test the explanation on reserved cases. They do not measure prediction accuracy on unseen data.</p>
-<h3 id="reading-the-signal-count-from-hidden-activations">Reading the signal count from hidden activations</h3>
-<p>A linear probe is a separate model trained to recover information from hidden activations. After rounding, it recovered the signal count in <strong>78 of 80</strong> reserved cases across the five seeds. Its mean absolute error was 0.064 in count units. Predicting the discovery mean gave 0.750. Shuffling the discovery targets 500 times per seed gave an average of 0.958.</p>
-<p>The signal count was easy to read. To test its role in the decision, we changed the network’s hidden activations and measured the effect.</p>
-<h2 id="change-four-neurons-and-measure-the-result">Change four neurons and measure the result</h2>
-<ol type="1">
-<li><p><strong>Select the group.</strong> For each network, compare all 1,820 four-neuron groups on 12 discovery pairs that differ in one signal bit. Keep the group that comes closest to reproducing the full score changes by mean squared error.</p></li>
-<li><p><strong>Predict before patching.</strong> Average that group’s contribution at each signal count from 0 to 3. Predict the signed shift by subtracting the recipient count’s average from the donor count’s average. Freeze this rule and the group.</p></li>
-<li><p><strong>Patch the activations.</strong> Copy the four donor activations into the recipient and leave the other 12 alone. A transfer succeeds if the recipient now has the donor’s class.</p></li>
-<li><p><strong>Run controls.</strong> Repeat with a donor differing in one distractor bit. For the signal pairs, also compute the expected transfer rate over every equally sized group.</p></li>
-</ol>
-<h3 id="explore-all-40-patches">Explore all 40 patches</h3>
-<p>Start with seed 0 and pair 2. Compare the recipient’s score before and after the patch. Then choose pair 4. The central line at zero is the decision threshold.</p>
-<section class="widget" id="experiment" aria-label="Five-bit activation patching results"><div class="kicker">Interactive lab &nbsp; / &nbsp; 03</div><h3>Five-bit activation patching results</h3><div id="phase3-patches" role="group" aria-label="Explore the five-bit activation patching experiment">
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 03 <span>/</span> Causal interventions</div>
+<h1>Decision transfer through activation patching</h1>
+<div class="abstract"><h2>Abstract</h2><p>A linear probe recovered the number of active signal bits in 78 of 80 held-out cases. Copying four selected neurons transferred a decision in 18 of 40 tests. Decodable information alone gave an incomplete account of how the network reached its decisions.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-3.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Transfers in 40 tests</figcaption><div class="comparison" data-tone="blue"><div><span>Selected group</span><strong>18</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:45.0%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Random mean</span><strong>10.9</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:27.250000000000004%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Distractor</span><strong>0</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:0.0%"></i></div></div>
+<p>Five networks shared the same eight signal pairs. The random baseline averages all four-neuron groups.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#exploratory-subset-analysis">Exploratory subset analysis</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-3.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p>A count-based forecast predicted the direction of the score change in 36 of 40 interventions. Selected groups transferred 18 decisions, compared with an expected 10.9 for uniformly sampled four-neuron groups. No distractor patch changed the class.</p>
+<section class="widget" id="experiment" aria-label="Five-bit activation patching results"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 03</div><h3>Five-bit activation patching results</h3><div id="phase3-patches" role="group" aria-label="Explore the five-bit activation patching experiment">
 <style>
 #phase3-patches {color:var(--foreground,CanvasText);font-variant-numeric:tabular-nums;container-type:inline-size}
 #phase3-patches .choices {display:flex;align-items:center;gap:1em;flex-wrap:wrap}
@@ -97,8 +88,7 @@ update();
 </script>
 </div>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
-<p><strong>Why the two outcomes differ.</strong> Both pairs have a donor count of 1 and a recipient count of 2. The rule predicts a rise of 11.31. On pair 2, the score rises by 6.263, from −8.648 to −2.385. On pair 4, it rises by 15.646, from −8.529 to +7.116. H7 contributes zero to the first shift and +18.31 to the second. The count alone loses this difference.</p>
-<a class="filelink" href="files/phase-3/Phase_3_Interventions.csv" download><b>CSV</b><span>Phase_3_Interventions.csv</span><small>14.2 KB</small><span aria-hidden="true">↓</span></a>
+<p><strong>Why the two outcomes differ.</strong> In seed 0, pairs 2 and 4 have a donor count of 1 and a recipient count of 2. The rule predicts a rise of 11.31. On pair 2, the score rises by 6.263, from −8.648 to −2.385. On pair 4, it rises by 15.646, from −8.529 to +7.116. H7 contributes zero to the first shift and +18.31 to the second. The count alone loses this difference.</p>
 <h3 id="results-by-training-seed">Results by training seed</h3>
 <p>Shift MAE is the mean absolute difference between predicted and measured changes in logit units. The last column gives the expected number of transfers out of eight for a uniformly chosen four-neuron group.</p>
 <div class="tablewrap" tabindex="0"><table>
@@ -155,11 +145,10 @@ update();
 </tr>
 </tbody>
 </table></div>
-<a class="filelink" href="files/phase-3/Phase_3_Seed_Summary.csv" download><b>CSV</b><span>Phase_3_Seed_Summary.csv</span><small>2.4 KB</small><span aria-hidden="true">↓</span></a>
-<p><strong>Where the explanation failed.</strong> Direction errors occurred on pairs 3 and 4 for seed 1 and pairs 6 and 7 for seed 2. Two of these patches had no effect. Seed 4 had the smallest forecast error but transferred only one decision, below its random baseline. The same eight pairs were used in every run, so treat the totals as descriptive.</p>
+<p><strong>Where the explanation failed.</strong> Direction errors occurred on pairs 3 and 4 for seed 1 and pairs 6 and 7 for seed 2. Two of these patches had no effect. Seed 4 had the smallest forecast error but transferred only one decision, below its random baseline. The totals are descriptive because the same eight pairs were used in every run.</p>
 <p><strong>How much the count helped.</strong> The mean forecast error was 3.69 logits. Predicting no movement gave 8.73. A follow-up rule using only odd versus even predicted the same directions in all 40 cases and had an error of 4.45. The more detailed count improved the estimated size of the change, but its direction alone gives no evidence that the network explicitly counts.</p>
 <p><strong>Distractor control.</strong> None of the 40 distractor patches reversed the class. The mean absolute shift was 0.091 logits. The network could still respond slightly to irrelevant bits.</p>
-<h2 id="testing-necessity-and-sufficiency">Testing necessity and sufficiency</h2>
+<h3 id="necessity-and-sufficiency">Necessity and sufficiency</h3>
 <p><strong>Removal</strong> counts how many classes changed when the four chosen units were replaced. <strong>Retention</strong> counts how many classes stayed correct when those four were kept and the other 12 were replaced. Each test uses all 16 reserved inputs. The replacements were either zero or each neuron’s mean activation on the discovery set.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -210,10 +199,20 @@ update();
 </tbody>
 </table></div>
 <p>For seed 1, zeroing the selected group changed six decisions. Replacing it by its mean changed none. No selected group preserved all 16 decisions on its own under either replacement. This limits the claim we can make about these particular groups.</p>
-<h2 id="a-three-neuron-rule-for-all-32-decisions">A three-neuron rule for all 32 decisions</h2>
+<h2 id="methods">Methods</h2>
+<p>In Phase 2, two copies of a neuron could share its job. Here we test groups of neurons. Each input has five bits. The correct answer is 1 when an odd number of the <strong>first three</strong> bits are 1. The last two bits are distractors. For example, <code>10110</code> has two active signal bits, so its label is 0.</p>
+<p><strong>Training.</strong> Each network has five inputs, 16 ReLU neurons and one output score, called a logit. Scores at or above zero give class 1. Five initializations, seeds 0–4, each learned all 32 cases after 1,000 full-batch Adam updates at a learning rate of 0.03.</p>
+<p><strong>The split.</strong> The classifiers trained on every input. For the explanation experiment, 16 cases were used for discovery and 16 were reserved as eight disjoint pairs. The probe, group selection and forecast estimates used only discovery cases. The results test the explanation on reserved cases. They do not measure prediction accuracy on unseen data.</p>
+<h3 id="reading-the-signal-count-from-hidden-activations">Reading the signal count from hidden activations</h3>
+<p>A linear probe is a separate model trained to recover information from hidden activations. After rounding, it recovered the signal count in <strong>78 of 80</strong> reserved cases across the five seeds. Its mean absolute error was 0.064 in count units. Predicting the discovery mean gave 0.750. Shuffling the discovery targets 500 times per seed gave an average of 0.958.</p>
+<p>The signal count was easy to read. To test its role in the decision, we changed the network’s hidden activations and measured the effect.</p>
+<h3 id="group-selection-and-intervention">Group selection and intervention</h3>
+<p>For each network, we compared all 1,820 four-neuron groups on 12 discovery pairs differing in one signal bit. Selection minimized the mean squared error in full score changes. We estimated the selected group’s average contribution at each signal count from 0 to 3. The difference between the donor and recipient averages predicted the signed shift.</p>
+<p>With the group and forecast frozen, we replaced the four recipient activations with the donor values, leaving the other 12 intact. A transfer required the recipient to acquire the donor’s class. Controls used donors differing in a distractor bit and every equally sized group on signal pairs.</p>
+<h2 id="exploratory-subset-analysis">Exploratory subset analysis</h2>
 <p><strong>Exploratory follow-up.</strong> After the reserved tests, we checked all 65,536 subsets in each network under both replacements. This search reused the complete truth table. It asks which units preserve the labels with fixed weights, a different objective from predicting the size of an intervention.</p>
 <p>With zero replacement, the smallest successful groups had four or five units. With mean replacement, seed 4 needed just <strong>H4, H8 and H9</strong>. The other 13 units contributed constants that could be folded into the bias. This reduced model matched all 32 classes, although its scores differed from the original by up to 8.94 logits.</p>
-<h3 id="try-the-simplified-rule-by-hand">Try the simplified rule by hand</h3>
+<h3 id="reduced-model-for-seed-4">Reduced model for seed 4</h3>
 <p>Let <code>d</code> be the first bit minus the third bit, <code>b</code> the second bit and <code>R(t)</code> the larger of zero and <code>t</code>. Rounding the coefficients and dropping the distractors gives the following rule.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>4</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2.63</mn><mi>d</mi><mo>+</mo><mn>1.62</mn><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>8</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.21</mn><mi>d</mi><mo>+</mo><mn>1.55</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>h</mi><mn>9</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>2.68</mn><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>d</mi><mo>−</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>z</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>4.20</mn><mo>−</mo><mn>3.59</mn><msub><mi>h</mi><mn>4</mn></msub><mo>−</mo><mn>3.25</mn><msub><mi>h</mi><mn>8</mn></msub><mo>+</mo><mn>3.51</mn><msub><mi>h</mi><mn>9</mn></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
@@ -224,15 +223,12 @@ z &amp;= 4.20-3.59h_4-3.25h_8+3.51h_9
 \end{aligned}
 </annotation></semantics></math></p>
 <p>For <code>10110</code>, both <code>d</code> and <code>b</code> are zero. Only H8 is active, at 1.55. The simplified score is <code>4.20 − 3.25 × 1.55 = −0.8375</code>, giving class 0. The rounded rule also matched all 32 classes. This establishes agreement on binary decisions for this seed. It leaves the original scores and internal responses only partially explained.</p>
-<h3 id="research-log">Research log</h3>
-<ul class="task-list">
-<li><p><label><input type="checkbox" />Explain why pairs 2 and 4 in seed 0 received identical forecasts but different decisions.</label></p></li>
-<li><p><label><input type="checkbox" />Use seed 1 to explain why an ablation result depends on the replacement value.</label></p></li>
-<li><p><label><input type="checkbox" />Calculate the simplified score for <code>00101</code>. Check it against section 8 of the notebook.</label></p></li>
-<li><p><label><input type="checkbox" />Before trying new seeds, predict whether using all three signal bits separately will improve the forecast over using their count.</label></p></li>
-</ul>
-<h3 id="research-papers">Research papers</h3>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
+<p>The best group for predicting a score change need not preserve the whole decision. The exhaustive three-unit result reused the full truth table, so its agreement is descriptive. All five seeds shared the same eight test pairs. The data support a claim about these interventions, with no independent test of generalization to new tasks.</p>
+<h2 id="references">References</h2>
 <p><a href="https://aclanthology.org/D19-1275/">Hewitt and Liang</a> motivate probe controls. <a href="https://arxiv.org/abs/2106.02997">Geiger et al.</a> connect proposed internal variables to interventions. <a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda</a> examine how patching choices affect interpretation. <a href="https://arxiv.org/abs/2407.08734">Miller et al.</a> investigate sensitivity to ablation methods. The five-bit results above come from the accompanying notebook.</p>
-<div class="endnav"><a href="phase-2.html">← Phase 02</a><a href="phase-4.html">Phase 04 →</a></div></article></div></main>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The notebook trains all five networks on the complete five-bit domain. The intervention table identifies the donor, recipient and shift for each test. The seed summary reports selection and control results.</p>
+<a class="filelink" href="files/phase-3/Phase_3_Parity_Lab.ipynb" download><b>IPYNB</b><span>Phase_3_Parity_Lab.ipynb</span><small>160.9 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-3/Phase_3_Interventions.csv" download><b>CSV</b><span>Phase_3_Interventions.csv</span><small>14.2 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-3/Phase_3_Seed_Summary.csv" download><b>CSV</b><span>Phase_3_Seed_Summary.csv</span><small>2.4 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-2.html">← Phase 02</a><a href="phase-4.html">Phase 04 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

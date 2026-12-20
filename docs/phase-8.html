@@ -1,29 +1,75 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How much can eight neurons explain? · Black-Box AI Research</title>
-<meta name="description" content="Bound what omitted units can do to a predicted winner.">
+<title>Certifying predictions with eight hidden units · Black-Box AI Research</title>
+<meta name="description" content="Selecting units for each input guaranteed more winners, with three additional prediction errors overall.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
-</head><body class=""><a href="#main" class="skip">Skip to content</a>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Phase 08 &nbsp; / &nbsp; Verification</div><h1>How much can eight neurons explain?</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="notebook-8.html">View notebook ↗</a><a href="#experiment">Try the experiment ↓</a><a download href="files/phase-8/Phase_8_Eight_Unit_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-8">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#three-ways-to-judge-an-explanation">Three ways to judge an explanation</a><a href="#one-input-and-three-outcomes">One input and three outcomes</a><a href="#how-we-chose-the-eight-units">How we chose the eight units</a><a href="#what-this-tells-us-about-transparency">What this tells us about transparency</a><a href="#reading-guide">Reading guide</a></div></div></aside><article class="prose"><p><strong>Can eight neurons explain a decision?</strong> Choosing up to eight units for each input let us certify the model’s winner in <strong>831 of 2,040 edits</strong>. A fixed list certified 667. When we counted every prediction, even the uncertain ones, the input-specific list made three more mistakes. Its clearest advantage was knowing when the other units could no longer change the winner.</p>
-<blockquote>
-<p><strong>First 15 minutes</strong></p>
-<p>Start with <code>2 + 14</code> in notebook section 5. For each edit, subtract the rival’s maximum possible gain from the forecast lead. Predict which winners are safe before running <code>inspect_replays(reveal=True)</code>. Then try <code>compare(16)</code> in section 6.</p>
-</blockquote>
-<a class="filelink" href="files/phase-8/Phase_8_Eight_Unit_Lab.ipynb" download><b>IPYNB</b><span>Phase_8_Eight_Unit_Lab.ipynb</span><small>186.5 KB</small><span aria-hidden="true">↓</span></a>
-<p><strong>Run the lab.</strong> Save the notebook and ZIP together. Keep the ZIP closed and run the cells in order on CPU. The archive includes six trained models, the test plan, a standalone Python script and the complete results. Set <code>CACHE = None</code> to repeat training. The notebook generates the data locally.</p>
-<a class="filelink" href="files/phase-8/Phase_8_Experiment.zip" download><b>ZIP</b><span>Phase_8_Experiment.zip</span><small>4.6 MB</small><span aria-hidden="true">↓</span></a>
-<h2 id="three-ways-to-judge-an-explanation">Three ways to judge an explanation</h2>
-<p><strong>A match</strong> means the forecast chose the same answer as the edited model. Compare with the model even when it makes a mistake in arithmetic.</p>
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 08 <span>/</span> Verification</div>
+<h1>Certifying predictions with eight hidden units</h1>
+<div class="abstract"><h2>Abstract</h2><p>An input-specific list of up to eight hidden units certified 831 of 2,040 edited decisions. A fixed list certified 667. The input-specific approach made three more winner errors overall, even as it increased the number of predictions that could be guaranteed.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-8.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Certificates in 2,040 edits</figcaption><div class="comparison" data-tone="blue"><div><span>Fixed list</span><strong>667</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:32.69607843137255%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Random eligible</span><strong>702</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:34.411764705882355%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Input-specific</span><strong>831</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:40.73529411764706%"></i></div></div>
+<p>Each method could add up to eight exact corrections. Ranking and verification still used all 128 units.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-8.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p><strong>A match</strong> means the forecast chose the same answer as the edited model. This definition includes cases where the edited model makes an arithmetic error.</p>
 <p><strong>A certified winner</strong> means that even the largest allowed contribution from omitted units cannot put any of the other 16 answers ahead. When the bound is too loose to decide, the method <strong>defers</strong>. A deferred forecast might still be right.</p>
 <p><strong>A strict pass</strong> means the winner matches and all 17 scores are within 0.0001 of the model’s scores. We subtract the average score from each set of 17 before comparing them. This preserves the winner.</p>
-<h3 id="how-the-correction-budget-changes-the-result">How the correction budget changes the result</h3>
-<p>Choose the maximum number of corrections and a selection method. Compare the share of winners that matched with the share we could certify and the share that passed the score test. Start at eight and try 64.</p>
-<section class="widget" id="experiment" aria-label="Winner agreement, certification and score accuracy by correction budget"><div class="kicker">Interactive lab &nbsp; / &nbsp; 08</div><h3>Winner agreement, certification and score accuracy by correction budget</h3><div id="phase8-budget" class="tabular-nums" role="group" aria-label="Certified decisions, winner agreement and score fidelity by unit budget">
+<h3 id="eight-corrections-per-input">Eight corrections per input</h3>
+<p>Each row covers the same 2,040 replays. The first row uses the uncorrected rule. A wrong winner is a mismatch with the model, including cases flagged as uncertain. Mean error is the average absolute difference across all 17 centered scores.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Selection</th>
+<th style="text-align: right;">Wrong winners</th>
+<th style="text-align: right;">Certified</th>
+<th style="text-align: right;">Strict passes</th>
+<th style="text-align: right;">Mean error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No corrections</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">616</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">0.5185</td>
+</tr>
+<tr class="even">
+<td>Fixed</td>
+<td style="text-align: right;"><strong>110</strong></td>
+<td style="text-align: right;">667</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">0.4600</td>
+</tr>
+<tr class="odd">
+<td>Random eligible</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">702</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">0.4658</td>
+</tr>
+<tr class="even">
+<td>Dynamic</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;"><strong>831</strong></td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td style="text-align: right;"><strong>0.4529</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where the methods disagree.</strong> Compared with the fixed list, the dynamic list corrected 16 mistakes and introduced 19. It certified more winners on all six models. It made seven more winner errors on split 1706 and four fewer on split 1707. These repeated tests share models, inputs and reversed pairs, so the counts describe these runs.</p>
+<p><strong>What deferral caught.</strong> All 831 dynamic certificates agreed with the edited model. Of the 1,209 deferred cases, 1,096 forecasts matched and 113 missed. Among the 1,769 edits that actually changed the original answer, the method certified 637.</p>
+<section class="widget" id="experiment" aria-label="Winner agreement, certification and score accuracy by correction budget"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 08</div><h3>Winner agreement, certification and score accuracy by correction budget</h3><div id="phase8-budget" class="tabular-nums" role="group" aria-label="Certified decisions, winner agreement and score fidelity by unit budget">
 <style>
 #phase8-budget{container-type:inline-size}
 #phase8-budget .sample{margin:var(--font-size-base) 0 calc(.5 * var(--font-size-base));font-weight:500}
@@ -102,55 +148,8 @@ model.addEventListener("change",change);size.addEventListener("change",change);r
 </div>
 <noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
 <p>At a cap of 64, the input-specific method certified <strong>1,921 winners</strong>. Only <strong>965</strong> forecasts matched both the winner and every score. At the maximum cap of 128, it passed all 2,040 strict tests. A cap of eight was too small for a complete reconstruction.</p>
-<h3 id="results-at-eight-corrections">Results at eight corrections</h3>
-<p>Each row covers the same 2,040 replays. The first row uses the uncorrected rule. A wrong winner is a mismatch with the model, including cases flagged as uncertain. Mean error is the average absolute difference across all 17 centered scores.</p>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr class="header">
-<th>Selection</th>
-<th style="text-align: right;">Wrong winners</th>
-<th style="text-align: right;">Certified</th>
-<th style="text-align: right;">Strict passes</th>
-<th style="text-align: right;">Mean error</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>No corrections</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">616</td>
-<td style="text-align: right;">61</td>
-<td style="text-align: right;">0.5185</td>
-</tr>
-<tr class="even">
-<td>Fixed</td>
-<td style="text-align: right;"><strong>110</strong></td>
-<td style="text-align: right;">667</td>
-<td style="text-align: right;">62</td>
-<td style="text-align: right;">0.4600</td>
-</tr>
-<tr class="odd">
-<td>Random eligible</td>
-<td style="text-align: right;">117</td>
-<td style="text-align: right;">702</td>
-<td style="text-align: right;">84</td>
-<td style="text-align: right;">0.4658</td>
-</tr>
-<tr class="even">
-<td>Dynamic</td>
-<td style="text-align: right;">113</td>
-<td style="text-align: right;"><strong>831</strong></td>
-<td style="text-align: right;"><strong>86</strong></td>
-<td style="text-align: right;"><strong>0.4529</strong></td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Where the methods disagree.</strong> Compared with the fixed list, the dynamic list corrected 16 mistakes and introduced 19. It certified more winners on all six models. It made seven more winner errors on split 1706 and four fewer on split 1707. These repeated tests share models, inputs and reversed pairs, so the counts describe these runs.</p>
-<p><strong>What deferral caught.</strong> All 831 dynamic certificates agreed with the edited model. Of the 1,209 deferred cases, 1,096 forecasts matched and 113 missed. Among the 1,769 edits that actually changed the original answer, the method certified 637.</p>
-<p>Use the results file to compare all nine budgets. In the notebook, <code>compare(8)</code> returns the main comparison and <code>compare(0)</code> shows the original rule.</p>
-<a class="filelink" href="files/phase-8/Phase_8_Budget_Results.csv" download><b>CSV</b><span>Phase_8_Budget_Results.csv</span><small>2.8 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="one-input-and-three-outcomes">One input and three outcomes</h2>
-<p>On split 1706, seed 0, the model originally chose 16 for <code>2 + 14</code>. The dynamic method selected units <strong>18, 53, 57, 96, 56, 124, 49 and 77</strong>. Keep the same list and change only which attention heads receive their edited outputs. The head numbers start at zero.</p>
+<h3 id="three-edits-of-the-same-input">Three edits of the same input</h3>
+<p>On split 1706, seed 0, the model originally chose 16 for <code>2 + 14</code>. The dynamic method selected units <strong>18, 53, 57, 96, 56, 124, 49 and 77</strong>. Only the subset of edited heads varied across these three replays. The head numbers start at zero.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr class="header">
@@ -189,41 +188,32 @@ model.addEventListener("change",change);size.addEventListener("change",change);r
 </tr>
 </tbody>
 </table></div>
-<p><strong>Subtract the possible gain from the lead.</strong> With heads 0, 1 and 2, the tightest remaining lead was about 0.22 points. The winner was safe even though one score missed by 0.1395. With heads 0, 1 and 3, candidate 12 could erase a lead of just 0.0102. The model chose 12 and the forecast missed. In the third row the forecast matched, but the bound was inconclusive.</p>
-<p>Filter the cases file to <code>split_seed == 1706</code>, <code>seed == 0</code>, <code>a == 2</code> and <code>b == 14</code> to see all five edits. Check <code>dynamic_slack</code> before revealing <code>actual</code>. A value above 0.000000001 passes the numerical margin check.</p>
-<a class="filelink" href="files/phase-8/Phase_8_Replay_Cases.csv" download><b>CSV</b><span>Phase_8_Replay_Cases.csv</span><small>923.2 KB</small><span aria-hidden="true">↓</span></a>
-<h2 id="how-we-chose-the-eight-units">How we chose the eight units</h2>
-<p>We used the same four-head ReLU transformer and 6,000 training steps as the <a href="phase-7.html">Phase 7 ReLU Gates Lab</a>. We trained six new models on two fresh splits, 1706 and 1707, with seeds 0, 1 and 2. Each model saw 221 ordered pairs and held out 34 pairs in both orders. The task was addition modulo 17.</p>
-<p><strong>Measure the edit.</strong> Advance the first number’s two strongest Fourier waves by one step. Record the original response, four single-head edits and six pairs. These 11 measurements give a forecast based on individual effects and pair interactions. Test the four triples and the full edit on each of the 68 held-out inputs per model.</p>
-<p><strong>Choose one list per input before seeing the five target responses.</strong> The fixed list uses training examples to identify the eight units with the largest average effect on the missing terms. The dynamic list ranks each unit by how much its omitted correction could affect the scores. The random control samples eligible units without replacement in one reproducible order per input.</p>
+<p><strong>Remaining lead.</strong> With heads 0, 1 and 2, the tightest remaining lead was about 0.22 points. The winner was safe even though one score missed by 0.1395. With heads 0, 1 and 3, candidate 12 could erase a lead of just 0.0102. The model chose 12 and the forecast missed. In the third row the forecast matched, but the bound was inconclusive.</p>
+<h2 id="methods">Methods</h2>
+<p>We used the same four-head ReLU transformer and 6,000 training steps as <a href="phase-7.html">Phase 7</a>. We trained six new models on two fresh splits, 1706 and 1707, with seeds 0, 1 and 2. Each model saw 221 ordered pairs and held out 34 pairs in both orders. The task was addition modulo 17.</p>
+<p>We advanced the two strongest Fourier components of the first operand by one step. The original response, four single-head substitutions and six pairs defined a forecast that included individual effects and pair interactions. The four triples and the full edit were held out for testing on 68 inputs per model.</p>
+<p><strong>Selection before observing the five targets.</strong> The fixed list uses training examples to identify the eight units with the largest average effect on the missing terms. The dynamic list ranks each unit by how much its omitted correction could affect the scores. The random control samples eligible units without replacement in one reproducible order per input.</p>
 <p><strong>What the budget counts.</strong> Only the selected units get their exact nonlinear corrections added to the forecast. Ranking and certification still inspect all 128 units, internal head signals and learned weights. The 11 measurements still use the full network. This experiment measured the number of correction terms, leaving computational speed and human understanding untested.</p>
-<h3 id="how-to-bound-an-omitted-correction">How to bound an omitted correction</h3>
-<p>For one unit, choose the sign so that its correction is positive when the unit crosses zero. The sign is +1 if the unit starts off and −1 if it starts on. Multiply the original input and each head’s change by that sign to get b and dᵢ. For the edited heads S, dropping negative changes gives an upper bound U. Let p be the correction predicted by the 11 measurements and e the missing part.</p>
+<h3 id="bounding-an-omitted-correction">Bounding an omitted correction</h3>
+<p>For each unit we chose the sign so that its correction is positive when the unit crosses zero. The sign is +1 if the unit starts off and −1 if it starts on. Multiply the original input and each head’s change by that sign to get b and dᵢ. For the edited heads S, dropping negative changes gives an upper bound U. Let p be the correction predicted by the 11 measurements and e the missing part.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>b</mi><mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>S</mi></mrow></munder><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mo>−</mo><mi>p</mi><mo>≤</mo><mi>e</mi><mo>≤</mo><mi>U</mi><mo>−</mo><mi>p</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
 U=\max\left(0,b+\sum_{i\in S}\max(0,d_i)\right),\qquad -p\le e\le U-p.
 </annotation></semantics></math></p>
-<p>Rank by the larger absolute endpoint, averaged across the five edits and multiplied by the unit’s average absolute output weight. For each rival, multiply both endpoints by its output weight minus the winner’s weight for that unit. Add the larger product from each omitted unit. This bounds the rival’s possible gain. Check all 16 rivals and keep the smallest remaining lead.</p>
+<p>The ranking uses the larger absolute endpoint, averaged across the five edits and multiplied by the unit’s average absolute output weight. For each rival, multiply both endpoints by its output weight minus the winner’s weight for that unit. Add the larger product from each omitted unit. This bounds the rival’s possible gain. The smallest remaining lead over all 16 rivals must exceed 0.000000001.</p>
 <p><strong>Verification.</strong> A separate NumPy calculation reconstructed both eight-unit forecasts, checked the bounds by enumerating the head combinations and reproduced every certificate. Retraining in the reference environment reproduced all six sets of weights. The argument assumes real arithmetic. The numerical margin is a precaution against rounding.</p>
-<h2 id="what-this-tells-us-about-transparency">What this tells us about transparency</h2>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
 <p><strong>Established tools.</strong> Activation patching tests how internal changes affect a prediction. Interval bounds can establish that a particular decision is stable under specified uncertainty. Reporting coverage alongside errors makes the cost of deferring visible.</p>
 <p><strong>Our finding.</strong> The ranking rule improved how often we could establish the winner. It left most score vectors unexplained. On split 1707, seed 2, the model got zero of 68 original test sums right, yet accounted for 72 of the 86 strict passes with dynamic selection. A faithful explanation can reproduce faulty reasoning.</p>
 <p><strong>Open question.</strong> Can a person use the short list to anticipate unfamiliar edits? Can we identify a smaller sufficient set without inspecting the full hidden layer? This study does not establish that the eight units form a minimal circuit.</p>
-<h3 id="phase-8-milestone">Phase 8 milestone</h3>
-<ul class="task-list">
-<li><p><label><input type="checkbox" />Reproduce 831 certified winners with zero false certificates and 1,209 deferrals at a cap of eight.</label></p></li>
-<li><p><label><input type="checkbox" />Explain one case where a certified winner still fails the score test.</label></p></li>
-<li><p><label><input type="checkbox" />Find a deferred case where the forecast matches and a deferred case where it misses.</label></p></li>
-<li><p><label><input type="checkbox" />Compare the two splits before making a claim about a better ranking.</label></p></li>
-</ul>
-<p><strong><a href="phase-9.html">Continue to Phase 9</a>.</strong> Start with eight corrections and add more only when the winner is uncertain. On a new split, compare this stopping rule with fixed budgets. Track average corrections, coverage, deferrals and false certificates without consulting the target scores to decide when to stop.</p>
-<h2 id="reading-guide">Reading guide</h2>
+<h2 id="references">References</h2>
 <ul>
-<li><p><a href="https://arxiv.org/abs/1810.12715">Gowal et al. · On the Effectiveness of Interval Bound Propagation</a> gives background on conservative bounds in neural networks.</p></li>
-<li><p><a href="https://arxiv.org/abs/1705.08500">Geifman and El-Yaniv · Selective Classification for Deep Neural Networks</a> motivates measuring how often a system declines to decide.</p></li>
-<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a> connects Fourier features with modular addition.</p></li>
-<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a> examines how the intervention and evaluation metric shape a conclusion.</p></li>
+<li><p><a href="https://arxiv.org/abs/1810.12715">Gowal et al. · On the Effectiveness of Interval Bound Propagation</a></p></li>
+<li><p><a href="https://arxiv.org/abs/1705.08500">Geifman and El-Yaniv · Selective Classification for Deep Neural Networks</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2301.05217">Nanda et al. · Progress Measures for Grokking via Mechanistic Interpretability</a></p></li>
+<li><p><a href="https://arxiv.org/abs/2309.16042">Zhang and Nanda · Towards Best Practices of Activation Patching in Language Models</a></p></li>
 </ul>
-<p><a href="roadmap.html">Black-Box AI Research Roadmap</a></p>
-<div class="endnav"><a href="phase-7.html">← Phase 07</a><a href="phase-9.html">Phase 09 →</a></div></article></div></main>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>The CPU notebook reads the unopened ZIP from its working directory. It includes six trained models, the test plan, a standalone Python script and the complete results. The setting <code>CACHE = None</code> triggers retraining. The budget table reports nine caps. The case table records the margin, forecast and observed class for individual edits.</p>
+<a class="filelink" href="files/phase-8/Phase_8_Eight_Unit_Lab.ipynb" download><b>IPYNB</b><span>Phase_8_Eight_Unit_Lab.ipynb</span><small>186.5 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-8/Phase_8_Experiment.zip" download><b>ZIP</b><span>Phase_8_Experiment.zip</span><small>4.6 MB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-8/Phase_8_Budget_Results.csv" download><b>CSV</b><span>Phase_8_Budget_Results.csv</span><small>2.8 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-8/Phase_8_Replay_Cases.csv" download><b>CSV</b><span>Phase_8_Replay_Cases.csv</span><small>923.2 KB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-7.html">← Phase 07</a><a href="phase-9.html">Phase 09 →</a></div></article></div></main>
 <footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
 </body></html>

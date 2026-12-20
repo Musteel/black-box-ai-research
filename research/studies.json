@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Reconstructing a four-neuron XOR network",
+    "topic": "Neuron ablation",
+    "summary": "A shorter rule preserved every binary decision but failed between the training inputs.",
+    "value": "64 / 64", "metric": "scores reconstructed",
+    "measure": "Logit for input 00", "scale": 10,
+    "bars": [["All neurons", -8.145], ["H3 removed", 3.036]],
+    "caption": "Removing H3 shifts the score across the decision boundary at zero."
+  },
+  {
+    "title": "Feature attribution and causal influence in XOR",
+    "topic": "Explainable AI",
+    "summary": "A bit assigned zero credit could reverse the model’s decision when changed.",
+    "value": "8 / 8", "metric": "bit edits reversed the class",
+    "measure": "First bit at 01 · logit units", "scale": 17,
+    "bars": [["SHAP from 00", 0], ["Uniform SHAP", 3.955], ["Direct flip", -15.827]],
+    "caption": "Attribution depends on the reference. The direct edit measures a change from the current input."
+  },
+  {
+    "title": "Decision transfer through activation patching",
+    "topic": "Causal interventions",
+    "summary": "Four-neuron patches frequently moved the score in the predicted direction without changing the decision.",
+    "value": "18 / 40", "metric": "decisions transferred",
+    "measure": "Transfers in 40 tests", "scale": 40,
+    "bars": [["Selected group", 18], ["Random mean", 10.9], ["Distractor", 0]],
+    "caption": "Five networks shared the same eight signal pairs. The random baseline averages all four-neuron groups."
+  },
+  {
+    "title": "Frequency ablation in modular addition",
+    "topic": "Fourier analysis",
+    "summary": "Removing the strongest pair of waves sharply reduced accuracy. Matching the perturbation size weakened the effect.",
+    "value": "7.84%", "metric": "accuracy after ablation",
+    "measure": "Mean held-out accuracy", "scale": 100, "unit": "%",
+    "bars": [["Intact model", 67.65], ["Random pair removed", 42.68], ["Top pair removed", 7.84]],
+    "caption": "Averages across three seeds on split 1701. The random baseline includes all 28 pairs."
+  },
+  {
+    "title": "Steering modular addition by shifting two frequencies",
+    "topic": "Representation editing",
+    "summary": "The one-step forecast rarely held when the original model gave an incorrect answer.",
+    "value": "95 / 204", "metric": "one-step shifts",
+    "measure": "Agreement with the forecast", "scale": 100, "unit": "%",
+    "bars": [["Originally correct", 84.0], ["Originally wrong", 6.1], ["All inputs", 46.57]],
+    "caption": "The forecast matched 89 of 106 initially correct answers and 6 of 98 initially wrong answers."
+  },
+  {
+    "title": "Pairwise interactions between attention heads",
+    "topic": "Circuit analysis",
+    "summary": "Cross terms in a squaring layer explained why replaying individual heads missed changes in the winner.",
+    "value": "19,992 / 19,992", "metric": "replays reconstructed",
+    "measure": "Half-strength edits · 408 tests", "scale": 408,
+    "bars": [["11 probes", 318], ["15 probes", 408]],
+    "caption": "Four additional measurements isolated squared effects and recovered every decision at half strength."
+  },
+  {
+    "title": "ReLU gate changes and missing score terms",
+    "topic": "Activation patterns",
+    "summary": "Tracking which units crossed zero recovered score changes that a pairwise rule missed.",
+    "value": "8.7%", "metric": "strict passes before correction",
+    "measure": "Matches in 2,040 ReLU edits", "scale": 2040,
+    "bars": [["Winner alone", 1942], ["Winner and scores", 178], ["After full correction", 2040]],
+    "caption": "The first two rows use the same pairwise forecast. The last requires the winner and every score to agree."
+  },
+  {
+    "title": "Certifying predictions with eight hidden units",
+    "topic": "Verification",
+    "summary": "Selecting units for each input guaranteed more winners, with three additional prediction errors overall.",
+    "value": "831 / 2,040", "metric": "winners certified",
+    "measure": "Certificates in 2,040 edits", "scale": 2040,
+    "bars": [["Fixed list", 667], ["Random eligible", 702], ["Input-specific", 831]],
+    "caption": "Each method could add up to eight exact corrections. Ranking and verification still used all 128 units."
+  },
+  {
+    "title": "Early stopping for certified decisions",
+    "topic": "Adaptive stopping",
+    "summary": "Stopping once the winner was secure cut the correction count in half but sacrificed score fidelity.",
+    "value": "53.8%", "metric": "fewer correction terms",
+    "measure": "Mean corrections per edit", "scale": 64,
+    "bars": [["Fixed budget", 51.85], ["Early stop", 23.96]],
+    "caption": "At a cap of 64, both policies certified the same 1,927 winners and deferred the same 113 decisions."
+  },
+  {
+    "title": "Certifying the winner and all 17 scores",
+    "topic": "Score guarantees",
+    "summary": "A guarantee for the winning answer often left the rest of the model’s scores unresolved.",
+    "value": "787 / 2,040", "metric": "joint certificates",
+    "measure": "Certificates in 2,040 edits", "scale": 2040,
+    "bars": [["Winner", 1767], ["Winner and scores", 787]],
+    "caption": "At 64 corrections, 980 edits met the winner criterion alone. The absolute tolerance for each centered score was 0.0001."
+  }
+]

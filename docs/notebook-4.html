@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Notebook · Modular addition · Black-Box AI Research</title>
-<meta name="description" content="Remove two waves and measure how much accuracy survives.">
+<title>Notebook · Frequency ablation in modular addition · Black-Box AI Research</title>
+<meta name="description" content="Removing the strongest pair of waves sharply reduced accuracy. Matching the perturbation size weakened the effect.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site.css"><script defer src="assets/xor.js"></script><script defer src="assets/site.js"></script>
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
 </head><body class="book"><a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap top">
 <a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
-<nav aria-label="Main"><a class="current" href="index.html#labs">Labs</a><a class="" href="roadmap.html">Roadmap</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Downloads</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
-<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; 04</div><h1>Modular addition</h1></div><div class="reading"><aside><div class="sticky"><div class="railbox"><a href="phase-4.html">← Phase 4 lab</a><a download href="files/phase-4/Phase_4_Modular_Addition_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-4">All phase files ↗</a></div><div class="railnav"><div class="kicker">On this page</div><a href="#1--keep-reversed-inputs-together">1 · Keep reversed inputs together</a><a href="#2--train-the-transformer">2 · Train the transformer</a><a href="#3--watch-the-gap-between-training-and-test-accuracy">3 · Watch the gap between training and test accuracy</a><a href="#4--which-waves-explain-most-of-the-embedding">4 · Which waves explain most of the embedding?</a><a href="#5--remove-compare-and-retain">5 · Remove, compare and retain</a><a href="#6--can-a-short-formula-explain-the-models-mistakes">6 · Can a short formula explain the model’s mistakes?</a><a href="#7--change-the-split">7 · Change the split</a><a href="#8--save-the-audit-trail">8 · Save the audit trail</a><a href="#9--what-would-count-as-stronger-evidence">9 · What would count as stronger evidence?</a><a href="#read-alongside-the-experiment">Read alongside the experiment</a></div></div></aside><article class="prose"><h2>Phase 4 · Can a transformer learn to add around a clock?</h2>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 04</div><h1>Frequency ablation in modular addition</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#1--keep-reversed-inputs-together">1 · Keep reversed inputs together</a><a href="#2--train-the-transformer">2 · Train the transformer</a><a href="#3--watch-the-gap-between-training-and-test-accuracy">3 · Watch the gap between training and test accuracy</a><a href="#4--which-waves-explain-most-of-the-embedding">4 · Which waves explain most of the embedding?</a><a href="#5--remove-compare-and-retain">5 · Remove, compare and retain</a><a href="#6--can-a-short-formula-explain-the-models-mistakes">6 · Can a short formula explain the model’s mistakes?</a><a href="#7--change-the-split">7 · Change the split</a><a href="#8--save-the-audit-trail">8 · Save the audit trail</a><a href="#9--what-would-count-as-stronger-evidence">9 · What would count as stronger evidence?</a><a href="#read-alongside-the-experiment">Read alongside the experiment</a></div><div class="railbox"><a href="phase-4.html">← Phase 04 report</a><a download href="files/phase-4/Phase_4_Modular_Addition_Lab.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-4">Data and code ↗</a></div></div></aside><article class="prose"><h2>Phase 4 · Can a transformer learn to add around a clock?</h2>
 <p><strong>Try this first.</strong> A clock has 17 positions numbered 0 through 16. Starting at 13, move 9 steps. You land on 5 because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>+</mo><mn>9</mn><mo>=</mo><mn>22</mn></mrow><annotation encoding="application/x-tex">13+9=22</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>22</mn><mo>−</mo><mn>17</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">22-17=5</annotation></semantics></math>. Could a neural network learn this pattern from examples?</p>
 <p>Here we look for repeating waves in the vectors a transformer learns for the numbers. We remove the two strongest waves, compare every other two-wave removal and test a simpler explanation on unseen inputs. A large drop shows that the trained model depends on the information removed. Identifying the precise arithmetic used inside the model requires more evidence.</p>
 <p><strong>How to use the lab</strong></p>
@@ -350,7 +350,7 @@ def report(table):
 summary,ablation,predictions = measure(models,bands,train,test)
 report(summary)</code></pre><pre class="result">Test accuracy (%)
       intact_accuracy  removed_accuracy  random_accuracy  kept_accuracy
-seed                                                                   
+seed
 0               64.71              5.88            45.38          76.47
 1               70.59             17.65            40.65          35.29
 2               67.65              0.00            42.02          58.82
@@ -462,7 +462,7 @@ Seed 1 · train 100.0% · test 79.4%
 Seed 2 · train 100.0% · test 23.5%
 Test accuracy (%)
       intact_accuracy  removed_accuracy  random_accuracy  kept_accuracy
-seed                                                                   
+seed
 0               64.71             11.76            43.38          52.94
 1               79.41              2.94            51.68          73.53
 2               23.53              2.94            18.91          29.41
