@@ -6,7 +6,7 @@ How much of a trained network’s computation can we omit while still predicting
 
 **Transformer mechanisms.** [Phase 4](phase-4.md) tests whether modular addition depends on periodic components. [Phase 5](phase-5.md) isolates the effect of shifting those components. [Phase 6](phase-6.md) accounts for interactions between attention heads when the next layer squares its inputs.
 
-**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score.
+**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score. [Phase 11](phase-11.md) tests whether the order of hidden-unit corrections improves that guarantee.
 
 # Open questions
 
@@ -16,7 +16,9 @@ How much of a trained network’s computation can we omit while still predicting
 | Compare an extracted circuit with the model on defined cases and interventions. | How can we detect important omitted or backup pathways across unfamiliar inputs and different interventions? |
 | Check every case in a small finite domain or prove a specified equivalence analytically. | How can people verify a concise explanation of a large model across its full range of behaviors? |
 
-**Proposed Phase 11.** In Phase 10, 1,198 of the 1,253 deferred forecasts actually missed the target. An edit-specific ranking may correct more of these errors. The proposed comparison holds the stopping rule and budget fixed across edit-specific, shared and seeded random rankings on fresh splits. No results are available yet.
+**Phase 11 result.** At a cap of 64, ranking units separately for each edit raised joint coverage from 893 to 1,245 of 2,040 cases. The new ranking certified exactly those edits with at most 64 units whose contribution could be nonzero. All three methods tied on edits to all four heads.
+
+**Proposed Phase 12.** How much does ranking by magnitude help once we remove zero-effect units for each edit? Compare magnitude, random and shared orders over the same reduced pool, keeping the full shared ranking as a control. Use fresh splits, separate triples from four-head edits and test tight and loose score tolerances. Measure strict matches, joint coverage, corrections and false certificates.
 
 # Criteria for genuine transparency
 

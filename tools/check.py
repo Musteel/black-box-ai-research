@@ -118,3 +118,72 @@ for r in csv.DictReader(read(cases).splitlines()):
         joint_cert=win and scores,strict=strict,deferred=not (win and scores)))
 assert all(dict(v)==dashboard['64']['0.0001'][key] for key,v in observed.items())
 print('Phase 10 verified across 54 settings and',len(seen),'primary case rows')
+
+# Phase 11 checks. The group variable is determined by the edited model,
+# independent of the order being tested. Recompute the primary rows from scratch.
+folder=docs/'files/phase-11'
+budget=folder/'Phase_11_Budget_Results.csv'
+cases=folder/'Phase_11_Replay_Cases.csv'
+with zipfile.ZipFile(folder/'Phase_11_Experiment.zip') as archive:
+    for f in (budget,cases,root/'research/run_phase11.py',root/'research/phase-11-plan.md'):
+        assert archive.read(f.name)==f.read_bytes(),f
+    assert len([name for name in archive.namelist() if name.endswith('.pt')])==6
+    support=list(csv.DictReader(archive.read('support.csv').decode().splitlines()))
+    audit=list(csv.DictReader(archive.read('audit.csv').decode().splitlines()))
+    assert sum(int(r['checks']) for r in audit)==110160
+    assert max(float(r['max_difference']) for r in audit)<1e-9
+dashboard=json.loads(re.search(r'const table=(\{.*\});',read(docs/'phase-11.html'))[1])
+rows=list(csv.DictReader(read(budget).splitlines()))
+policies={'edit','shared','random'}
+strata={'all','changed','unchanged'}
+assert len(rows)==162
+assert {(r['cap'],r['tol'],r['stratum'],r['policy']) for r in rows}=={
+    (cap,tol,g,m) for cap in ('8','16','32','64','96','128')
+    for tol in ('0.1','0.01','0.0001') for g in strata for m in policies}
+for r in rows:
+    a=dashboard[r['cap']][r['tol']][r['stratum']][r['policy']]
+    assert all(int(r[key])==value for key,value in a.items())
+    assert a['joint_cert']+a['deferred']==a['n']
+    assert a['joint_cert']<=a['strict']<=a['n']
+    assert int(r['terms'])<=a['n']*int(r['cap'])
+    assert all(int(r[key])==0 for key in ('false_joint','false_score','false_win'))
+    if r['cap']=='128':assert a['joint_cert']==a['n']
+for settings in dashboard.values():
+    for by_group in settings.values():
+        for policy in policies:
+            for k,value in by_group['all'][policy].items():
+                assert value==sum(by_group[g][policy][k] for g in strata-{'all'})
+def edit_id(r):
+    return tuple(r[k] for k in ('split_seed','seed','a','b','heads'))
+observed={(g,m):Counter() for g in strata for m in policies}
+pairs={}
+for r in csv.DictReader(read(cases).splitlines()):
+    identity=edit_id(r)
+    arm=r['policy']
+    pair=pairs.setdefault(identity,{})
+    assert arm not in pair and r['cap']=='64' and float(r['tol'])==0.0001
+    group='changed' if r['original']!=r['actual'] else 'unchanged'
+    assert r['stratum']==group
+    win=float(r['slack'])>1e-9
+    scores=float(r['radius'])+1e-9<=0.0001
+    match=r['actual']==r['pred']
+    strict=match and float(r['worst'])<=0.0001
+    assert not win or match
+    assert not scores or float(r['worst'])<=0.0001
+    assert float(r['worst'])<=float(r['radius'])+1e-9
+    assert (r['joint_cert']=='True')==(win and scores)
+    assert (r['strict']=='True')==strict
+    assert int(r['used'])<=int(r['checked_at'])<=64
+    pair[arm]=(win and scores,strict,r['original'],r['actual'])
+    for g in (group,'all'):
+        observed[g,arm].update(n=1,terms=int(r['used']),joint_cert=win and scores,
+                               deferred=not (win and scores),strict=strict,false_joint=0)
+assert len(pairs)==len(support)==2040 and {edit_id(r) for r in support}==pairs.keys()
+assert all(set(p)==policies and len({v[2:] for v in p.values()})==1 for p in pairs.values())
+assert all(dict(v)==dashboard['64']['0.0001'][g][m] for (g,m),v in observed.items())
+assert all((int(r['possible'])<=64)==pairs[edit_id(r)]['edit'][0] for r in support)
+assert Counter((p['shared'][0],p['edit'][0]) for p in pairs.values())=={
+    (False,False):795,(False,True):352,(True,True):893}
+assert sum(p['shared'][1] and not p['edit'][1] for p in pairs.values())==1
+assert all(sum(p[m][0] for k,p in pairs.items() if k[-1]=='H0+H1+H2+H3')==171 for m in policies)
+print('Phase 11 verified across 162 aggregate rows and 6,120 paired case rows')

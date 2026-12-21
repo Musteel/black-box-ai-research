@@ -2,7 +2,7 @@
 
 Can we explain a neural network well enough to predict what happens when we change it?
 
-This research site reports ten experiments, from tracing a four-neuron XOR model to checking which decisions and scores can be guaranteed after an intervention on a transformer. The experiments use synthetic inputs. Each result refers to the trained networks and interventions described in its report.
+This research site reports eleven experiments, from tracing a four-neuron XOR model to checking which decisions and scores can be guaranteed after an intervention on a transformer. The experiments use synthetic inputs. Each result refers to the trained networks and interventions described in its report.
 
 [Live site](https://musteel.github.io/black-box-ai-research/) · [Research updates](research/updates.md) · [Research roadmap](research/roadmap.md) · [Reading list](research/papers.json) · [All research files](docs/files/) · [Checksums](docs/SHA256SUMS.txt)
 
@@ -20,14 +20,19 @@ This research site reports ten experiments, from tracing a four-neuron XOR model
 | [08 · Eight-unit explanations](research/phase-8.md) | When is a winner safe despite omitted corrections? | [Notebook, budgets and cases](docs/files/phase-8/) |
 | [09 · Adaptive stopping](research/phase-9.md) | How soon can we certify a winner, and what detail do we lose? | [Notebook, models, budgets and cases](docs/files/phase-9/) |
 | [10 · Score guarantees](research/phase-10.md) | Can we certify the winning class and every score? | [Notebook, models, budgets and cases](docs/files/phase-10/) · [Python](research/run_phase10.py) |
+| [11 · Unit selection](research/phase-11.md) | Does ranking units for each edit improve coverage? | [Notebook, models, budgets and cases](docs/files/phase-11/) · [Python](research/run_phase11.py) · [Plan](research/phase-11-plan.md) |
 
 ### What the latest result means
 
+In [Phase 11](https://musteel.github.io/black-box-ai-research/phase-11.html), the per-edit ranking certified the winner and every score in 1,245 of 2,040 edits, compared with 893 for a shared list and 866 for a random order. All 352 additional certificates came from triples of attention heads. The three orders tied on all-head edits. At a cap of 64 and tolerance of 0.0001, the new ranking averaged 51.74 corrections. The models got 188 of 408 unedited sums right.
+
+The [21 December 2026 review](research/updates.md#review-2026-12-21) covers four newly listed manuscripts and a revision. [Phase 12](research/roadmap.md#open-questions) would test whether the order matters once units with zero potential for each edit are excluded.
+
+### Previous results
+
 In [Phase 10](https://musteel.github.io/black-box-ai-research/phase-10.html) we could certify 1,767 winners, but only 787 of 2,040 edits also had all 17 centered scores guaranteed within 0.0001 at cap 64. The joint rule saved 0.32% of exact corrections. Of 1,253 deferrals, 1,198 missed the target after inspection. All certificates held. Only 38 of 408 original sums were correct. Reconstructing these models can reproduce their mistakes.
 
-The [19 December 2026 supplement](research/updates.md#phase-10-supplement) adds two papers to the original review. Phase 11 proposes comparing edit-specific, shared and random rankings.
-
-### Previous result
+The [19 December 2026 supplement](research/updates.md#phase-10-supplement) adds two papers to the original review. It motivated the shared and random controls in Phase 11.
 
 In [Phase 9](https://musteel.github.io/black-box-ai-research/phase-9.html), both policies certified 1,927 of 2,040 edited predictions at a cap of 64. Both deferred 113 times with zero false certificates. Checking after each batch of eight used 53.8% fewer exact terms. Early stopping matched the winner and every centered score within 0.0001 in 152 cases, compared with 1,309 for the fixed budget. These counts measure fidelity to the edited model. They do not establish mathematical competence, human understanding or faster inference.
 
@@ -35,7 +40,7 @@ The [19 December 2026 review](research/updates.md#review-2026-12-19) discusses t
 
 ## Reproducibility
 
-Open [docs/index.html](docs/index.html) in a browser after downloading the project. The site includes local copies of the plots and ten interactive experiments. The main pages work offline. The links to scholarly publications and GitHub require an internet connection.
+Open [docs/index.html](docs/index.html) in a browser after downloading the project. The site includes local copies of the plots and eleven interactive experiments. The main pages work offline. The links to scholarly publications and GitHub require an internet connection.
 
 Open the notebook for a phase in Jupyter. Put its matching ZIP beside it, still zipped, when the notebook requests a checkpoint archive. Follow the setup cell and choose the supplied settings before varying a seed or budget. See the individual reports for selection criteria, held-out tests and version details.
 

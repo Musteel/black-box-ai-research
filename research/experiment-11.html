@@ -1,0 +1,67 @@
+<div id="scores11">
+<style>
+#scores11{container-type:inline-size;font-variant-numeric:tabular-nums}
+#scores11 .options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+#scores11 .options label{position:relative;cursor:pointer;flex:1 0 42px;text-align:center}
+#scores11 .options input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#scores11 .options span{display:block;border:1px solid var(--line);border-radius:5px;padding:8px 0;font-weight:600}
+#scores11 input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#scores11 input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#scores11 label:hover span{border-color:var(--blue)}
+#scores11 .key{display:flex;gap:6px 18px;flex-wrap:wrap;margin:23px 0 12px;color:var(--dim)}
+#scores11 .key span:before{content:'';display:inline-block;width:.78em;height:.78em;margin-right:.45em;background:var(--viz-series-2)}
+#scores11 .key span:last-child:before{background:var(--viz-series-1)}
+#scores11 .head,#scores11 .row{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap}
+#scores11 .row{font-size:.92em;color:var(--dim)}
+#scores11 .method{padding:11px 0 14px;border-top:1px solid var(--line)}
+#scores11 .track{height:9px;background:var(--pale);border-radius:2px;overflow:hidden;margin:5px 0}
+#scores11 .bar{background:var(--viz-series-2);height:100%}
+#scores11 .score{background:var(--viz-series-1)}
+#scores11 output{display:block;margin:6px 0 11px;padding:14px;background:var(--paper);border-left:3px solid var(--blue);color:var(--ink)}
+#scores11 .fine{font-size:.9em;color:var(--dim)}
+#scores11 #winner11 label{flex-basis:86px}
+@container(max-width:320px){#scores11 .options label{flex-basis:26%}}
+</style>
+<strong id="cap11label">Maximum corrections per edit</strong>
+<div class="options" role="radiogroup" aria-labelledby="cap11label" id="cap11"></div>
+<strong id="tol11label">Allowed error in each score</strong>
+<div class="options" role="radiogroup" aria-labelledby="tol11label" id="tol11"></div>
+<strong id="winner11label">Effect on the winner</strong>
+<div class="options" role="radiogroup" aria-labelledby="winner11label" id="winner11"></div>
+<div class="key"><span>Strict matches after inspection</span><span>Certified in advance</span></div>
+<div id="methods11"></div>
+<output id="result11" aria-live="polite"></output>
+<div class="fine">Each full bar represents the selected group. A strict match means the winner and scores passed after we revealed the model outputs. The controls select recorded results.</div>
+</div>
+<script>
+(()=>{
+ const table=PHASE11DATA;
+ const el=id=>document.getElementById(id);
+ const fmt=x=>x.toLocaleString('en-US');
+ const group=(id,options,value)=>{
+   el(id).innerHTML=options.map(x=>'<label><input type="radio" name="'+id+'" value="'+x+'" '+(x===value?'checked':'')+'><span>'+x+'</span></label>').join('');
+   el(id).addEventListener('change',draw);
+ };
+ const choice=id=>el(id).querySelector('input:checked').value;
+ const bar=(n,total,cls)=>'<div aria-hidden="true" class="track"><div class="bar '+cls+'" style="width:'+100*n/total+'%"></div></div>';
+ function draw(){
+   const stratum=choice('winner11').toLowerCase();
+   const data=table[choice('cap11')][choice('tol11')][stratum];
+   el('methods11').innerHTML=[['edit','Per edit'],['shared','Shared'],['random','Seeded random']].map(([key,title])=>{
+     const d=data[key];
+     return '<div class="method" data-rule="'+key+'"><div class="head"><strong>'+title+'</strong><span>'+(d.terms/d.n).toFixed(2)+' corrections per edit</span></div>'+
+       bar(d.strict,d.n,'')+bar(d.joint_cert,d.n,'score')+
+       '<div class="row"><span>'+fmt(d.strict)+' strict matches</span><span>'+fmt(d.joint_cert)+' certified ('+(100*d.joint_cert/d.n).toFixed(1)+'%)</span></div></div>';
+   }).join('');
+   const {n,joint_cert,deferred,strict}=data.edit;
+   const difference=joint_cert-data.shared.joint_cert;
+   el('result11').textContent='Of '+fmt(n)+' edits, the per-edit ranking certifies '+fmt(joint_cert)+
+    (difference===0?', the same count as the shared ranking.':', '+fmt(Math.abs(difference))+(difference>0?' more':' fewer')+' than the shared ranking.')+
+    (deferred?' Of '+fmt(deferred)+' deferrals, '+fmt(strict-joint_cert)+' met the target on inspection.':' No deferrals.');
+ }
+ group('cap11',[8,16,32,64,96,128],64);
+ group('tol11',[0.0001,0.01,0.1],0.0001);
+ group('winner11',['All','Changed','Unchanged'],'All');
+ draw();
+})();
+</script>

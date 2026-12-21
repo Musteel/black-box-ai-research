@@ -88,5 +88,14 @@
     "measure": "Certificates in 2,040 edits", "scale": 2040,
     "bars": [["Winner", 1767], ["Winner and scores", 787]],
     "caption": "At 64 corrections, 980 edits met the winner criterion alone. The absolute tolerance for each centered score was 0.0001."
+  },
+  {
+    "title": "Choosing hidden units for each intervention",
+    "topic": "Unit selection",
+    "summary": "Ranking units separately for each edit certified 352 more predictions. All the gains came from edits to three attention heads.",
+    "value": "61.0%", "metric": "winner and scores certified",
+    "measure": "Joint certificates in 2,040 edits", "scale": 2040,
+    "bars": [["Seeded random", 866], ["Shared across edits", 893], ["Per edit", 1245]],
+    "caption": "All three methods used the same six models, a cap of 64 corrections and an error tolerance of 0.0001 per centered score."
   }
 ]

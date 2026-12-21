@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notebook · Choosing hidden units for each intervention · Black-Box AI Research</title>
+<meta name="description" content="Ranking units separately for each edit certified 352 more predictions. All the gains came from edits to three attention heads.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="book"><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="pagehead"><div class="kicker">Executed notebook &nbsp; / &nbsp; Phase 11</div><h1>Choosing hidden units for each intervention</h1></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#ranking-hidden-units-for-individual-edits">Ranking hidden units for individual edits</a><a href="#synthetic-data-and-reversed-pair-holdouts">Synthetic data and reversed-pair holdouts</a><a href="#one-block-with-four-attention-heads">One block with four attention heads</a><a href="#fixed-training-schedule">Fixed training schedule</a><a href="#six-final-checkpoints">Six final checkpoints</a><a href="#a-one-step-fourier-shift-and-five-head-substitutions">A one-step Fourier shift and five head substitutions</a><a href="#forecasting-triples-from-eleven-observations">Forecasting triples from eleven observations</a><a href="#intervals-for-omitted-relu-terms">Intervals for omitted ReLU terms</a><a href="#three-orders-on-one-eligible-pool">Three orders on one eligible pool</a><a href="#worst-case-lead-over-each-rival">Worst-case lead over each rival</a><a href="#stop-on-the-winner-and-every-score">Stop on the winner and every score</a><a href="#lock-forecasts-before-inspecting-the-targets">Lock forecasts before inspecting the targets</a><a href="#coverage-strict-matches-and-correction-counts">Coverage, strict matches and correction counts</a><a href="#paired-gains-and-losses-at-the-primary-setting">Paired gains and losses at the primary setting</a><a href="#independent-calculation-using-trigonometric-coordinates">Independent calculation using trigonometric coordinates</a><a href="#comparing-every-order-and-stopping-decision">Comparing every order and stopping decision</a><a href="#exploratory-analysis-of-nonzero-potential">Exploratory analysis of nonzero potential</a><a href="#reproducible-result-files">Reproducible result files</a><a href="#coverage-across-head-combinations">Coverage across head combinations</a></div><div class="railbox"><a href="phase-11.html">← Phase 11 report</a><a download href="files/phase-11/Phase_11_Rankings.ipynb">Download .ipynb ↓</a><a href="downloads.html#phase-11">Data and code ↗</a></div></div></aside><article class="prose"><h2 id="ranking-hidden-units-for-individual-edits">Ranking hidden units for individual edits</h2>
+<p><strong>21 December 2026.</strong> Can we certify more edited outputs by choosing a new order for each intervention? We compare three rankings at the same cap on the same six models. A certificate covers the winning class and all 17 centered scores. The measured outcome is fidelity to the edited model.</p>
+<p>The cells below ran on CPU in order with the matching unopened Phase_11_Experiment.zip in the working directory. Without the ZIP, or with CACHE set to None, the code trains all six models. The recorded versions are Python 3.12.16, PyTorch 2.8.0+cpu, NumPy 2.3.5, pandas 2.2.3 and Matplotlib 3.10.8. The archive includes the plan fixed before training. The diagnostic near the end is exploratory.</p>
+<div class="cellhead">Python &nbsp; [1]</div><pre class="source"><code>from pathlib import Path
+from itertools import product,combinations
+import io, json, sys, tempfile, zipfile
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn
+torch.set_num_threads(1)
+torch.use_deterministic_algorithms(True)
+
+P,SEEDS=17,(0,1,2)
+KEYS=(1712,1713)
+D,HEADS,FF,DROP=48,4,128,0.25
+STEPS,LR,WD=6000,.003,1.0
+TOL=1e-4
+CACHE=Path(&quot;Phase_11_Experiment.zip&quot;)  # Optional. Set to None to train everything.
+base_dir=Path(&quot;phase_11_runs&quot;)
+base_dir.mkdir(exist_ok=True)
+folder=Path(tempfile.mkdtemp(dir=base_dir,prefix=&quot;ranks_&quot;))
+print(&quot;Python&quot;,sys.version.split()[0],&quot;· PyTorch&quot;,torch.__version__,&quot;· NumPy&quot;,np.__version__)
+print(&quot;Output&quot;,folder.name)</code></pre><pre class="result">Python 3.12.16 · PyTorch 2.8.0+cpu · NumPy 2.3.5
+Output ranks_p7jqy32d
+</pre>
+<h2 id="synthetic-data-and-reversed-pair-holdouts">Synthetic data and reversed-pair holdouts</h2>
+<div class="cellhead">Python &nbsp; [2]</div><pre class="source"><code>def split_pairs(p, seed):
+    pairs = list(product(range(p),repeat=2))
+    held = set()
+    rng = np.random.default_rng(seed)
+    for c in range(p):
+        eligible = [(a,b) for a,b in pairs if a&lt;b and (a+b)%p==c]
+        for j in rng.choice(len(eligible), size=2, replace=False):
+            a,b = eligible[j]
+            held.update([(a,b),(b,a)])
+    x = torch.tensor(pairs,dtype=torch.long)
+    y = (x[:,0]+x[:,1]) % p
+    test = torch.tensor([pair in held for pair in pairs])
+    return x,y,~test,test
+
+def manifest(key):
+    x,y,tr,te=split_pairs(P,key)
+    a,b=x.T
+    assert (torch.bincount(y[te])==4).all() and (torch.bincount(y[tr])==13).all()
+    assert not (te &amp; (a==b)).any()
+    assert torch.equal(te.view(P,P),te.view(P,P).T)
+    return pd.DataFrame(dict(split_seed=key,a=a.numpy(),b=b.numpy(),truth=y.numpy(),
+                             split=np.where(te.numpy(),&quot;test&quot;,&quot;train&quot;)))
+
+splits=pd.concat([manifest(key) for key in KEYS],ignore_index=True)
+print(pd.crosstab(splits.split_seed,splits.split))</code></pre><pre class="result">split       test  train
+split_seed
+1712          68    221
+1713          68    221
+</pre>
+<h2 id="one-block-with-four-attention-heads">One block with four attention heads</h2>
+<div class="cellhead">Python &nbsp; [3]</div><pre class="source"><code>class TinyTransformer(nn.Module):
+    def __init__(self,kind):
+        super().__init__()
+        assert kind==&#x27;relu&#x27;
+        self.emb = nn.Embedding(P+1,D)
+        self.qkv = nn.Linear(D,3*D,bias=False)
+        self.mix = nn.Linear(D,D,bias=False)
+        self.mlp = nn.Sequential(nn.Linear(D,FF,bias=False),
+                                 nn.ReLU(),
+                                 nn.Dropout(DROP),nn.Linear(FF,D,bias=False))
+        self.read = nn.Linear(D,P,bias=False)
+        nn.init.normal_(self.emb.weight,std=.1)
+
+    def forward(self,pairs,E=None):
+        # For a single block only the last token&#x27;s query affects the prediction.
+        E = self.emb.weight if E is None else E
+        dk = D//HEADS
+        q,k,v = self.qkv(E).view(-1,3,HEADS,dk).unbind(1)
+        ids = torch.cat((pairs,torch.full_like(pairs[:,:1],P)),dim=1)
+        scores = (k*q[-1]).sum(-1)/dk**.5
+        att = scores[ids].softmax(1)
+        pooled = (att.unsqueeze(-1)*v[ids]).sum(1).reshape(-1,D)
+        h = E[-1]+self.mix(pooled)
+        return self.read(h+self.mlp(h))
+
+def metrics(z,mask,y):
+    use = z[mask].double()
+    truth = y[mask]
+    correct = int((use.argmax(1)==truth).sum())
+    return dict(correct=correct,acc=correct/len(truth),
+                loss=nn.functional.cross_entropy(use,truth).item())</code></pre>
+<h2 id="fixed-training-schedule">Fixed training schedule</h2>
+<div class="cellhead">Python &nbsp; [4]</div><pre class="source"><code>def fit(key,seed,dest,kind):
+    X,y,train,test=split_pairs(P,key)
+    torch.manual_seed(seed)
+    model = TinyTransformer(kind)
+    opt = torch.optim.AdamW(model.parameters(),lr=LR,weight_decay=WD,betas=(.9,.98))
+    tr_x,tr_y = X[train],y[train]
+    log = []
+    for step in range(STEPS+1):
+        if step%100==0 or step in (10,25,50):
+            model.eval()
+            with torch.no_grad():
+                scores = model(X)
+                left,right = metrics(scores,train,y),metrics(scores,test,y)
+                log.append(dict(seed=seed,step=step,train_acc=left[&quot;acc&quot;],test_acc=right[&quot;acc&quot;],
+                                train_loss=left[&quot;loss&quot;],test_loss=right[&quot;loss&quot;]))
+        if step==STEPS:
+            break
+        model.train()
+        opt.zero_grad(set_to_none=True)
+        loss = nn.functional.cross_entropy(model(tr_x).double(),tr_y)
+        loss.backward()
+        opt.step()
+    model.eval()
+    torch.save(model.state_dict(),dest/f&quot;seed_{seed}.pt&quot;)
+    return model,log</code></pre>
+<h2 id="six-final-checkpoints">Six final checkpoints</h2>
+<div class="cellhead">Python &nbsp; [5]</div><pre class="source"><code>def load_or_train(kind,cache):
+    bank={}
+    used=cache is not None and Path(cache).is_file()
+    print(kind,&quot;· saved weights&quot; if used else &quot;· training&quot;)
+    for key in KEYS:
+        dest=folder/kind/f&quot;split_{key}&quot;
+        dest.mkdir(parents=True,exist_ok=True)
+        records=[]
+        for seed in SEEDS:
+            if used:
+                loc=f&quot;{kind}/split_{key}/&quot;
+                with zipfile.ZipFile(cache) as z:
+                    state=torch.load(io.BytesIO(z.read(loc+f&quot;seed_{seed}.pt&quot;)),map_location=&quot;cpu&quot;,weights_only=True)
+                    logs=pd.read_csv(io.BytesIO(z.read(loc+&quot;training_history.csv&quot;)))
+                m=TinyTransformer(kind)
+                m.load_state_dict(state)
+                m.eval()
+                torch.save(m.state_dict(),dest/f&quot;seed_{seed}.pt&quot;)
+                trace=logs.loc[logs.seed==seed].to_dict(&quot;records&quot;)
+            else:
+                m,trace=fit(key,seed,dest,kind)
+            x,y,tr,te=split_pairs(P,key)
+            with torch.no_grad():
+                logits=m(x)
+                left=metrics(logits,tr,y)[&quot;acc&quot;]
+                right=metrics(logits,te,y)[&quot;acc&quot;]
+            assert np.isclose(trace[-1][&quot;test_acc&quot;],right)
+            print(f&quot;{key} · seed {seed} · train {left:.1%} · test {right:.1%}&quot;,flush=True)
+            bank[kind,key,seed]=m
+            records.extend(trace)
+        pd.DataFrame(records).to_csv(dest/&quot;training_history.csv&quot;,index=False)
+    return bank
+
+bank={}
+for kind in (&quot;relu&quot;,):
+    bank.update(load_or_train(kind,CACHE))</code></pre><pre class="result">relu · saved weights
+1712 · seed 0 · train 100.0% · test 88.2%
+1712 · seed 1 · train 100.0% · test 41.2%
+1712 · seed 2 · train 100.0% · test 41.2%
+1713 · seed 0 · train 100.0% · test 0.0%
+1713 · seed 1 · train 100.0% · test 97.1%
+1713 · seed 2 · train 100.0% · test 8.8%
+</pre>
+<h2 id="a-one-step-fourier-shift-and-five-head-substitutions">A one-step Fourier shift and five head substitutions</h2>
+<div class="cellhead">Python &nbsp; [6]</div><pre class="source"><code>def waves(E):
+    F=torch.fft.rfft(E,dim=0,norm=&quot;ortho&quot;)
+    parts={}
+    for k in range(1,9):
+        band=torch.zeros_like(F)
+        band[k]=F[k]
+        parts[k]=torch.fft.irfft(band,dim=0,n=P,norm=&quot;ortho&quot;)
+    torch.testing.assert_close(sum(parts.values())+E.mean(0),E,atol=1e-10,rtol=0)
+    power={k:float(v.square().sum()) for k,v in parts.items()}
+    chosen=tuple(sorted(sorted(power,key=power.get,reverse=True)[:2]))
+    return parts,chosen
+
+def change(parts,pair,a,d):
+    return sum(parts[k][(a+d)%P]-parts[k][a] for k in pair)
+
+def attention(m,left,right):
+    eq=m.emb.weight[-1].expand(len(left),-1)
+    q,k,v=m.qkv(torch.stack([left,right,eq],1)).reshape(len(left),3,3,HEADS,D//HEADS).unbind(2)
+    att=((q[:,2:]*k).sum(-1)/(D//HEADS)**0.5).softmax(1)
+    return (att[...,None]*v).sum(1)
+
+def read_heads(m,heads):
+    h=m.emb.weight[-1]+m.mix(heads.flatten(1))
+    z=m.read(h+m.mlp(h))
+    return z-z.mean(1,keepdim=True)
+
+H=tuple(range(HEADS))
+PAIRS=list(combinations(H,2))
+GROUPS=[g for n in range(5) for g in combinations(H,n)]
+def label(g):
+    return &quot;+&quot;.join(&quot;H&quot;+str(i) for i in g) or &quot;Original&quot;
+
+binary=torch.tensor([[int(i in g) for i in H] for g in GROUPS],dtype=torch.float64)
+targets=binary[11:]</code></pre>
+<h2 id="forecasting-triples-from-eleven-observations">Forecasting triples from eleven observations</h2>
+<div class="cellhead">Python &nbsp; [7]</div><pre class="source"><code>def pair_rule(y,mat):
+    # y contains exactly the original, four singles and six pairs on this input.
+    assert y.shape[0]==11
+    z0=y[0]
+    single=y[1:5]-z0
+    cross=torch.stack([y[5+p]-y[1+i]-y[1+j]+z0 for p,(i,j) in enumerate(PAIRS)])
+    ij=torch.stack([mat[:,i]*mat[:,j] for i,j in PAIRS],1)
+    return z0[None]+torch.einsum(&quot;mh,hnc-&gt;mnc&quot;,mat,single)+torch.einsum(&quot;mp,pnc-&gt;mnc&quot;,ij,cross)
+
+def inputs(m,x,parts,top):
+    a,b=x.T
+    E=m.emb.weight[:P]
+    old=attention(m,E[a],E[b])
+    new=attention(m,E[a]+change(parts,top,a,1),E[b])
+    return old,new
+
+def forward_replays(m,old,new,mat):
+    z=[]
+    for a in mat:
+        mix=old+(new-old)*a[None,:,None]
+        z.append(read_heads(m,mix))
+    return torch.stack(z)</code></pre>
+<h2 id="intervals-for-omitted-relu-terms">Intervals for omitted ReLU terms</h2>
+<div class="cellhead">Python &nbsp; [8]</div><pre class="source"><code>CAPS=(8,16,32,64,96,128)
+TOLS=(0.1,0.01,0.0001)
+PAD=1e-9
+
+def geometry(m,old,new):
+    # u0 and step give hidden inputs before ReLU. B maps a unit to 17 centered logits.
+    R=m.read.weight-m.read.weight.mean(0,keepdim=True)
+    U=m.mlp[0].weight
+    B=R @ m.mlp[-1].weight
+    M=m.mix.weight.reshape(D,HEADS,D//HEADS)
+    dh=torch.einsum(&quot;nhp,dhp-&gt;nhd&quot;,new-old,M)
+    u0=(m.emb.weight[-1]+m.mix(old.flatten(1))) @ U.T
+    sign=torch.where(u0&gt;0,-1.,1.).double()
+    return sign*u0, (dh @ U.T)*sign[:,None,:], B
+
+def hinge(base,step,masks):
+    return torch.relu(base[None]+torch.einsum(&#x27;sh,nhj-&gt;snj&#x27;,masks,step))
+
+def prepare(m,x):
+    parts,top=waves(m.emb.weight[:P])
+    old,new=inputs(m,x,parts,top)
+    base,step,B=geometry(m,old,new)
+    probes=forward_replays(m,old,new,binary[:11])
+    pair=pair_rule(probes,targets)
+    p=pair_rule(hinge(base,step,binary[:11]),targets)
+    upper=hinge(base,step.clamp_min(0),targets)
+    lo,hi=-p,upper-p
+    return old,new,top,probes[0],(base,step,B,p,lo,hi,pair)</code></pre>
+<h2 id="three-orders-on-one-eligible-pool">Three orders on one eligible pool</h2>
+<p>The shared ranking averages across the five edits and the 17 output weights. Each edit-specific score uses the larger absolute residual endpoint and the largest absolute centered weight. A separate PCG64 stream gives the random order. All break ties by unit index.</p>
+<div class="cellhead">Python &nbsp; [9]</div><pre class="source"><code>def rankings(lo,hi,B,key,seed):
+    # All methods can correct exactly the same units. Only the order changes.
+    extent=torch.maximum(lo.abs(),hi.abs())
+    shared=extent.mean(0)*B.abs().mean(0)
+    eligible=shared.gt(0).expand_as(extent).reshape(-1,FF)
+    rng=np.random.Generator(np.random.PCG64([1100,key,seed]))
+    scores={&#x27;shared&#x27;:shared.expand_as(extent),
+            &#x27;edit&#x27;:extent*B.abs().amax(0),
+            &#x27;random&#x27;:torch.from_numpy(rng.random(extent.shape))}
+    orders={}
+    for name,value in scores.items():
+        rank=value.reshape(-1,FF).masked_fill(~eligible,-1.)
+        orders[name]=torch.argsort(rank,dim=1,descending=True,stable=True)
+    return eligible,orders</code></pre>
+<h2 id="worst-case-lead-over-each-rival">Worst-case lead over each rival</h2>
+<div class="cellhead">Python &nbsp; [10]</div><pre class="source"><code>def certify(z,B,lo,hi,picked):
+    win=z.argmax(1)
+    diff=B[None]-B[win][:,None,:]
+    lo=lo.masked_fill(picked,0)
+    hi=hi.masked_fill(picked,0)
+    gain=torch.maximum(diff*lo[:,None,:],diff*hi[:,None,:]).sum(-1)
+    margin=z.gather(1,win[:,None])-z
+    gap=margin-gain
+    gap.scatter_(1,win[:,None],float(&#x27;inf&#x27;))
+    slack,rival=gap.min(1)
+    row=torch.arange(len(z))
+    return dict(pred=win,rival=rival,lead=margin[row,rival],gain=gain[row,rival],
+                slack=slack,certified=slack&gt;PAD),gain</code></pre>
+<h2 id="stop-on-the-winner-and-every-score">Stop on the winner and every score</h2>
+<p>Check after each batch of eight positions. Require a positive winner margin above the 1e-9 guard and a score bound plus the guard within tolerance. The primary cap is 64 and tolerance is 0.0001. A separate pass without early stopping checks full reconstruction.</p>
+<div class="cellhead">Python &nbsp; [11]</div><pre class="source"><code>def policy(base,step,B,p,lo,hi,pair,eligible,order,tolerance):
+    # Score intervals are computed from omitted units. Exact terms are gathered
+    # only for active rows in the next batch. Each row represents one edit.
+    T,N,J=p.shape
+    n=T*N
+    edit=torch.arange(T).repeat_interleave(N)
+    inp=torch.arange(N).repeat(T)
+    picked=torch.zeros(n,J,dtype=torch.bool)
+    z=pair.reshape(n,P).clone()
+    live=torch.ones(n,dtype=torch.bool)
+    last=torch.zeros(n,dtype=torch.long)
+    bounds=z.new_zeros(n,P)
+    lower=z.new_zeros(n,P)
+    upper=z.new_zeros(n,P)
+    record={}
+    out={}
+    for k in range(8,FF+1,8):
+        rows=torch.where(live)[0]
+        if len(rows):
+            j=order[rows,k-8:k]
+            row=rows[:,None].expand_as(j)
+            ok=eligible[row,j]
+            row,j=row[ok],j[ok]
+            t,i=edit[row],inp[row]
+            assert not picked[row,j].any()
+            r=torch.relu(base[i,j]+(step[i,:,j]*targets[t]).sum(1))
+            delta=(r-p[t,i,j])[:,None]*B.T[j]
+            z.index_add_(0,row,delta)
+            picked[row,j]=True
+            last[rows]=k
+            a=lo[edit[rows],inp[rows]].masked_fill(picked[rows],0)
+            b=hi[edit[rows],inp[rows]].masked_fill(picked[rows],0)
+            check,gain=certify(z[rows],B,a,b,picked[rows])
+            bounds[rows]=gain
+            pos,neg=B.clamp_min(0).T,B.clamp_max(0).T
+            lower[rows]=a@pos+b@neg
+            upper[rows]=b@pos+a@neg
+            R=torch.maximum(lower[rows].abs(),upper[rows].abs()).amax(1)
+            check[&#x27;radius&#x27;]=R
+            for name,v in check.items():
+                if name not in record:record[name]=v.new_empty(n)
+                record[name][rows]=v
+            if tolerance is not None:
+                stop=check[&#x27;certified&#x27;] &amp; (R+PAD&lt;=tolerance)
+                live[rows[stop]]=False
+        if k in CAPS:
+            snapshot={name:v.clone() for name,v in record.items()}
+            snapshot.update(used=picked.sum(1),checked_at=last.clone())
+            out[k]=(z.clone(),snapshot,bounds.clone(),lower.clone(),upper.clone())
+    return out</code></pre>
+<h2 id="lock-forecasts-before-inspecting-the-targets">Lock forecasts before inspecting the targets</h2>
+<div class="cellhead">Python &nbsp; [12]</div><pre class="source"><code>@torch.no_grad()
+def one_model(key,seed,m):
+    m=m.double().eval()
+    x,y,tr,te=split_pairs(P,key)
+    xt=x[te]
+    old,new,top,baseline,args=prepare(m,xt)
+    original=m(xt)
+    torch.testing.assert_close(original-original.mean(1,keepdim=True),baseline,atol=PAD,rtol=0)
+    base,step,B,p,lo,hi,pair=args
+    eligible,orders=rankings(lo,hi,B,key,seed)
+    plans={mode:{tol:policy(*args,eligible,order,tol) for tol in TOLS}
+           for mode,order in orders.items()}
+    full={mode:policy(*args,eligible,order,None)[128] for mode,order in orders.items()}
+    # Freeze all plans before evaluating the five target outputs.
+    ref=forward_replays(m,old,new,targets).reshape(-1,P)
+    true_delta=hinge(base,step,targets)-p
+    assert (true_delta&gt;=lo-PAD).all() and (true_delta&lt;=hi+PAD).all()
+    for result in full.values():
+        torch.testing.assert_close(result[0],ref,atol=PAD,rtol=0)
+        assert torch.equal(result[1][&#x27;used&#x27;],eligible.sum(1))
+    actual=ref.argmax(1)
+    orig=baseline.argmax(1)
+    tag=dict(split_seed=key,seed=seed)
+    data=pd.DataFrame(dict(**tag,a=xt[:,0].repeat(5),b=xt[:,1].repeat(5),
+        heads=np.repeat([label(h) for h in GROUPS[11:]],len(xt)),
+        original=orig.repeat(5),actual=actual))
+    frames=[]
+    for tol in TOLS:
+        for k in CAPS:
+            for mode,plan in plans.items():
+                z,c,gain,L,U=plan[tol][k]
+                residual=ref-z
+                assert (residual&gt;=L-PAD).all() and (residual&lt;=U+PAD).all()
+                assert ((residual-residual.gather(1,c[&#x27;pred&#x27;][:,None]))&lt;=gain+PAD).all()
+                assert torch.equal(c[&#x27;used&#x27;],eligible.sum(1).clamp_max(k).minimum(c[&#x27;checked_at&#x27;]))
+                frame=data.copy()
+                frame[&#x27;policy&#x27;],frame[&#x27;cap&#x27;],frame[&#x27;tol&#x27;]=mode,k,tol
+                fields=dict(**c,worst=residual.abs().amax(1),match=c[&#x27;pred&#x27;]==actual)
+                for col,v in fields.items():frame[col]=v.numpy()
+                frame.rename(columns={&#x27;certified&#x27;:&#x27;winner_cert&#x27;},inplace=True)
+                frame[&#x27;score_cert&#x27;]=frame.radius+PAD&lt;=tol
+                frame[&#x27;joint_cert&#x27;]=frame.winner_cert &amp; frame.score_cert
+                frame[&#x27;deferred&#x27;]=~frame.joint_cert
+                frame[&#x27;strict&#x27;]=frame.match &amp; (frame.worst&lt;=tol)
+                frame[&#x27;false_win&#x27;]=frame.winner_cert &amp; ~frame.match
+                frame[&#x27;false_score&#x27;]=frame.score_cert &amp; (frame.worst&gt;tol)
+                frame[&#x27;false_joint&#x27;]=frame.joint_cert &amp; ~frame.strict
+                frames.append(frame)
+    info=dict(**tag,k1=top[0],k2=top[1],test=len(xt),correct=int((orig==y[te]).sum()))
+    return pd.concat(frames,ignore_index=True),info,{mode:v.numpy() for mode,v in orders.items()}</code></pre>
+<h2 id="coverage-strict-matches-and-correction-counts">Coverage, strict matches and correction counts</h2>
+<div class="cellhead">Python &nbsp; [13]</div><pre class="source"><code>def pool(df,by=()):
+    group=[&#x27;cap&#x27;,&#x27;tol&#x27;,&#x27;policy&#x27;,*by]
+    counts=[&#x27;winner_cert&#x27;,&#x27;score_cert&#x27;,&#x27;joint_cert&#x27;,&#x27;deferred&#x27;,&#x27;false_win&#x27;,
+            &#x27;false_score&#x27;,&#x27;false_joint&#x27;,&#x27;match&#x27;,&#x27;strict&#x27;]
+    result=df.groupby(group,as_index=False).agg(
+        n=(&#x27;used&#x27;,&#x27;size&#x27;),terms=(&#x27;used&#x27;,&#x27;sum&#x27;),mean_used=(&#x27;used&#x27;,&#x27;mean&#x27;),
+        **{v:(v,&#x27;sum&#x27;) for v in counts},worst=(&#x27;worst&#x27;,&#x27;max&#x27;))
+    result[&#x27;coverage&#x27;]=result.joint_cert/result.n
+    return result
+
+runs,meta,orders=[],[],{}
+for (_,key,s),m in bank.items():
+    table,info,idx=one_model(key,s,m)
+    runs.append(table)
+    meta.append(info)
+    orders[key,s]=idx
+all_trials=pd.concat(runs,ignore_index=True)
+all_trials[&#x27;stratum&#x27;]=np.where(all_trials.original==all_trials.actual,&#x27;unchanged&#x27;,&#x27;changed&#x27;)
+models=pd.DataFrame(meta)
+totals=pd.concat([pool(all_trials).assign(stratum=&#x27;all&#x27;),pool(all_trials,[&#x27;stratum&#x27;])],
+                 ignore_index=True)
+by_model=pool(all_trials,[&#x27;split_seed&#x27;,&#x27;seed&#x27;])
+by_edit=pool(all_trials,[&#x27;heads&#x27;])
+by_both=pool(all_trials,[&#x27;split_seed&#x27;,&#x27;seed&#x27;,&#x27;heads&#x27;])
+cases=all_trials.query(&quot;cap==64 and tol==@TOL&quot;).copy()
+print(models.to_string(index=False))
+primary=totals.query(&quot;cap==64 and tol==@TOL&quot;)
+columns=[&#x27;n&#x27;,&#x27;joint_cert&#x27;,&#x27;strict&#x27;,&#x27;mean_used&#x27;,&#x27;false_joint&#x27;]
+print(primary[[&#x27;stratum&#x27;,&#x27;policy&#x27;,*columns]].round(3).to_string(index=False))
+print(by_model.query(&quot;cap==64 and tol==@TOL&quot;).pivot(
+    index=[&#x27;split_seed&#x27;,&#x27;seed&#x27;],columns=&#x27;policy&#x27;,values=&#x27;joint_cert&#x27;))</code></pre><pre class="result"> split_seed  seed  k1  k2  test  correct
+       1712     0   2   3    68       60
+       1712     1   2   7    68       28
+       1712     2   4   6    68       28
+       1713     0   4   6    68        0
+       1713     1   5   8    68       66
+       1713     2   4   7    68        6
+  stratum policy    n  joint_cert  strict  mean_used  false_joint
+      all   edit 2040        1245    1258     51.740            0
+      all random 2040         866     944     57.219            0
+      all shared 2040         893     931     56.990            0
+  changed   edit 1787        1024    1036     53.334            0
+unchanged   edit  253         221     222     40.486            0
+  changed random 1787         707     772     57.798            0
+unchanged random  253         159     172     53.130            0
+  changed shared 1787         724     757     57.593            0
+unchanged shared  253         169     174     52.735            0
+policy           edit  random  shared
+split_seed seed
+1712       0      298     253     257
+           1      233     159     166
+           2      190     121     127
+1713       0      286     250     254
+           1       70       0       2
+           2      168      83      87
+</pre>
+<h2 id="paired-gains-and-losses-at-the-primary-setting">Paired gains and losses at the primary setting</h2>
+<div class="cellhead">Python &nbsp; [14]</div><pre class="source"><code>ident=[&#x27;split_seed&#x27;,&#x27;seed&#x27;,&#x27;a&#x27;,&#x27;b&#x27;,&#x27;heads&#x27;]
+paired=cases.pivot(index=ident,columns=&#x27;policy&#x27;,values=&#x27;joint_cert&#x27;)
+assert paired.shape==(2040,3) and not paired.isna().any().any()
+print(pd.crosstab(paired.shared,paired.edit,rownames=[&#x27;Shared&#x27;],colnames=[&#x27;Edit&#x27;]))
+print(totals.query(&quot;stratum==&#x27;all&#x27; and tol==@TOL&quot;).pivot(
+    index=&#x27;cap&#x27;,columns=&#x27;policy&#x27;,values=&#x27;joint_cert&#x27;))</code></pre><pre class="result">Edit    False  True
+Shared
+False     795    352
+True        0    893
+policy  edit  random  shared
+cap
+8         24       5       6
+16        69      11      14
+32       374     136     153
+64      1245     866     893
+96      1851    1651    1677
+128     2040    2040    2040
+</pre>
+<h2 id="independent-calculation-using-trigonometric-coordinates">Independent calculation using trigonometric coordinates</h2>
+<div class="cellhead">Python &nbsp; [15]</div><pre class="source"><code>def numpy_inputs(weights,A,B):
+    # Compute attention one head at a time using a fixed query for the equals token.
+    E=weights[&#x27;emb.weight&#x27;]
+    q,k,v=np.split(weights[&#x27;qkv.weight&#x27;],3,axis=0)
+    tokens=np.stack((A,B,np.broadcast_to(E[-1],A.shape)),axis=1)
+    out=[]
+    for i in H:
+        block=slice(i*(D//HEADS),(i+1)*(D//HEADS))
+        r=k[block].T@(q[block]@E[-1])/np.sqrt(D//HEADS)
+        s=tokens@r
+        p=np.exp(s-s.max(axis=1,keepdims=True))
+        avg=(tokens*p[:,:,None]).sum(1)/p.sum(axis=1,keepdims=True)
+        out.append(avg@v[block].T@weights[&#x27;mix.weight&#x27;][:,block].T)
+    return np.stack(out,axis=1)
+
+def trig_edit(E,a):
+    def basis(k,n):
+        u=2*np.pi*k*n/P
+        return np.stack((np.sin(u),np.cos(u)),axis=1)
+    coefs={k:2/P*basis(k,np.arange(P)).T@E[:P] for k in range(1,9)}
+    top=sorted(sorted(coefs,key=lambda k:-np.linalg.norm(coefs[k]))[:2])
+    return E[a]+sum((basis(k,a+1)-basis(k,a))@coefs[k] for k in top)
+
+def numpy_model(m,x):
+    w={k:v.detach().numpy().astype(float) for k,v in m.state_dict().items()}
+    E=w[&#x27;emb.weight&#x27;]
+    a,b=x.T.numpy()
+    old=numpy_inputs(w,E[a],E[b])
+    new=numpy_inputs(w,trig_edit(E,a),E[b])
+    def direct(t):
+        h=E[-1]+(old*(1-t[None,:,None])+new*t[None,:,None]).sum(1)
+        u=h@w[&#x27;mlp.0.weight&#x27;].T
+        hidden=np.maximum(u,0)
+        z=(h+hidden@w[&#x27;mlp.3.weight&#x27;].T)@w[&#x27;read.weight&#x27;].T
+        return z-z.mean(1,keepdims=True),u
+    return direct</code></pre>
+<h2 id="comparing-every-order-and-stopping-decision">Comparing every order and stopping decision</h2>
+<div class="cellhead">Python &nbsp; [16]</div><pre class="source"><code>def independent_audit(bank,all_trials,orders):
+    # Rebuild all 16 settings from weights. Only the audit uses true outputs upfront.
+    X=np.array([[1,*v,*[v[i]*v[j] for i,j in PAIRS]] for v in binary.numpy()])
+    def quadratic(V):
+        beta=np.linalg.solve(X[:11],V[:11].reshape(11,-1))
+        return (X[11:]@beta).reshape(-1,V.shape[-1])
+    rows=[]
+    for (_,key,s),m in bank.items():
+        x,y,tr,te=split_pairs(P,key)
+        direct=numpy_model(m,x[te])
+        z,u=map(np.stack,zip(*[direct(t) for t in binary.numpy()]))
+        W=m.read.weight.detach().numpy() @ m.mlp[-1].weight.detach().numpy()
+        W-=W.mean(0)
+        # Reconstruct the switch contribution and enumerate the vertices of each box.
+        r=np.maximum(u,0)-u*(u[0]&gt;0)
+        upper=np.stack([r[(binary.numpy()&lt;=t).all(1)].max(0) for t in targets.numpy()])
+        p=quadratic(r)
+        extent=np.maximum(np.abs(p),np.abs(upper.reshape(-1,FF)-p)).reshape(upper.shape)
+        shared=extent.mean(0)*np.abs(W).mean(0)
+        eligible=np.tile(shared&gt;0,(5,1))
+        rng=np.random.default_rng([1100,key,s])
+        scores={&#x27;shared&#x27;:np.tile(shared,(5,1)),
+                &#x27;edit&#x27;:extent.reshape(-1,FF)*np.abs(W).max(0),
+                &#x27;random&#x27;:rng.random(eligible.shape)}
+        exact=r[11:].reshape(-1,FF)-p
+        upper=upper.reshape(-1,FF)
+        truth=z[11:].reshape(-1,P)
+        actual=truth.argmax(1)
+        pair=quadratic(z)
+        for mode,rank in scores.items():
+            idx=np.argsort(np.where(eligible,-rank,1.),axis=1,kind=&#x27;stable&#x27;)
+            np.testing.assert_array_equal(idx,orders[key,s][mode])
+            pos=idx.argsort(1)
+            # Enumerate all checkpoints. Find the first passing one independently.
+            collected=[]
+            for k in range(8,129,8):
+                mask=(pos&lt;k)&amp;eligible
+                pred=pair+(exact*mask)@W.T
+                w=pred.argmax(1)
+                center=(0.5*upper-p)*(~mask)
+                radius=0.5*upper*(~mask)
+                score_bound=(np.abs(center@W.T)+radius@np.abs(W.T)).max(1)
+                margins=[]
+                for j in range(P):
+                    vec=W[w]-W[j]
+                    lower=pred.max(1)-pred[:,j]+(vec*center-np.abs(vec)*radius).sum(1)
+                    margins.append(np.where(w==j,np.inf,lower))
+                slack=np.min(margins,axis=0)
+                worst=np.abs(pred-truth).max(1)
+                assert np.all(worst&lt;=score_bound+PAD)
+                collected.append(dict(radius=score_bound,slack=slack,pred=w,
+                                      used=mask.sum(1),worst=worst))
+            values={v:np.stack([item[v] for item in collected]) for v in collected[0]}
+            sub=all_trials.query(&quot;split_seed==@key and seed==@s and policy==@mode&quot;)
+            max_diff=0.
+            n=0
+            for (cap,tol),f in sub.groupby([&#x27;cap&#x27;,&#x27;tol&#x27;]):
+                valid=values[&#x27;slack&#x27;][:cap//8]&gt;PAD
+                valid &amp;= values[&#x27;radius&#x27;][:cap//8]+PAD&lt;=tol
+                idx=np.where(valid.any(0),valid.argmax(0),cap//8-1)
+                np.testing.assert_array_equal(f.checked_at,(idx+1)*8)
+                np.testing.assert_array_equal(f.actual,actual)
+                for name,v in values.items():
+                    a=v[idx,np.arange(len(idx))]
+                    np.testing.assert_allclose(f[name],a,atol=PAD,rtol=0)
+                    max_diff=max(max_diff,float(np.max(abs(a-f[name].to_numpy()))))
+                n+=len(f)
+            rows.append(dict(split_seed=key,seed=s,policy=mode,checks=n,max_difference=max_diff))
+    return pd.DataFrame(rows)
+
+audit=independent_audit(bank,all_trials,orders)
+assert audit.checks.sum()==len(all_trials)
+print(audit.groupby(&#x27;policy&#x27;).agg({&#x27;checks&#x27;:&#x27;sum&#x27;,&#x27;max_difference&#x27;:&#x27;max&#x27;}))
+assert (totals[[&#x27;false_win&#x27;,&#x27;false_score&#x27;,&#x27;false_joint&#x27;]]==0).all().all()
+assert len(all_trials)==len(KEYS)*len(SEEDS)*68*5*len(TOLS)*len(CAPS)*3</code></pre><pre class="result">        checks  max_difference
+policy
+edit     36720    5.400125e-13
+random   36720    5.364598e-13
+shared   36720    5.435652e-13
+</pre>
+<h2 id="exploratory-analysis-of-nonzero-potential">Exploratory analysis of nonzero potential</h2>
+<p>After inspecting the main result we counted units whose interval could affect an output. A count at or below 64 permits full correction of those units in the edit-specific order. The test below checks whether any other cases passed.</p>
+<div class="cellhead">Python &nbsp; [17]</div><pre class="source"><code># Exploratory, specified only after the primary results were seen. Count how
+# many terms have nonzero potential under each edit before any corrections.
+@torch.no_grad()
+def diagnose():
+    records=[]
+    for (_,key,s),m in bank.items():
+        x,y,tr,te=split_pairs(P,key)
+        *_,args=prepare(m,x[te])
+        base,step,B,p,lo,hi,pair=args
+        extent=torch.maximum(lo.abs(),hi.abs())
+        positive=(extent*B.abs().amax(0))&gt;0
+        count=positive.sum(-1).flatten().numpy()
+        shared=positive.any(0).sum(-1).repeat(5).numpy()
+        rows=cases.query(&quot;split_seed==@key and seed==@s and policy==&#x27;edit&#x27;&quot;)
+        assert np.array_equal(rows.a,x[te,0].repeat(5).numpy())
+        frame=rows[ident+[&#x27;joint_cert&#x27;]].copy()
+        frame[&#x27;possible&#x27;]=count
+        frame[&#x27;eligible&#x27;]=shared
+        records.append(frame)
+    return pd.concat(records,ignore_index=True)
+
+support=diagnose()
+print(pd.crosstab(support.possible&lt;=64,support.joint_cert,
+                  rownames=[&#x27;At most 64 possible terms&#x27;],colnames=[&#x27;Certified&#x27;]))
+print(support.groupby(&#x27;heads&#x27;)[[&#x27;possible&#x27;,&#x27;eligible&#x27;]].mean().round(2))
+hits=cases.pivot(index=ident,columns=&#x27;policy&#x27;,values=&#x27;strict&#x27;)
+print(pd.crosstab(hits.shared,hits.edit,rownames=[&#x27;Shared match&#x27;],colnames=[&#x27;Edit match&#x27;]))</code></pre><pre class="result">Certified                  False  True
+At most 64 possible terms
+False                        795      0
+True                           0   1245
+             possible  eligible
+heads
+H0+H1+H2        57.37     71.67
+H0+H1+H2+H3     71.67     71.67
+H0+H1+H3        51.91     71.67
+H0+H2+H3        55.90     71.67
+H1+H2+H3        55.01     71.67
+Edit match    False  True
+Shared match
+False           781    328
+True              1    930
+</pre>
+<h2 id="reproducible-result-files">Reproducible result files</h2>
+<div class="cellhead">Python &nbsp; [18]</div><pre class="source"><code>tables={&#x27;Phase_11_Budget_Results&#x27;:totals, &#x27;Phase_11_Replay_Cases&#x27;:cases,
+        &#x27;per_model&#x27;:by_model,&#x27;per_edit&#x27;:by_edit,&#x27;per_model_edit&#x27;:by_both,
+        &#x27;support&#x27;:support,&#x27;models&#x27;:models,&#x27;splits&#x27;:splits,&#x27;audit&#x27;:audit}
+for title,frame in tables.items():
+    frame.to_csv(folder/(title+&#x27;.csv&#x27;),index=False)
+print(&quot;Saved&quot;,len(tables),&quot;CSV files in&quot;,folder.name)</code></pre><pre class="result">Saved 9 CSV files in ranks_p7jqy32d
+</pre>
+<h2 id="coverage-across-head-combinations">Coverage across head combinations</h2>
+<div class="cellhead">Python &nbsp; [19]</div><pre class="source"><code>import matplotlib.pyplot as plt
+view=by_edit.query(&#x27;cap==64 and tol==@TOL&#x27;).pivot(index=&#x27;heads&#x27;,columns=&#x27;policy&#x27;,values=&#x27;joint_cert&#x27;)
+view=view.loc[[label(g) for g in GROUPS[11:]]]
+ax=view[[&#x27;edit&#x27;,&#x27;shared&#x27;,&#x27;random&#x27;]].rename(columns={&#x27;edit&#x27;:&#x27;Per edit&#x27;,&#x27;shared&#x27;:&#x27;Shared&#x27;,&#x27;random&#x27;:&#x27;Random&#x27;}).plot.barh(
+    figsize=(8,4.4),color=[&#x27;#2551aa&#x27;,&#x27;#168071&#x27;,&#x27;#979fb1&#x27;],width=.72)
+ax.invert_yaxis()
+ax.set(xlabel=&#x27;Edits certified out of 408&#x27;,ylabel=&#x27;&#x27;,xlim=(0,408))
+ax.spines[[&#x27;top&#x27;,&#x27;right&#x27;,&#x27;left&#x27;]].set_visible(False)
+ax.legend(frameon=False,loc=&#x27;upper right&#x27;)
+plt.tight_layout()
+plt.show()</code></pre><img class="figure" alt="Phase 11 experiment plot from cell 19" src="data:image/png;base64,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37599d13393C0TEXLnHPw9SpUzVmzBj16NFDI0aM0L59+/T6669r7969+uSTT9xW18GDBzVlyhSFhISoUaNG2rhxo9tq+bP09HQNHDhQDRs2VHR0tKpUqaIDBw5o7ty5+uijj7Rz505VrVrV3WUCAAAAxcq4ceO0adMmhYeH6/7771eLFi3UtGlTtW/fXhUqVHDon52drW+++UalSpWSJIWFhalnz57asGGDunTpIklq3bq1Dh48KIvFYlvv73//ux544AFNnTpVbdu2tdtmamqqYmNj9dJLL9naMjIy9Oyzz6pTp05as2aNbVtDhw5Vnz59lJCQoMGDB6tcuXLav3+/5syZo6ioKK1atcrWt3Xr1oqMjFRISIhrD5qbFJsZ9MI6ffq0EhISFBkZqdWrV+vZZ5/VG2+8oWnTpmndunVat25dnuvnzNj/eebbVRo1aqTTp08rJSVFc+bMKfT6CQkJt+U1BKVLl9bWrVv13XffKSEhQYMGDdK0adO0Zs0anT59WtOnT3f5PgEAAADkrVWrVvr666/Vt29fHT16VLNnz9aAAQNUqVIlDR8+3OEe9JiYGFs4l66HYEn6+eefbW1eXl62kJyZmamzZ88qLS1NERER+ve//+20jr///e92nzdu3KgzZ87oqaee0tmzZ3XmzBnbT9euXZWRkaHt27dLktasWSPDMDRq1Ci7Pwp0795dtWvXvoWjYy4E9FysXr1aGRkZio2NtWuPiYmR1WrVsmXL3FOYpDJlyiggIMBt+89N6dKl1bJlS4f2hx9+WP7+/tq3b58bqgIAAADQuHFj/etf/1JqaqoOHDigOXPmKCQkRLNmzdKUKVPs+t44mefn5ydJOnfunK3typUreumll2y3tgYEBCgwMFDz5s3T+fPnHfbv7+9v206OAwcOSJJ69+6twMBAu5+nn35aknTq1ClJUnJysiQ5DeN3U0Avdpe4p6Wl6cyZMw7tFy5csPu8c+dOSVLTpk3t2r29vVW/fn3bcldJTU11Wpcr73e/GdnZ2U7rkmR3D0peLl68qLS0NAUGBrqyNAAAAACFVKJECd17772699579cgjj6hGjRpatGiR3aXnHh4eTtc1DMP2e2xsrObOnasnnnhCHTt2VEBAgDw8PLRw4UK9//77Dut6eXnlur25c+eqZs2aTvdZp06dQn2/O12xC+hxcXGKi4vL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2LChFixYQEAHUCxxiTsAAG5w7Ngx9ezZU2XKlJGfn58ee+wx/f777w79brwHPSEhQc8++6wkqU2bNrZL6HOWp6SkaMCAAapcubI8PT1VoUIFtWnTRp9//nmB6lqzZo0iIiJ0zz33yMfHR/fdd59effVVuz7p6emKj4/Xvffea9vHk08+qd9++82uX8794bt379bf/vY3VaxYUT4+PnrrrbfUvn17SdJTTz1l+w45997feF95tWrVNHDgQLvvnHOVQm73oP/yyy8aNGiQgoODVbp0aYWGhuqFF17Q5cuXHb7zihUrVL9+fVmtVtWoUUNvvPGGDMMo0PGSpCtXrmjixImqVauWPD09FRQUpGeeecZhPHNqvVFKSkqhxvhW6oiOjrbdGjBx4kTbtgvizTff1MmTJzV58mSny9PS0rR27Vr17t3b7oqRKlWqqHfv3lq7dq0uXbpka79w4YIqVqxot/8SJUqoYsWK8vb2LlBNAHC34U/OAAC4UFpams6cOePQ7uvra5sJT01NVcuWLXXq1CkNHTpUoaGhWrdunTp37pzv9nv16qXffvtN7733nsaPH6+wsDBJUvPmzXX16lV16NBBFy5c0JAhQ1S1alWdPn1a3377rXbt2qWHH344z21Pnz5dzz//vOrUqaPnn39egYGB2r9/v1avXq2xY8dKuh4C27dvr++//16DBg1SvXr19Msvv+jtt99WUlKSdu3apYCAALvtPvnkkwoICNCECRN08eJFdejQQWPHjtWrr76qwYMHq2XLlpKk+vXrO63rzTff1Keffqp33nnH9p0rVqyY6/c4evSomjVrplKlSmnw4MEKDg7Wv//9b7322mv6/vvv9cknn9hC4fLly/Xoo4+qdu3amjRpki5fvqw33njD4Tvk5ZFHHtHHH3+snj17Ki4uTgcPHtTcuXOVlJSknTt3FnqmOq8xvtU6YmJidP/99ysuLk49e/ZUr169ClTT8ePHNXHiRL322msqX7680z4//vijrly5ombNmjksa9q0qRYvXqwff/xRTZs2lXT9jw+ffvqp3njjDfXo0UOGYWj58uXatGmTZs+eXaC6AOCuYwAAgFu2ZcsWQ1KuP7NmzbL1HTNmjCHJ+Oijj2xt2dnZRu/evQ1JRnx8vMN2Fy5caGt79913DUnGli1b7Gr4/vvvDUnGv/71r0LXn5ycbJQsWdIIDw83MjIy7JZlZ2fbfp86dapRsmRJ46uvvrLrs3v3bsPDw8MYO3asrS0+Pt6QZLRr1864du2aXf+NGzc6fK8b10tOTra1LVy40Ol3dta3S5cuRtWqVY2zZ8/a9Z01a5Yhyfjss88MwzCMrKwso1KlSkaVKlWMP/74w9bv+PHjRpkyZRy268z69esNScaQIUPs2j/44ANDktPjcaPk5OQCj7Er6sjZ35//neWnT58+xv33328bx5CQECM8PNyuz4oVKwxJxpo1axzW//jjjw1JxooVK2xtx48fN9q0aWN3nlitVuOf//xngesCgLsNl7gDAOBCI0eO1MaNGx1+/vxgs48//lg1a9a0a7NYLBo1atQt7Ttnpnb9+vW6cOFCodZdtWqVsrKyNHHiRId73v98CfKyZcvUqFEj1apVS2fOnLH9VK5cWbVq1dKmTZsctj106FCVKFE0/8lx/vx5ffbZZ+rTp4+ys7PtauzQoYMk2WrcuXOnjh8/rpiYGN1zzz22bQQHB6t///4F2t+aNWskSePHj7drf+SRR1S9enV9/PHHrvhabq1jw4YNWrlypWbNmpXnOKanp0uS02cM5PybysjIsLX5+Piodu3aGjhwoD788EMtWbJErVq10lNPPaUVK1bcdL0AcCfjEncAAFwoLCxM7dq1y7NPcnKy7R7sG9e9FSEhIRo/frymTJmipUuXqkmTJurYsaP69etn9/RsZw4fPiwp98vMcxw4cEAZGRkKDAx0urxq1aoObTVq1CjgN7h1hw4dUnZ2tmbMmKEZM2Y47ZPzwLnk5GRJUu3atR36FHQskpOT5evr6/CUfovForCwMG3evLkw5d+021XH5cuXNWzYMD3++OO5vlYtR859487u88/MzJQk29Pfs7Oz1a5dO4WGhupf//qXrV///v3VokULDRkyRF27ds31afEAcLcioAMAcBeZPHmynnrqKa1du1ZffPGFXnvtNf3v//6vFixYoCeffPKWt28Yhpo1a6aXX37Z6XJnT5wvypBl/P+Huw0ZMkS9e/d22icoKKjI6vmz3B7Gdu3atSKupODmzJmjY8eOadGiRXYP4svKytLly5eVkpKie+65R/7+/goODpZ0/X71G+W0VapUSZL05ZdfaufOnXr++eft+lksFvXq1UujRo3S3r171bhx49v0zQDAnAjoAAAUsdDQUB08eNChff/+/QVaP7+nbtesWVNxcXGKi4tTamqqHnzwQU2YMCHPgJ4zw75nz548rwCoWbOmzp07l+9VAvkp6JPDC6tGjRqyWCwyDCPfGkNDQyVdvyrgRgUdi9DQUP3f//2ffv31V4fZ6wMHDqh69eq2z35+fpKuPyQw53fp+kPtblTY41OYOgrj2LFjunLlitMH1B0/flyhoaEaOnSoZs+erfvuu0+lS5fW119/rSFDhtj13bFjh0qXLq169epJkk6cOCHJ+R8nsrKy7P4XAIoT7kEHAKCIRUZG6vDhw1q9erWtzTCMAr/32cfHR9L1oPdnf/zxh65evWrX5ufnp2rVqjn0vVGvXr3k4eGhhIQE2+XIf64tR//+/XXw4EGnr/wyDMP2ju2b/Q63KiAgQO3bt9fixYudhuzLly/b7s9v3LixgoODNX/+fLt79k+cOKH333+/QPvr0aOHJOm1116za1++fLl+/vln23Lpv38E+fMr7wzD0MyZMx22W9jjU5g6CmPQoEH66KOPHH4CAwMVFhamjz76SIMHD5Z0/U0F3bp108qVK+1euffrr79q5cqV6tatm3x9fSX997aCxYsX2+0vKytLy5Ytk9VqtYV5AChOmEEHAMCFduzY4fQy77Jly6p79+6SpNGjR+v9999Xv379NGzYMIWGhuqTTz5x+h50Zxo1aiRJmjJlis6fPy8vLy899NBD2rNnj+3S7nvvvVdWq1VffPGFNm/e7DCjeaNq1app8uTJGjt2rBo3bqx+/fqpQoUKOnjwoL766it9/fXXkq4/BO/TTz/VU089pXXr1qlFixYqVaqUkpOT9fHHH+uRRx7RpEmT8v0OdevWlZeXl+bOnStfX1+VKVNG9erVc0komzt3rsLDw9W4cWM9/fTTqlevni5duqSDBw9qxYoV+vDDD9WuXTt5eHjo9ddf12OPPaamTZvq6aef1pUrVzRv3jzVrFlTu3fvzndfnTp1Uo8ePfT222/rP//5jx5++GEdOnRIc+bMUfXq1TV69Ghb3/bt26t69ep65plntH//fpUtW1YrV660PVztz3Ib45xZ/1upozDuu+8+3XfffQ7tsbGx8vf3t3vQoSS98sor2rRpk1q1aqXhw4dLkt566y15eHjolVdesfV74IEH1LVrV61bt04RERHq1auXsrKytGTJEu3Zs0fx8fG2MA8AxYobnyAPAMBdI7/XrN177712/Y8ePWpERkYaPj4+Rrly5Yx+/foZ//nPfwr0mjXDMIzZs2cb1atXNzw8PGzLjx49ajz77LPGvffea/j4+BhlypQxGjRoYLz55pvG1atXC/Q9li9fbjRv3tzw9vY2fHx8jPr16xuvvfaaXZ/MzEzj1VdfNerXr29YrVajTJkyRlhYmDF06FDjxx9/tPXLea3Y4cOHne7rX//6l1GnTh2jVKlSdt/7Vl+zZhiGceLECWPYsGFGtWrVjFKlShnly5c3GjdubMTHxxunT5+26/vhhx8adevWNUqXLm2EhoYar7/+uvGPf/yjQK9ZMwzDuHz5spGQkGDUqFHDKFWqlFGxYkXj6aefNk6ePOnQ98cffzRat25teHp6GoGBgcbw4cONvXv3FniMXVHHzbxm7UbOXrOWY8+ePUanTp0MX19fw9fX1+jUqZOxZ88eh36ZmZnGjBkzjPvvv9+45557DKvVajRs2NB49913b7ouALjTWQzjT9etAQAAAAAAt+AedAAAAAAATICADgAAAACACRDQAQAAAAAwAQI6AAAAAAAmQEAHAAAAAMAECOgAAAAAAJgAAR0AAAAAABMgoAMAAAAAYAIEdAAAAAAATICADgAAAACACRDQAQAAAAAwAQI6AAAAAAAmQEAHAAAAAMAECOgAAAAAAJgAAR0AAAAAABMgoAMAAAAAYAIEdAAAAAAATICADgAAAACACRDQAQAAAAAwAQI6AAAAAAAmQEAHAAAAAMAE/h/I37AQj41NygAAAABJRU5ErkJggg==">
+<p>All 352 additional certificates came from the four triples. The three orders each certified 171 of 408 all-head edits. Of 795 deferrals for the per-edit order, 782 missed the measured target. These related observations describe six specific checkpoints. Counting corrections omits the cost of the probes, sorting and interval calculations.</p>
+</article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

@@ -46,9 +46,10 @@ def rows():
     return ''.join(reversed(rows))
 
 def coverage():
-    """Plot coverage at the six observed caps using the published Phase 10 data."""
-    with (OUT/'files/phase-10/Phase_10_Budget_Results.csv').open() as f:
-        rows=[r for r in csv.DictReader(f) if r['policy']=='joint' and r['tol']=='0.0001']
+    """Compare joint coverage on identical edits at each measured Phase 11 cap."""
+    with (OUT/'files/phase-11/Phase_11_Budget_Results.csv').open() as f:
+        grid=[r for r in csv.DictReader(f) if r['stratum']=='all' and r['tol']=='0.0001']
+    rows=[r for r in grid if r['policy']=='edit']
     def x(cap):
         return 58+(int(cap)-8)*3.35
     def y(pct):
@@ -60,7 +61,9 @@ def coverage():
         cap=int(row['cap'])
         layers.append(f'<text x="{x(cap)}" y="252" text-anchor="middle">{cap}</text>')
     layers.append(f'<path class="marker" d="M{x(64)} 26V226"/>')
-    for key,color in [('winner_cert','teal'),('joint_cert','blue')]:
+    for method,color in [('shared','teal'),('edit','blue')]:
+        rows=[r for r in grid if r['policy']==method]
+        key='joint_cert'
         pts=[(x(r['cap']),y(100*int(r[key])/int(r['n']))) for r in rows]
         line=' '.join(f'{a:.2f},{b:.2f}' for a,b in pts)
         layers.append(f'<polyline class="{color}" points="{line}"/>')
@@ -68,11 +71,12 @@ def coverage():
             layers.append(f'<circle class="{color}" cx="{a}" cy="{b}" r="4.3"/>')
             if row['cap']=='64':
                 pct=100*int(row[key])/int(row['n'])
-                layers.append(f'<text class="{color}" x="{a-9}" y="{b-9}" text-anchor="end">{pct:.1f}%</text>')
+                tx,ty,anchor=(a+10,b+17,'start') if method=='shared' else (a-9,b-10,'end')
+                layers.append(f'<text class="{color}" x="{tx}" y="{ty}" text-anchor="{anchor}">{pct:.1f}%</text>')
     return f"""<figure class="coverage">
-<figcaption><span>Coverage by correction cap</span><a href="phase-10.html#experiment">Phase 10 ↗</a></figcaption>
-<div class="legend"><span>Winner</span><span>Winner and scores</span></div>
-<svg viewBox="0 0 488 268" role="img" aria-label="The share of certified edits rises with the correction cap. At 64, 86.6% have a certified winner and 38.6% also have certified scores. At 128 both reach 100%.">{''.join(layers)}</svg>
+<figcaption><span>Joint coverage by correction cap</span><a href="phase-11.html#experiment">Phase 11 ↗</a></figcaption>
+<div class="legend"><span>Shared ranking</span><span>Per-edit ranking</span></div>
+<svg viewBox="0 0 488 268" role="img" aria-label="The share of certified edits rises with the correction cap. At 64, the shared ranking certifies 43.8% of edits and the per-edit ranking certifies 61.0%. At 128 both reach 100%.">{''.join(layers)}</svg>
 <div class="axis">Maximum correction terms per edit</div>
 <div class="note">2,040 edits · Six models · Score tolerance 0.0001</div></figure>"""
 
@@ -81,7 +85,7 @@ def overview():
 <div class="intro"><div class="kicker">Mechanistic interpretability</div>
 <h1>Inside the<br><em>black box.</em></h1>
 <p>Can an explanation predict what a neural network will do after we change it? We test this by editing individual neurons, attention heads and learned representations.</p>
-<div class="actions"><a class="button" href="phase-10.html">Latest study <span>→</span></a><a class="plain" href="roadmap.html">Research agenda ↗</a></div></div>
+<div class="actions"><a class="button" href="phase-{len(studies)}.html">Latest study <span>→</span></a><a class="plain" href="roadmap.html">Research agenda ↗</a></div></div>
 {coverage()}</section>
 <section class="index" id="labs"><div class="sectionbar"><h2>Research studies <sup>{len(studies):02}</sup></h2>
 <div class="filter" role="group" aria-label="Filter studies"><button data-filter="all" aria-pressed="true">All studies</button><button data-filter="basics" aria-pressed="false">Attribution &amp; ablation</button><button data-filter="attention" aria-pressed="false">Transformers</button><button data-filter="verification" aria-pressed="false">Verification</button></div></div>
@@ -116,7 +120,7 @@ def study_header(i, abstract):
         span=abs(value)/scale*(50 if signed else 100)
         offset=(50-span if value<0 else 50) if signed else 0
         number=f'{value:,}'.replace('-','−')+study.get('unit','')
-        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
+        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') or (i==11 and label=='Shared across edits') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
 <div class="track" aria-hidden="true"><i style="left:{offset}%;width:{span}%"></i></div></div>""")
     return f"""<div class="studyhead"><div class="titleblock">
 <div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase {i:02} <span>/</span> {topic}</div>
@@ -164,6 +168,14 @@ def experiment(i):
                 settings[row['policy']]={key:int(row[key]) for key in
                     ('n','terms','winner_cert','joint_cert','strict','deferred')}
         fragment=fragment.replace('PHASE10DATA',json.dumps(table))
+    if i==11:
+        table={}
+        with (OUT/'files/phase-11/Phase_11_Budget_Results.csv').open() as f:
+            for row in csv.DictReader(f):
+                settings=table.setdefault(row['cap'],{}).setdefault(row['tol'],{}).setdefault(row['stratum'],{})
+                settings[row['policy']]={key:int(row[key]) for key in
+                    ('n','terms','joint_cert','strict','deferred','false_joint')}
+        fragment=fragment.replace('PHASE11DATA',json.dumps(table,separators=(',',':')))
     return fragment
 def widget(i):
     title=re.search(r'\[Interactive figure · (.*?)\]',notes[i-1])[1]

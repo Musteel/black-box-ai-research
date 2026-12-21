@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing hidden units for each intervention · Black-Box AI Research</title>
+<meta name="description" content="Ranking units separately for each edit certified 352 more predictions. All the gains came from edits to three attention heads.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=reports1"><script defer src="assets/xor.js"></script><script defer src="assets/site.js?v=reports1"></script>
+</head><body class="report"><a href="#main" class="skip">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="31" height="34">Black-Box AI <span>Research</span></a>
+<nav aria-label="Main"><a class="current" href="index.html#labs">Studies</a><a class="" href="roadmap.html">Agenda</a><a class="" href="updates.html">Updates</a><a class="" href="papers.html">Papers</a><a class="" href="downloads.html">Data</a></nav><a class="github" href="https://github.com/Musteel/black-box-ai-research">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main" class="wrap"><div class="studyhead"><div class="titleblock">
+<div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase 11 <span>/</span> Unit selection</div>
+<h1>Choosing hidden units for each intervention</h1>
+<div class="abstract"><h2>Abstract</h2><p>Choosing hidden units separately for each edit raised the share of predictions we could certify from 43.8% to 61.0%. The guarantee covered the winning answer and all 17 scores. All 352 additional certificates came from edits to three attention heads. When we edited all four, the three rankings tied.</p>
+</div>
+<div class="reportlinks"><a href="#experiment">Interactive figure ↓</a><a href="notebook-11.html">Notebook ↗</a><a href="#data-and-reproducibility">Data and code ↓</a></div></div>
+<figure class="summarychart "><figcaption>Joint certificates in 2,040 edits</figcaption><div class="comparison" data-tone="blue"><div><span>Seeded random</span><strong>866</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:42.450980392156865%"></i></div></div><div class="comparison" data-tone="teal"><div><span>Shared across edits</span><strong>893</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:43.77450980392157%"></i></div></div><div class="comparison" data-tone="blue"><div><span>Per edit</span><strong>1,245</strong></div>
+<div class="track" aria-hidden="true"><i style="left:0%;width:61.029411764705884%"></i></div></div>
+<p>All three methods used the same six models, a cap of 64 corrections and an error tolerance of 0.0001 per centered score.</p></figure></div><div class="reading"><aside><div class="sticky"><div class="railnav"><div class="kicker">Contents</div><a href="#results">Results</a><a href="#methods">Methods</a><a href="#discussion-and-limitations">Discussion and limitations</a><a href="#references">References</a><a href="#data-and-reproducibility">Data and reproducibility</a></div><div class="railbox"><a href="index.html#labs">← All studies</a><a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-11.md">Source on GitHub ↗</a></div></div></aside>
+<article class="prose"><h2 id="results">Results</h2>
+<p><strong>21 December 2026.</strong> A transformer learned to add two numbers modulo 17. We changed selected attention heads and asked how much of the hidden computation we needed to recover its response. A correction restores one hidden unit's missing contribution. We could spend at most 64 corrections on an edit.</p>
+<p>A <strong>joint certificate</strong> means we could guarantee the winner and bound the error in each score before seeing the edited model's output. A <strong>strict match</strong> means those conditions actually held when we checked. For both tests, we subtract the average of the 17 scores and allow an absolute error of 0.0001 per centered score. A deferred forecast might still be accurate.</p>
+<h3 id="which-units-should-we-correct-first">Which units should we correct first?</h3>
+<p>The original method used one list per input for all five edits. The new method asks how much each unit could affect this particular edit. We compared both with a seeded random order over the same units. Every row below covers the same 2,040 edits on six fresh checkpoints.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Ranking</th>
+<th style="text-align: right;">Joint certificates</th>
+<th style="text-align: right;">Strict matches</th>
+<th style="text-align: right;">Mean corrections</th>
+<th style="text-align: right;">False certificates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shared across edits</td>
+<td style="text-align: right;">893</td>
+<td style="text-align: right;">931</td>
+<td style="text-align: right;">56.99</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Seeded random</td>
+<td style="text-align: right;">866</td>
+<td style="text-align: right;">944</td>
+<td style="text-align: right;">57.22</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Per edit</td>
+<td style="text-align: right;"><strong>1,245</strong></td>
+<td style="text-align: right;"><strong>1,258</strong></td>
+<td style="text-align: right;"><strong>51.74</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The per-edit order kept all 893 cases certified by the shared order and added 352, a gain of <strong>17.3 percentage points</strong> before rounding the rates. It used 105,550 corrections compared with 116,260 for the shared order. This saves 9.2% of counted terms. The cost of calculating the rankings and checking the bounds is separate.</p>
+<section class="widget" id="experiment" aria-label="How the correction budget changes coverage"><div class="kicker">Interactive figure &nbsp; / &nbsp; Phase 11</div><h3>How the correction budget changes coverage</h3><div id="scores11">
+<style>
+#scores11{container-type:inline-size;font-variant-numeric:tabular-nums}
+#scores11 .options{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+#scores11 .options label{position:relative;cursor:pointer;flex:1 0 42px;text-align:center}
+#scores11 .options input{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;margin:0;opacity:0}
+#scores11 .options span{display:block;border:1px solid var(--line);border-radius:5px;padding:8px 0;font-weight:600}
+#scores11 input:checked+span{color:white;background:var(--ink);border-color:var(--ink)}
+#scores11 input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#scores11 label:hover span{border-color:var(--blue)}
+#scores11 .key{display:flex;gap:6px 18px;flex-wrap:wrap;margin:23px 0 12px;color:var(--dim)}
+#scores11 .key span:before{content:'';display:inline-block;width:.78em;height:.78em;margin-right:.45em;background:var(--viz-series-2)}
+#scores11 .key span:last-child:before{background:var(--viz-series-1)}
+#scores11 .head,#scores11 .row{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap}
+#scores11 .row{font-size:.92em;color:var(--dim)}
+#scores11 .method{padding:11px 0 14px;border-top:1px solid var(--line)}
+#scores11 .track{height:9px;background:var(--pale);border-radius:2px;overflow:hidden;margin:5px 0}
+#scores11 .bar{background:var(--viz-series-2);height:100%}
+#scores11 .score{background:var(--viz-series-1)}
+#scores11 output{display:block;margin:6px 0 11px;padding:14px;background:var(--paper);border-left:3px solid var(--blue);color:var(--ink)}
+#scores11 .fine{font-size:.9em;color:var(--dim)}
+#scores11 #winner11 label{flex-basis:86px}
+@container(max-width:320px){#scores11 .options label{flex-basis:26%}}
+</style>
+<strong id="cap11label">Maximum corrections per edit</strong>
+<div class="options" role="radiogroup" aria-labelledby="cap11label" id="cap11"></div>
+<strong id="tol11label">Allowed error in each score</strong>
+<div class="options" role="radiogroup" aria-labelledby="tol11label" id="tol11"></div>
+<strong id="winner11label">Effect on the winner</strong>
+<div class="options" role="radiogroup" aria-labelledby="winner11label" id="winner11"></div>
+<div class="key"><span>Strict matches after inspection</span><span>Certified in advance</span></div>
+<div id="methods11"></div>
+<output id="result11" aria-live="polite"></output>
+<div class="fine">Each full bar represents the selected group. A strict match means the winner and scores passed after we revealed the model outputs. The controls select recorded results.</div>
+</div>
+<script>
+(()=>{
+ const table={"8":{"0.0001":{"all":{"edit":{"n":2040,"terms":16310,"joint_cert":24,"strict":95,"deferred":2016,"false_joint":0},"random":{"n":2040,"terms":16310,"joint_cert":5,"strict":81,"deferred":2035,"false_joint":0},"shared":{"n":2040,"terms":16310,"joint_cert":6,"strict":80,"deferred":2034,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":14288,"joint_cert":14,"strict":69,"deferred":1773,"false_joint":0},"random":{"n":1787,"terms":14288,"joint_cert":4,"strict":62,"deferred":1783,"false_joint":0},"shared":{"n":1787,"terms":14288,"joint_cert":5,"strict":59,"deferred":1782,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":2022,"joint_cert":10,"strict":26,"deferred":243,"false_joint":0},"random":{"n":253,"terms":2022,"joint_cert":1,"strict":19,"deferred":252,"false_joint":0},"shared":{"n":253,"terms":2022,"joint_cert":1,"strict":21,"deferred":252,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":16310,"joint_cert":25,"strict":292,"deferred":2015,"false_joint":0},"random":{"n":2040,"terms":16310,"joint_cert":7,"strict":283,"deferred":2033,"false_joint":0},"shared":{"n":2040,"terms":16310,"joint_cert":8,"strict":288,"deferred":2032,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":14288,"joint_cert":15,"strict":223,"deferred":1772,"false_joint":0},"random":{"n":1787,"terms":14288,"joint_cert":5,"strict":214,"deferred":1782,"false_joint":0},"shared":{"n":1787,"terms":14288,"joint_cert":6,"strict":221,"deferred":1781,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":2022,"joint_cert":10,"strict":69,"deferred":243,"false_joint":0},"random":{"n":253,"terms":2022,"joint_cert":2,"strict":69,"deferred":251,"false_joint":0},"shared":{"n":253,"terms":2022,"joint_cert":2,"strict":67,"deferred":251,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":16310,"joint_cert":45,"strict":640,"deferred":1995,"false_joint":0},"random":{"n":2040,"terms":16310,"joint_cert":10,"strict":629,"deferred":2030,"false_joint":0},"shared":{"n":2040,"terms":16310,"joint_cert":20,"strict":634,"deferred":2020,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":14288,"joint_cert":27,"strict":500,"deferred":1760,"false_joint":0},"random":{"n":1787,"terms":14288,"joint_cert":6,"strict":493,"deferred":1781,"false_joint":0},"shared":{"n":1787,"terms":14288,"joint_cert":14,"strict":497,"deferred":1773,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":2022,"joint_cert":18,"strict":140,"deferred":235,"false_joint":0},"random":{"n":253,"terms":2022,"joint_cert":4,"strict":136,"deferred":249,"false_joint":0},"shared":{"n":253,"terms":2022,"joint_cert":6,"strict":137,"deferred":247,"false_joint":0}}}},"16":{"0.0001":{"all":{"edit":{"n":2040,"terms":32418,"joint_cert":69,"strict":136,"deferred":1971,"false_joint":0},"random":{"n":2040,"terms":32565,"joint_cert":11,"strict":93,"deferred":2029,"false_joint":0},"shared":{"n":2040,"terms":32557,"joint_cert":14,"strict":89,"deferred":2026,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":28452,"joint_cert":42,"strict":94,"deferred":1745,"false_joint":0},"random":{"n":1787,"terms":28532,"joint_cert":9,"strict":72,"deferred":1778,"false_joint":0},"shared":{"n":1787,"terms":28524,"joint_cert":12,"strict":66,"deferred":1775,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":3966,"joint_cert":27,"strict":42,"deferred":226,"false_joint":0},"random":{"n":253,"terms":4033,"joint_cert":2,"strict":21,"deferred":251,"false_joint":0},"shared":{"n":253,"terms":4033,"joint_cert":2,"strict":23,"deferred":251,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":32415,"joint_cert":79,"strict":330,"deferred":1961,"false_joint":0},"random":{"n":2040,"terms":32549,"joint_cert":12,"strict":307,"deferred":2028,"false_joint":0},"shared":{"n":2040,"terms":32541,"joint_cert":16,"strict":298,"deferred":2024,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":28449,"joint_cert":47,"strict":244,"deferred":1740,"false_joint":0},"random":{"n":1787,"terms":28524,"joint_cert":9,"strict":232,"deferred":1778,"false_joint":0},"shared":{"n":1787,"terms":28516,"joint_cert":13,"strict":228,"deferred":1774,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":3966,"joint_cert":32,"strict":86,"deferred":221,"false_joint":0},"random":{"n":253,"terms":4025,"joint_cert":3,"strict":75,"deferred":250,"false_joint":0},"shared":{"n":253,"terms":4025,"joint_cert":3,"strict":70,"deferred":250,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":32270,"joint_cert":137,"strict":693,"deferred":1903,"false_joint":0},"random":{"n":2040,"terms":32530,"joint_cert":20,"strict":670,"deferred":2020,"false_joint":0},"shared":{"n":2040,"terms":32470,"joint_cert":37,"strict":663,"deferred":2003,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":28368,"joint_cert":85,"strict":546,"deferred":1702,"false_joint":0},"random":{"n":1787,"terms":28516,"joint_cert":11,"strict":529,"deferred":1776,"false_joint":0},"shared":{"n":1787,"terms":28472,"joint_cert":28,"strict":523,"deferred":1759,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":3902,"joint_cert":52,"strict":147,"deferred":201,"false_joint":0},"random":{"n":253,"terms":4014,"joint_cert":9,"strict":141,"deferred":244,"false_joint":0},"shared":{"n":253,"terms":3998,"joint_cert":9,"strict":140,"deferred":244,"false_joint":0}}}},"32":{"0.0001":{"all":{"edit":{"n":2040,"terms":62863,"joint_cert":374,"strict":420,"deferred":1666,"false_joint":0},"random":{"n":2040,"terms":64544,"joint_cert":136,"strict":230,"deferred":1904,"false_joint":0},"shared":{"n":2040,"terms":64489,"joint_cert":153,"strict":222,"deferred":1887,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":55626,"joint_cert":261,"strict":304,"deferred":1526,"false_joint":0},"random":{"n":1787,"terms":56586,"joint_cert":105,"strict":182,"deferred":1682,"false_joint":0},"shared":{"n":1787,"terms":56527,"joint_cert":120,"strict":175,"deferred":1667,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":7237,"joint_cert":113,"strict":116,"deferred":140,"false_joint":0},"random":{"n":253,"terms":7958,"joint_cert":31,"strict":48,"deferred":222,"false_joint":0},"shared":{"n":253,"terms":7962,"joint_cert":33,"strict":47,"deferred":220,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":62629,"joint_cert":396,"strict":569,"deferred":1644,"false_joint":0},"random":{"n":2040,"terms":64510,"joint_cert":137,"strict":445,"deferred":1903,"false_joint":0},"shared":{"n":2040,"terms":64419,"joint_cert":170,"strict":432,"deferred":1870,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":55488,"joint_cert":279,"strict":424,"deferred":1508,"false_joint":0},"random":{"n":1787,"terms":56577,"joint_cert":105,"strict":345,"deferred":1682,"false_joint":0},"shared":{"n":1787,"terms":56485,"joint_cert":134,"strict":335,"deferred":1653,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":7141,"joint_cert":117,"strict":145,"deferred":136,"false_joint":0},"random":{"n":253,"terms":7933,"joint_cert":32,"strict":100,"deferred":221,"false_joint":0},"shared":{"n":253,"terms":7934,"joint_cert":36,"strict":97,"deferred":217,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":61444,"joint_cert":491,"strict":880,"deferred":1549,"false_joint":0},"random":{"n":2040,"terms":64374,"joint_cert":153,"strict":816,"deferred":1887,"false_joint":0},"shared":{"n":2040,"terms":63900,"joint_cert":262,"strict":808,"deferred":1778,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":54681,"joint_cert":357,"strict":701,"deferred":1430,"false_joint":0},"random":{"n":1787,"terms":56534,"joint_cert":117,"strict":649,"deferred":1670,"false_joint":0},"shared":{"n":1787,"terms":56141,"joint_cert":200,"strict":650,"deferred":1587,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":6763,"joint_cert":134,"strict":179,"deferred":119,"false_joint":0},"random":{"n":253,"terms":7840,"joint_cert":36,"strict":167,"deferred":217,"false_joint":0},"shared":{"n":253,"terms":7759,"joint_cert":62,"strict":158,"deferred":191,"false_joint":0}}}},"64":{"0.0001":{"all":{"edit":{"n":2040,"terms":105550,"joint_cert":1245,"strict":1258,"deferred":795,"false_joint":0},"random":{"n":2040,"terms":116727,"joint_cert":866,"strict":944,"deferred":1174,"false_joint":0},"shared":{"n":2040,"terms":116260,"joint_cert":893,"strict":931,"deferred":1147,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":95307,"joint_cert":1024,"strict":1036,"deferred":763,"false_joint":0},"random":{"n":1787,"terms":103285,"joint_cert":707,"strict":772,"deferred":1080,"false_joint":0},"shared":{"n":1787,"terms":102918,"joint_cert":724,"strict":757,"deferred":1063,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10243,"joint_cert":221,"strict":222,"deferred":32,"false_joint":0},"random":{"n":253,"terms":13442,"joint_cert":159,"strict":172,"deferred":94,"false_joint":0},"shared":{"n":253,"terms":13342,"joint_cert":169,"strict":174,"deferred":84,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":104847,"joint_cert":1269,"strict":1323,"deferred":771,"false_joint":0},"random":{"n":2040,"terms":116685,"joint_cert":866,"strict":1056,"deferred":1174,"false_joint":0},"shared":{"n":2040,"terms":115793,"joint_cert":924,"strict":1055,"deferred":1116,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":94779,"joint_cert":1047,"strict":1100,"deferred":740,"false_joint":0},"random":{"n":1787,"terms":103276,"joint_cert":707,"strict":864,"deferred":1080,"false_joint":0},"shared":{"n":1787,"terms":102564,"joint_cert":752,"strict":863,"deferred":1035,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10068,"joint_cert":222,"strict":223,"deferred":31,"false_joint":0},"random":{"n":253,"terms":13409,"joint_cert":159,"strict":192,"deferred":94,"false_joint":0},"shared":{"n":253,"terms":13229,"joint_cert":172,"strict":192,"deferred":81,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":100740,"joint_cert":1382,"strict":1496,"deferred":658,"false_joint":0},"random":{"n":2040,"terms":116328,"joint_cert":876,"strict":1272,"deferred":1164,"false_joint":0},"shared":{"n":2040,"terms":112515,"joint_cert":1068,"strict":1326,"deferred":972,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":91459,"joint_cert":1152,"strict":1260,"deferred":635,"false_joint":0},"random":{"n":1787,"terms":103099,"joint_cert":716,"strict":1057,"deferred":1071,"false_joint":0},"shared":{"n":1787,"terms":100124,"joint_cert":874,"strict":1106,"deferred":913,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":9281,"joint_cert":230,"strict":236,"deferred":23,"false_joint":0},"random":{"n":253,"terms":13229,"joint_cert":160,"strict":215,"deferred":93,"false_joint":0},"shared":{"n":253,"terms":12391,"joint_cert":194,"strict":220,"deferred":59,"false_joint":0}}}},"96":{"0.0001":{"all":{"edit":{"n":2040,"terms":120925,"joint_cert":1851,"strict":1853,"deferred":189,"false_joint":0},"random":{"n":2040,"terms":140925,"joint_cert":1651,"strict":1680,"deferred":389,"false_joint":0},"shared":{"n":2040,"terms":140036,"joint_cert":1677,"strict":1678,"deferred":363,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":110293,"joint_cert":1602,"strict":1604,"deferred":185,"false_joint":0},"random":{"n":1787,"terms":126236,"joint_cert":1410,"strict":1439,"deferred":377,"false_joint":0},"shared":{"n":1787,"terms":125503,"joint_cert":1437,"strict":1438,"deferred":350,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10632,"joint_cert":249,"strict":249,"deferred":4,"false_joint":0},"random":{"n":253,"terms":14689,"joint_cert":241,"strict":241,"deferred":12,"false_joint":0},"shared":{"n":253,"terms":14533,"joint_cert":240,"strict":240,"deferred":13,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":119871,"joint_cert":1857,"strict":1865,"deferred":183,"false_joint":0},"random":{"n":2040,"terms":140882,"joint_cert":1651,"strict":1705,"deferred":389,"false_joint":0},"shared":{"n":2040,"terms":139245,"joint_cert":1702,"strict":1730,"deferred":338,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":109418,"joint_cert":1608,"strict":1616,"deferred":179,"false_joint":0},"random":{"n":1787,"terms":126226,"joint_cert":1410,"strict":1460,"deferred":377,"false_joint":0},"shared":{"n":1787,"terms":124853,"joint_cert":1460,"strict":1485,"deferred":327,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10453,"joint_cert":249,"strict":249,"deferred":4,"false_joint":0},"random":{"n":253,"terms":14656,"joint_cert":241,"strict":245,"deferred":12,"false_joint":0},"shared":{"n":253,"terms":14392,"joint_cert":242,"strict":245,"deferred":11,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":114043,"joint_cert":1898,"strict":1926,"deferred":142,"false_joint":0},"random":{"n":2040,"terms":140454,"joint_cert":1655,"strict":1789,"deferred":385,"false_joint":0},"shared":{"n":2040,"terms":133555,"joint_cert":1773,"strict":1848,"deferred":267,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":104411,"joint_cert":1649,"strict":1677,"deferred":138,"false_joint":0},"random":{"n":1787,"terms":125984,"joint_cert":1414,"strict":1543,"deferred":373,"false_joint":0},"shared":{"n":1787,"terms":120223,"joint_cert":1530,"strict":1601,"deferred":257,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":9632,"joint_cert":249,"strict":249,"deferred":4,"false_joint":0},"random":{"n":253,"terms":14470,"joint_cert":241,"strict":246,"deferred":12,"false_joint":0},"shared":{"n":253,"terms":13332,"joint_cert":243,"strict":247,"deferred":10,"false_joint":0}}}},"128":{"0.0001":{"all":{"edit":{"n":2040,"terms":123454,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"random":{"n":2040,"terms":146006,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"shared":{"n":2040,"terms":144893,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":112780,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"random":{"n":1787,"terms":131200,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"shared":{"n":1787,"terms":130249,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10674,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"random":{"n":253,"terms":14806,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"shared":{"n":253,"terms":14644,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0}}},"0.01":{"all":{"edit":{"n":2040,"terms":122369,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"random":{"n":2040,"terms":145963,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"shared":{"n":2040,"terms":143966,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":111874,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"random":{"n":1787,"terms":131190,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"shared":{"n":1787,"terms":129469,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":10495,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"random":{"n":253,"terms":14773,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"shared":{"n":253,"terms":14497,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0}}},"0.1":{"all":{"edit":{"n":2040,"terms":116114,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"random":{"n":2040,"terms":145517,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0},"shared":{"n":2040,"terms":137485,"joint_cert":2040,"strict":2040,"deferred":0,"false_joint":0}},"changed":{"edit":{"n":1787,"terms":106440,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"random":{"n":1787,"terms":130930,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0},"shared":{"n":1787,"terms":124062,"joint_cert":1787,"strict":1787,"deferred":0,"false_joint":0}},"unchanged":{"edit":{"n":253,"terms":9674,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"random":{"n":253,"terms":14587,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0},"shared":{"n":253,"terms":13423,"joint_cert":253,"strict":253,"deferred":0,"false_joint":0}}}}};
+ const el=id=>document.getElementById(id);
+ const fmt=x=>x.toLocaleString('en-US');
+ const group=(id,options,value)=>{
+   el(id).innerHTML=options.map(x=>'<label><input type="radio" name="'+id+'" value="'+x+'" '+(x===value?'checked':'')+'><span>'+x+'</span></label>').join('');
+   el(id).addEventListener('change',draw);
+ };
+ const choice=id=>el(id).querySelector('input:checked').value;
+ const bar=(n,total,cls)=>'<div aria-hidden="true" class="track"><div class="bar '+cls+'" style="width:'+100*n/total+'%"></div></div>';
+ function draw(){
+   const stratum=choice('winner11').toLowerCase();
+   const data=table[choice('cap11')][choice('tol11')][stratum];
+   el('methods11').innerHTML=[['edit','Per edit'],['shared','Shared'],['random','Seeded random']].map(([key,title])=>{
+     const d=data[key];
+     return '<div class="method" data-rule="'+key+'"><div class="head"><strong>'+title+'</strong><span>'+(d.terms/d.n).toFixed(2)+' corrections per edit</span></div>'+
+       bar(d.strict,d.n,'')+bar(d.joint_cert,d.n,'score')+
+       '<div class="row"><span>'+fmt(d.strict)+' strict matches</span><span>'+fmt(d.joint_cert)+' certified ('+(100*d.joint_cert/d.n).toFixed(1)+'%)</span></div></div>';
+   }).join('');
+   const {n,joint_cert,deferred,strict}=data.edit;
+   const difference=joint_cert-data.shared.joint_cert;
+   el('result11').textContent='Of '+fmt(n)+' edits, the per-edit ranking certifies '+fmt(joint_cert)+
+    (difference===0?', the same count as the shared ranking.':', '+fmt(Math.abs(difference))+(difference>0?' more':' fewer')+' than the shared ranking.')+
+    (deferred?' Of '+fmt(deferred)+' deferrals, '+fmt(strict-joint_cert)+' met the target on inspection.':' No deferrals.');
+ }
+ group('cap11',[8,16,32,64,96,128],64);
+ group('tol11',[0.0001,0.01,0.1],0.0001);
+ group('winner11',['All','Changed','Unchanged'],'All');
+ draw();
+})();
+</script>
+<noscript>Enable JavaScript to change the settings. The notebook and tables contain the recorded results.</noscript></section>
+<h3 id="all-the-gains-came-from-editing-three-heads">All the gains came from editing three heads</h3>
+<p>Each row represents 408 edits. Values count joint certificates at the primary setting. Head numbers start at zero.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Heads replaced</th>
+<th style="text-align: right;">Shared</th>
+<th style="text-align: right;">Random</th>
+<th style="text-align: right;">Per edit</th>
+<th style="text-align: right;">Gain over shared</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0, 1, 2</td>
+<td style="text-align: right;">178</td>
+<td style="text-align: right;">174</td>
+<td style="text-align: right;">245</td>
+<td style="text-align: right;">+67</td>
+</tr>
+<tr class="even">
+<td>0, 1, 3</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: right;">281</td>
+<td style="text-align: right;">+98</td>
+</tr>
+<tr class="odd">
+<td>0, 2, 3</td>
+<td style="text-align: right;">182</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">+94</td>
+</tr>
+<tr class="even">
+<td>1, 2, 3</td>
+<td style="text-align: right;">179</td>
+<td style="text-align: right;">173</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">+93</td>
+</tr>
+<tr class="odd">
+<td>All four</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">171</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Exploratory check.</strong> After seeing the tie, we counted units whose allowed contribution included a nonzero value. In every four-head edit, all units in the shared pool still had a possible effect. For triples, the average count fell from 71.67 shared units to between 51.91 and 57.37, depending on the triple.</p>
+<p>Across all edits, exactly 1,245 had at most 64 units with a possible effect. These were precisely the cases the per-edit order certified. It placed all of those units first. The evidence leaves open whether ranking them by size adds value once the zero-effect units have been put last.</p>
+<h3 id="cases-where-the-winner-changed">Cases where the winner changed</h3>
+<p>For 1,787 edits, the edited model chose a different answer. In the remaining 253, the winner stayed the same. We assigned these groups only after revealing the outputs. No certificate failed in either group.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Winner</th>
+<th>Ranking</th>
+<th style="text-align: right;">Certified</th>
+<th style="text-align: right;">Strict matches</th>
+<th style="text-align: right;">Mean corrections</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Changed</td>
+<td>Shared</td>
+<td style="text-align: right;">724</td>
+<td style="text-align: right;">757</td>
+<td style="text-align: right;">57.59</td>
+</tr>
+<tr class="even">
+<td>Changed</td>
+<td>Random</td>
+<td style="text-align: right;">707</td>
+<td style="text-align: right;">772</td>
+<td style="text-align: right;">57.80</td>
+</tr>
+<tr class="odd">
+<td>Changed</td>
+<td>Per edit</td>
+<td style="text-align: right;">1,024</td>
+<td style="text-align: right;">1,036</td>
+<td style="text-align: right;">53.33</td>
+</tr>
+<tr class="even">
+<td>Unchanged</td>
+<td>Shared</td>
+<td style="text-align: right;">169</td>
+<td style="text-align: right;">174</td>
+<td style="text-align: right;">52.74</td>
+</tr>
+<tr class="odd">
+<td>Unchanged</td>
+<td>Random</td>
+<td style="text-align: right;">159</td>
+<td style="text-align: right;">172</td>
+<td style="text-align: right;">53.13</td>
+</tr>
+<tr class="even">
+<td>Unchanged</td>
+<td>Per edit</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">222</td>
+<td style="text-align: right;">40.49</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-failed">What failed?</h3>
+<p>The per-edit order deferred 795 times. Of those forecasts, 13 met the strict target and <strong>782 missed it</strong>, including 19 wrong winners. With the forecasts fixed, a tighter bound could recover at most those 13 successful deferrals.</p>
+<p>The per-edit order gained 328 strict matches and lost one compared with the shared order. The loss occurred on input <strong>(16, 0)</strong>, split 1713, seed 2, with heads 1, 2 and 3 edited. All three methods correctly predicted that the winner would change from 6 to 10. All deferred. The maximum score error was 0.00008799 under the shared ranking and 0.00010051 under the per-edit ranking, just outside the target. A better aggregate result can still leave an individual forecast worse.</p>
+<h3 id="variation-between-models">Variation between models</h3>
+<p>Each row covers 340 edited cases and 68 original sums. The three middle columns count joint certificates. Every model improved over the shared ranking. Ability to solve the original task varied widely.</p>
+<div class="tablewrap" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Split and seed</th>
+<th style="text-align: right;">Shared</th>
+<th style="text-align: right;">Random</th>
+<th style="text-align: right;">Per edit</th>
+<th style="text-align: right;">Correct sums</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1712 · 0</td>
+<td style="text-align: right;">257</td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">298</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td>1712 · 1</td>
+<td style="text-align: right;">166</td>
+<td style="text-align: right;">159</td>
+<td style="text-align: right;">233</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="odd">
+<td>1712 · 2</td>
+<td style="text-align: right;">127</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="even">
+<td>1713 · 0</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">286</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>1713 · 1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">66</td>
+</tr>
+<tr class="even">
+<td>1713 · 2</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">168</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model that missed every held-out sum still yielded 286 certificates. The model that solved 66 of 68 yielded just 70. This is why we measure <strong>agreement with the model</strong> and <strong>arithmetic accuracy</strong> separately.</p>
+<h2 id="methods">Methods</h2>
+<p><strong>Design.</strong> The <a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/phase-11-plan.md">analysis plan</a> was recorded locally before training. We used the <a href="phase-10.html">Phase 10</a> architecture and 6,000 AdamW steps on each split and seed. Each one-block, four-head model had 128 ReLU units, 221 training pairs and 34 held-out pairs tested in both orders. We retained all final checkpoints.</p>
+<p><strong>Intervention.</strong> Advance the first operand's two strongest Fourier components by one position. Substitute the corresponding attention outputs for each triple of heads and for all four heads. Eleven probes per input cover the original, four singles and six pairs. Their contributions and pair interactions give the initial forecast. The unedited replay had to reproduce the original model.</p>
+<p><strong>Ranking.</strong> For edit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> and unit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">A_{tj}</annotation></semantics></math> be the larger absolute endpoint of the <a href="phase-10.html">Phase 10 residual interval</a>. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{cj}</annotation></semantics></math> be the centered output weight for class <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>. The shared order uses the mean of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">A_{tj}</annotation></semantics></math> over edits times the mean of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|B_{cj}|</annotation></semantics></math> over classes. The per-edit order uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>A</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><munder><mo>max</mo><mi>c</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>B</mi><mrow><mi>c</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+s_{tj} = A_{tj} \max_c |B_{cj}|.
+</annotation></semantics></math></p>
+<p>Higher values come first, with ties broken by unit index. Random keys come from NumPy PCG64 seeded by <code>[1100, split, fit seed]</code>. All methods use the positive shared-score pool. A selected member still costs one correction if its potential is zero for this particular edit.</p>
+<p><strong>Stopping and checks.</strong> Every eight positions we checked the lower bound on the winner's lead and the upper bound on the largest score error. The first must exceed 0.000000001 and the second plus that guard must be within tolerance. We stopped at the first joint pass or deferred at the cap. We fixed the forecasts for each fit before checking the edited outputs. The secondary grid covered caps 8, 16, 32, 64, 96 and 128 at tolerances 0.0001, 0.01 and 0.1. All three orders reconstructed every score in a separate full-correction pass without early stopping.</p>
+<h2 id="discussion-and-limitations">Discussion and limitations</h2>
+<p>A second training run reproduced all six parameter sets, training histories and eight planned result tables. A separate NumPy calculation checked rankings, predictions, bounds and stopping points across 110,160 repeated case and setting rows. The largest numerical difference was below 0.00000000000055. No winner, score or joint certificate failed. These are real-arithmetic bounds checked in float64 with a guard. A proof covering floating-point rounding remains open.</p>
+<p>The six models solved 188 of 408 held-out sums. Fits share splits, inputs recur in both orders and each input gives five related edits. The numbers describe this finite experiment. We tested one seeded random order per edit. Ranking and certification require internal access. These tests leave human understanding, runtime savings, and transfer to larger models unmeasured.</p>
+<h3 id="proposed-phase-12">Proposed Phase 12</h3>
+<p>Does ordering the remaining units by size help after excluding zero-effect units for each edit? Compare a magnitude ranking, a seeded shuffle and the original shared ordering restricted to that same per-edit pool. Keep an unrestricted shared control. Use fresh splits and report joint coverage, strict matches, mean corrections and false certificates separately for triples and all four heads. Test the tight target and a looser tolerance where incomplete corrections may suffice. This comparison has yet to run.</p>
+<h2 id="references">References</h2>
+<p><a href="phase-10.html">Phase 10</a> defines the interval derivation and shared control. The <a href="updates.html#review-2026-12-21">21 December review</a> discusses <a href="https://arxiv.org/abs/2612.30827">Wen et al.</a> on controlled changes to arithmetic outputs and <a href="https://arxiv.org/abs/2612.31107">Rafiuddin and Subah</a> on isolating the effect of feature selection. These are related studies on different tasks.</p>
+<h2 id="data-and-reproducibility">Data and reproducibility</h2>
+<p>Run the executed notebook or <a href="https://github.com/Musteel/black-box-ai-research/blob/main/research/run_phase11.py">Python script</a> with the unopened ZIP beside it. Set <code>CACHE = None</code> to retrain. The archive includes the plan, source, versions, six checkpoints, histories, split assignments, per-model and per-edit tables, audit and exploratory counts. The budget CSV includes all edits and two subsets. Use the rows marked <code>all</code> for totals. The case CSV contains one row per edit and order at the primary setting.</p>
+<a class="filelink" href="files/phase-11/Phase_11_Rankings.ipynb" download><b>IPYNB</b><span>Phase_11_Rankings.ipynb</span><small>70.7 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-11/Phase_11_Experiment.zip" download><b>ZIP</b><span>Phase_11_Experiment.zip</span><small>826.6 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-11/Phase_11_Budget_Results.csv" download><b>CSV</b><span>Phase_11_Budget_Results.csv</span><small>19.2 KB</small><span aria-hidden="true">↓</span></a><a class="filelink" href="files/phase-11/Phase_11_Replay_Cases.csv" download><b>CSV</b><span>Phase_11_Replay_Cases.csv</span><small>1.2 MB</small><span aria-hidden="true">↓</span></a><div class="endnav"><a href="phase-10.html">← Phase 10</a><a href="roadmap.html#open-questions">Open questions →</a></div></article></div></main>
+<footer><div class="wrap base"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="" width="23" height="25">Black-Box AI Research</a><a href="roadmap.html#criteria-for-genuine-transparency">Evaluation criteria</a><a href="downloads.html">Research files</a><a href="#main">Back to top ↑</a></div></footer>
+</body></html>

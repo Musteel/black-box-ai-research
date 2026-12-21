@@ -1,3 +1,55 @@
+# Review 2026-12-21
+
+**20–21 December 2026 · 13–19 December overlap for indexing delays.** Four new submissions and one revision appeared in the 21 December arXiv listings. The manuscripts were submitted earlier. Their listing dates explain why they enter this review after the 19 December supplement. The strongest lesson for [Phase 11](phase-11.md) is to ask what a control actually rules out. Correctly forecasting a change, identifying its cause and checking the answer against ground truth are three separate tests.
+
+## When another wrong digit helps
+
+[Liuyuan Wen, Haotian Zhang, Wenya Wang, Wenbin Li and Yang Gao · A Wrong Turn in Addition](https://arxiv.org/abs/2612.30827) · v1 submitted 18 December · authors report ICLR 2027 acceptance
+
+In 800 selected addition problems, Qwen3-4B-Instruct-2507 made an early error. The next digit was correct 41.5% of the time when the model read its own mistake. Supplying the right digit raised that figure to 98.38%. Even supplying a different wrong digit gave 89.63% ([Table 1](https://arxiv.org/html/2612.30827v1)). Changing the model's continuation can yield a large improvement without fixing the first error. This measures the next digit on a selected subset.
+
+**Implication.** A random intervention can be informative in its own right. Keep all three rankings and count what each certifies. Our single-output modular addition model cannot test the paper's proposed mechanism for generating a sequence of digits.
+
+## What does an edit-specific choice buy?
+
+[Rifat Rafiuddin and Faria Zarin Subah · SAE-Locked LoRA](https://arxiv.org/abs/2612.31107) · v1 submitted 18 December · authors report ICLR 2027 acceptance
+
+The authors restrict a knowledge edit to sparse features selected for that edit. On CounterFact they report a locality score of 89.5 against 63.7 for ordinary LoRA, with edit success of 99.6 against 99.8. A separate comparison holding the objective fixed gave a smaller gain of 7.5 locality points over principal components (paired 95% interval 6.7–8.3). AlphaEdit had higher locality in the [main comparison](https://arxiv.org/pdf/2612.31107).
+
+**Implication.** The choice of control changes the claim. Phase 11 changes both which units come first and how their weights are summarized. Phase 12 would compare rankings within the same set of units that can affect the particular edit. We reconstruct model outputs here. We do not change the stored knowledge of the model.
+
+## Can one model verify another?
+
+[Mingyu Jin and colleagues · Glassbox for a Black Box](https://arxiv.org/abs/2612.29452) · v1 submitted 16 December · preprint
+
+A probe read the internal activations of an open model as it processed a closed model's reasoning. Across five benchmarks the best attention-head probe achieved mean AUROC 0.824 for detecting incorrect answers, versus 0.789 for prompting the same reader as a judge. Transfer from mathematics was weaker on law and medicine. The [authors](https://arxiv.org/html/2612.29452v1) also flag optimistic single-neuron selection on held-out scores.
+
+**Implication.** This is evidence that a reader can rank errors. The generator's internal mechanism remains unknown. In Phase 11, the analysis has access to the actual model's weights. We report its arithmetic accuracy alongside the fidelity of our reconstruction and retain even the weakest fit.
+
+## What makes a causal explanation composable?
+
+[Shunxing Fan and Jiji Zhang · Characterizing Constructive Causal Abstraction via Intervention Composition](https://arxiv.org/abs/2612.29649) · v1 submitted 17 December · authors report ICLR 2027 acceptance
+
+A mathematical counterexample shows that even a low-level model without causal edges can admit high-level descriptions with very different causal graphs under a strong abstraction criterion. The authors establish conditions under which preserving the composition of interventions constrains the mapping. The [theorem](https://arxiv.org/html/2612.29649v1) depends on the allowed intervention domain.
+
+**Implication.** Even perfect recovery of 17 outputs for five edits would leave open how two proposed high-level causes interact. Future claims should name the interventions they cover and test combinations explicitly. We have no proof of a unique causal abstraction.
+
+## A revised account of transfer between circuits
+
+[Nura Aljaafari, Danilo S. Carvalho and André Freitas · Towards Coherent Mechanistic Interpretability through Inductive Logic](https://arxiv.org/pdf/2605.21303) · v2 dated 18 December · revised preprint
+
+The [May record](https://arxiv.org/abs/2605.21303) used a different title, *From Circuit Evidence to Mechanistic Theory*. The December manuscript recasts the method as learning logical rules from circuits. It compares transferred rules with random and same-layer removals across ten transformers and eleven behaviors. The authors report larger performance drops for the components their rules selected. In a separate classification test the reported performance was comparable to a graph kernel. The logical proofs concern relations between rules. Equivalent model behavior under all interventions remains unproven.
+
+**Implication.** Keep results by checkpoint. A transferable procedure can select different units on every model. Testing whether the same mechanism recurs requires a separate transfer experiment.
+
+## Coverage and exclusions
+
+We searched arXiv full-text results and the [machine learning](https://arxiv.org/list/cs.LG/2026-12), [language](https://arxiv.org/list/cs.CL/2026-12) and [AI](https://arxiv.org/list/cs.AI/2026-12) listings, including replacements, and checked scholarly web results for XAI, mechanistic interpretability, causal interventions, faithful explanations, circuits and verification. Date-filtered search results included older work. We used the dated announcement lists and primary manuscripts to check inclusion, comparing arXiv identifiers without version suffixes, DOIs where available, titles and authors against the reading list and both previous updates. Cross-listings count once.
+
+We could verify three author statements about acceptance, with no independently verified new proceedings publication or independent replication of this project's test in this search. The other two records are preprints. We could see a replacement listing for arXiv 2608.11197, but could not retrieve its manuscript to check what changed. It remains unscreened. Coverage is incomplete and the findings above are the authors' results.
+
+**Project decision.** [The Phase 11 report](phase-11.md) separates planned results from an exploratory count of units with a possible effect. The next comparison would test whether the size of that effect helps order the units once zero-effect units have been removed.
+
 # Phase 10 supplement
 
 **19 December 2026 · Search window 20 November–19 December 2026.** The previous review already covered today. A second search of arXiv and scholarly web results found two additional papers within the same 30 days. Neither is known to have appeared since the first search. We checked titles, authors, versions and arXiv identifiers against the reading list and earlier review. We found no verified new independent replication of the Phase 10 test.

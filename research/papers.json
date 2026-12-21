@@ -133,5 +133,30 @@
     "url": "https://arxiv.org/abs/2612.18644",
     "title": "A Two-Axis Evaluation Metric for Trustworthiness in Sparse Autoencoders for Mechanistic Interpretability",
     "authors": "Kay, Sarmah & Pasquali · December 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.30827",
+    "title": "A Wrong Turn in Addition: Generation, Routing, and Correction of Arithmetic Errors in LLMs",
+    "authors": "Wen et al. · 18 December 2026 · arXiv v1, authors report ICLR 2027 acceptance"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.31107",
+    "title": "SAE-Locked LoRA: Edit-Specific Sparse-Feature Gradient Routing for Low-Interference Knowledge Editing",
+    "authors": "Rafiuddin & Subah · 18 December 2026 · arXiv v1, authors report ICLR 2027 acceptance"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.29452",
+    "title": "Glassbox for a Black Box: Probing Small LLMs' Internal Signals for Better Verification and Reasoning",
+    "authors": "Jin et al. · 16 December 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.29649",
+    "title": "Characterizing Constructive Causal Abstraction via Intervention Composition",
+    "authors": "Fan & Zhang · 17 December 2026 · arXiv v1, authors report ICLR 2027 acceptance"
+  },
+  {
+    "url": "https://arxiv.org/pdf/2605.21303",
+    "title": "Towards Coherent Mechanistic Interpretability through Inductive Logic",
+    "authors": "Aljaafari, Carvalho & Freitas · 18 December 2026 · Revised preprint, v2"
   }
 ]

@@ -1,0 +1,13 @@
+# Phase 11 protocol · 21 December 2026
+
+Recorded locally before training and testing. This is a fixed analysis plan, without external preregistration.
+
+**Question.** On fresh splits, does ranking the missing ReLU terms separately for each proposed head edit increase the share of cases certified for both the winner and every centered score at the same cap? Compare the same edits under all three orders.
+
+**Sample and stop.** Use the Phase 10 addition task, architecture, split algorithm and AdamW settings. Fit splits 1712 and 1713, seeds 0, 1 and 2, exactly 6,000 steps each. Keep all six final models regardless of accuracy. Use every held-out ordered input (68 per fit) with all four triples of heads and the four-head edit. Shift the two strongest frequencies of the first operand by one. No interim sample changes. Report failures, including failed controls.
+
+**Orders.** Compute the Phase 10 hinge residual intervals from eleven probes and known weights. Let A be the larger absolute endpoint for each edit and unit, B the centered output matrix. The shared control uses mean A over edits times mean absolute B over classes. The proposed order uses each edit’s A times maximum absolute B over classes. Rank descending with stable unit-index ties. A random control uses one uniform key per unit per edit and input, drawn in edit/input/unit order by NumPy PCG64 seeded with [1100, split, fit seed]. All orders use the same pool of units with positive shared score, placing other units last and skipping them. An eligible unit with zero effect for this edit still costs one correction if selected.
+
+**Endpoints.** Primary cap 64 ranked positions and absolute tolerance 0.0001. Check every eight positions, stop at the first winner slack > 1e-9 and score radius + 1e-9 <= tolerance. Defer at the cap otherwise. Report joint coverage and paired gains/losses versus shared. Report strict empirical matches (same winner and maximum centered score error within tolerance), mean actual corrections, and false winner, score and joint certificates. Include changed and unchanged winners, fit and edit breakdowns. Secondary grid of caps 8, 16, 32, 64, 96, 128 and tolerances 0.1, 0.01, 0.0001. Use descriptive comparisons because observations repeat.
+
+**Checks.** Require original replay agreement. Freeze all orders and forecasts for a fit before revealing target outputs. Independently check all settings in NumPy. Require valid bounds, zero false certificates and agreement at full correction without stopping for all orders (numerical guard 1e-9). Treat any violation as a failed check. Count terms only, without drawing conclusions about runtime or human comprehension.
