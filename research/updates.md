@@ -1,3 +1,65 @@
+# Review 2026-12-25
+
+**22–25 December 2026, with a 15–21 December overlap for indexing delays.** Seven manuscripts newly listed in this window inform [Phase 12](phase-12.md). The central question is what a small set of chosen components actually explains. Some methods predict behavior well without identifying a unique mechanism. Others guarantee an outcome only after an earlier selection step. We therefore tested the selection step and the ordering step separately.
+
+## When does zero mean irrelevant?
+
+[Marcelo Arenas, Ricardo Rodriguez-Reveco and María Alejandra Schild · A Spectral Theory of Explanations](https://arxiv.org/abs/2612.40833) · submitted 24 December, listed 25 December · extended manuscript, authors report AAAI-27 acceptance
+
+For Boolean classifiers and interventional SHAP with a uniform background, the authors explain why attribution and formal relevance can disagree. SHAP weights interactions by their order. Relevance can depend on exact cancellation. They show that no linear index on the spectral coefficients generally vanishes exactly for irrelevant features. They construct a nonlinear index that does.
+
+**For this project.** Phase 12 excludes a term only if the interval and output weights bound its contribution at zero. A small attribution or a small observed sum would be insufficient. The theorem concerns Boolean features. Our numerical test concerns hidden units under a particular edit.
+
+## Where does the guarantee start?
+
+[Dongfang Zhao · CertK](https://arxiv.org/abs/2612.31652) · submitted 18 December, listed 22 December · preprint
+
+CertK selects attention keys distributed across devices. The final selection preserves the exact top set among the candidates that survived screening. An approximate local scorer can still exclude a key during screening. This is a useful distinction even when downstream benchmark performance looks similar.
+
+**For this project.** Check the whole output after dropping terms. In Phase 12, every filtered order had to reconstruct every score when allowed to finish, including cases deferred under the smaller budget.
+
+## Can one ranking identify the right circuit?
+
+[Aviral Chawla, Giorgio Boccarella and Juniper Lovato · Evolutionary Search for Epistatic Circuits in LLMs](https://arxiv.org/abs/2612.35760) · submitted 21 December, listed 23 December · preprint
+
+On an indirect-object task in Qwen-2.5-0.5B, the authors report that swapping circuit edges at a fixed 0.1% budget raised their held-out faithfulness measure from 0.33 to 0.83. Different searches found different circuits with similar performance. When the counterfactual changed, all compared methods lost most of their faithfulness. The search also required thousands of circuit evaluations.
+
+[Daniel Palamarchuk, Zhongzheng Xu and Sarah Wiegreffe · Revisiting and Expanding Circuit Overlap Metrics](https://arxiv.org/abs/2612.35319) · submitted 21 December, listed 22 December · preprint. The 22 December revision fixed figure display only and counts once.
+
+The authors compared 52 circuits, including 48 from a controlled tracking benchmark. Directional and importance-weighted overlap tracked transfer better across variants of the same task. Two measures of whole-circuit similarity were indistinguishable by this criterion. Tests that exchanged parts of the circuits localized differences hidden by the overall scores.
+
+**For this project.** Keep identical budgets and compare the same edits one by one. Equal totals can hide different successes. In Phase 12 we checked which cases changed and separated three-head from four-head interventions.
+
+## Can a weaker reconstruction still teach us something?
+
+[Frank Qiu · Many-to-Many Sparse Routing between Interpretable Features](https://arxiv.org/abs/2612.36334) · submitted 22 December, listed 23 December · preprint
+
+Qiu fitted a sparse map between two sets of learned features. Its weights helped predict intervention effects. A competing transcoder had lower reconstruction error in all 18 comparisons across layers and budgets. Even so, a larger fraction of the sparse map’s edges helped reconstruction than in the correlation-based control. Ranking an entire approximation and testing individual connections answer different questions.
+
+**For this project.** Report both the guarantee and the observed error. The shuffle control’s extra strict matches at the tight threshold prompted a separate check of the typical error in difficult cases.
+
+## Does the choice of baseline or metric change the answer?
+
+[Seungjae Ryan Lee · A Self-versus-Peer Test of Pre-generation Probes](https://arxiv.org/abs/2612.40550) · submitted 24 December, listed 25 December · author reports acceptance at the NeurIPS 2026 AIMO Interpretability Challenge Workshop
+
+On an 8,000-problem comparison, a probe using the target Olmo model’s representation had a rank correlation of 0.350 with its adjusted solve-rate target. A probe using a peer model’s representation reached 0.348. Much of the predictive signal was shared. Prediction alone gives weak evidence of a model-specific mechanism.
+
+[Aishwarya Budhkar and Trishita Dhara · Do XAI Metrics Agree in Digital Pathology?](https://arxiv.org/abs/2612.32789) · submitted 12 December, newly listed 22 December · preprint
+
+Across three image datasets, the preferred explainer varied with the model and the evaluation metric. The experiments used image tiles. The result is indirect evidence about choosing metrics and says little about our transformer’s internal computation.
+
+**For this project.** A control should share everything except the factor under test. We kept the same eligible terms for all three filtered orders and recorded the winner, all scores and the cost of corrections separately.
+
+## Search coverage and exclusions
+
+We checked the [machine learning](https://arxiv.org/list/cs.LG/2026-12), [language](https://arxiv.org/list/cs.CL/2026-12) and [AI](https://arxiv.org/list/cs.AI/2026-12) listings, including a search of replacements, plus full-text arXiv and scholarly web searches covering circuits, XAI, causal interventions, replication, verification and faithful explanations. We compared primary manuscripts, submission histories, titles, author names, version-independent arXiv IDs and available DOIs against the earlier reviews and bibliography. The dates above distinguish submission from listing. We selected the contributions most relevant to the experiment.
+
+**Status.** We reviewed five preprints and two manuscripts reporting acceptance. We could not independently confirm a new peer-reviewed proceedings version or a direct replication of this experiment. Our second fit is an internal reproducibility check. The studies above report their own results.
+
+**Search limits.** We could not inspect the full manuscripts for arXiv 2612.31863 and 2612.31878 or resolve the previously flagged revision of 2608.11197. We excluded them from the findings. The searches do not guarantee complete coverage of revisions.
+
+**Next test.** [The Phase 13 proposal](phase-12.md#proposed-phase-13) asks whether small errors after shuffling came from individually negligible terms or cancellation between larger terms. That distinction needs direct measurements after the forecasts are frozen.
+
 # Review 2026-12-21
 
 **20–21 December 2026 · 13–19 December overlap for indexing delays.** Four new submissions and one revision appeared in the 21 December arXiv listings. The manuscripts were submitted earlier. Their listing dates explain why they enter this review after the 19 December supplement. The strongest lesson for [Phase 11](phase-11.md) is to ask what a control actually rules out. Correctly forecasting a change, identifying its cause and checking the answer against ground truth are three separate tests.

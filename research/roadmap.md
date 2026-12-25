@@ -6,7 +6,7 @@ How much of a trained network’s computation can we omit while still predicting
 
 **Transformer mechanisms.** [Phase 4](phase-4.md) tests whether modular addition depends on periodic components. [Phase 5](phase-5.md) isolates the effect of shifting those components. [Phase 6](phase-6.md) accounts for interactions between attention heads when the next layer squares its inputs.
 
-**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score. [Phase 11](phase-11.md) tests whether the order of hidden-unit corrections improves that guarantee.
+**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score. [Phase 11](phase-11.md) tests whether the order of hidden-unit corrections improves that guarantee. [Phase 12](phase-12.md) separates the effect of excluding irrelevant corrections from the effect of sorting the rest.
 
 # Open questions
 
@@ -18,7 +18,9 @@ How much of a trained network’s computation can we omit while still predicting
 
 **Phase 11 result.** At a cap of 64, ranking units separately for each edit raised joint coverage from 893 to 1,245 of 2,040 cases. The new ranking certified exactly those edits with at most 64 units whose contribution could be nonzero. All three methods tied on edits to all four heads.
 
-**Proposed Phase 12.** How much does ranking by magnitude help once we remove zero-effect units for each edit? Compare magnitude, random and shared orders over the same reduced pool, keeping the full shared ranking as a control. Use fresh splits, separate triples from four-head edits and test tight and loose score tolerances. Measure strict matches, joint coverage, corrections and false certificates.
+**Phase 12 result.** On fresh splits, dropping zero-effect units added 457 certificates at cap 64 and tolerance 0.0001. Sorting the remaining terms by magnitude changed no certificates. At tolerance 0.1, it added 38 and lost two. Shuffling gave more strict matches at the tight limit, even with larger typical errors on difficult cases.
+
+**Proposed Phase 13.** Check why shuffling produced some very small errors. On fresh splits, freeze predictions before measuring the omitted contributions. Separate individually negligible contributions from cancellation between larger terms. Compare the three filtered orders at the same cap and report how often the winner and every score match, alongside median and worst error.
 
 # Criteria for genuine transparency
 

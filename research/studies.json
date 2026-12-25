@@ -97,5 +97,14 @@
     "measure": "Joint certificates in 2,040 edits", "scale": 2040,
     "bars": [["Seeded random", 866], ["Shared across edits", 893], ["Per edit", 1245]],
     "caption": "All three methods used the same six models, a cap of 64 corrections and an error tolerance of 0.0001 per centered score."
+  },
+  {
+    "title": "Does sorting matter after filtering?",
+    "topic": "Intervention fidelity",
+    "summary": "Skipping units with zero possible contribution added 457 certificates. Sorting the rest helped only under some budgets and error limits.",
+    "value": "+457", "metric": "certificates from filtering",
+    "measure": "Joint certificates in 2,040 edits", "scale": 2040,
+    "bars": [["Shared", 636], ["Filtered", 1093], ["Magnitude", 1093], ["Shuffle", 1093]],
+    "caption": "With up to 64 corrections and an error limit of 0.0001 per score, the three filtered orders certified the same 1,093 edits."
   }
 ]

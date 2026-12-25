@@ -158,5 +158,40 @@
     "url": "https://arxiv.org/pdf/2605.21303",
     "title": "Towards Coherent Mechanistic Interpretability through Inductive Logic",
     "authors": "Aljaafari, Carvalho & Freitas · 18 December 2026 · Revised preprint, v2"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.40833",
+    "title": "A Spectral Theory of Explanations: Connecting SHAP Values with Formal Explanations",
+    "authors": "Marcelo Arenas, Ricardo Rodriguez-Reveco, María Alejandra Schild · 24 Dec 2026 · Extended manuscript, authors report AAAI-27 acceptance"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.31652",
+    "title": "CertK: Distributed Certified Indexing for Sharded Sparse Attention in Long-Context Language Models",
+    "authors": "Dongfang Zhao · 18 Dec 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.35760",
+    "title": "Evolutionary Search for Epistatic Circuits in LLMs",
+    "authors": "Aviral Chawla, Giorgio Boccarella, Juniper Lovato · 21 Dec 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.35319",
+    "title": "Revisiting and Expanding Circuit Overlap Metrics via a Compositional Penguins Task",
+    "authors": "Daniel Palamarchuk, Zhongzheng Xu, Sarah Wiegreffe · 21 Dec 2026 · Preprint, v2 on 22 Dec 2026"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.36334",
+    "title": "Many-to-Many Sparse Routing between Interpretable Features",
+    "authors": "Frank Qiu · 22 Dec 2026 · Preprint"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.40550",
+    "title": "A Self-versus-Peer Test of Pre-generation Probes in the AIMO Interpretability Challenge",
+    "authors": "Seungjae Ryan Lee · 24 Dec 2026 · Author reports NeurIPS 2026 AIMO workshop acceptance"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.32789",
+    "title": "Do XAI Metrics Agree in Digital Pathology? A Cross-Dataset Study of Explainer Evaluation in Clinically Relevant Histology Models",
+    "authors": "Aishwarya Budhkar, Trishita Dhara · 12 Dec 2026 · Preprint"
   }
 ]

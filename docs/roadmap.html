@@ -13,7 +13,7 @@
 <h2 id="research-programme">Research programme</h2>
 <p><strong>Attribution and causal tests.</strong> <a href="phase-1.html">Phase 1</a> reconstructs the scores of a four-neuron XOR network under every binary mask. <a href="phase-2.html">Phase 2</a> finds a counterexample to inferring neuron behavior from feature importance. <a href="phase-3.html">Phase 3</a> shows that a signal can be easy to decode and difficult to transfer by intervention.</p>
 <p><strong>Transformer mechanisms.</strong> <a href="phase-4.html">Phase 4</a> tests whether modular addition depends on periodic components. <a href="phase-5.html">Phase 5</a> isolates the effect of shifting those components. <a href="phase-6.html">Phase 6</a> accounts for interactions between attention heads when the next layer squares its inputs.</p>
-<p><strong>Verification.</strong> <a href="phase-7.html">Phase 7</a> isolates the effect of ReLU gates. <a href="phase-8.html">Phase 8</a> bounds the influence of omitted units. <a href="phase-9.html">Phase 9</a> tests early stopping for the winner. <a href="phase-10.html">Phase 10</a> asks what changes when the guarantee also covers every score. <a href="phase-11.html">Phase 11</a> tests whether the order of hidden-unit corrections improves that guarantee.</p>
+<p><strong>Verification.</strong> <a href="phase-7.html">Phase 7</a> isolates the effect of ReLU gates. <a href="phase-8.html">Phase 8</a> bounds the influence of omitted units. <a href="phase-9.html">Phase 9</a> tests early stopping for the winner. <a href="phase-10.html">Phase 10</a> asks what changes when the guarantee also covers every score. <a href="phase-11.html">Phase 11</a> tests whether the order of hidden-unit corrections improves that guarantee. <a href="phase-12.html">Phase 12</a> separates the effect of excluding irrelevant corrections from the effect of sorting the rest.</p>
 <h2 id="open-questions">Open questions</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -38,7 +38,8 @@
 </tbody>
 </table></div>
 <p><strong>Phase 11 result.</strong> At a cap of 64, ranking units separately for each edit raised joint coverage from 893 to 1,245 of 2,040 cases. The new ranking certified exactly those edits with at most 64 units whose contribution could be nonzero. All three methods tied on edits to all four heads.</p>
-<p><strong>Proposed Phase 12.</strong> How much does ranking by magnitude help once we remove zero-effect units for each edit? Compare magnitude, random and shared orders over the same reduced pool, keeping the full shared ranking as a control. Use fresh splits, separate triples from four-head edits and test tight and loose score tolerances. Measure strict matches, joint coverage, corrections and false certificates.</p>
+<p><strong>Phase 12 result.</strong> On fresh splits, dropping zero-effect units added 457 certificates at cap 64 and tolerance 0.0001. Sorting the remaining terms by magnitude changed no certificates. At tolerance 0.1, it added 38 and lost two. Shuffling gave more strict matches at the tight limit, even with larger typical errors on difficult cases.</p>
+<p><strong>Proposed Phase 13.</strong> Check why shuffling produced some very small errors. On fresh splits, freeze predictions before measuring the omitted contributions. Separate individually negligible contributions from cancellation between larger terms. Compare the three filtered orders at the same cap and report how often the winner and every score match, alongside median and worst error.</p>
 <h2 id="criteria-for-genuine-transparency">Criteria for genuine transparency</h2>
 <p>We assess claims individually. These criteria define project tests and have no standing as a universal certification standard.</p>
 <div class="tablewrap" tabindex="0"><table>

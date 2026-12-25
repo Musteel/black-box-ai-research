@@ -187,3 +187,101 @@ assert Counter((p['shared'][0],p['edit'][0]) for p in pairs.values())=={
 assert sum(p['shared'][1] and not p['edit'][1] for p in pairs.values())==1
 assert all(sum(p[m][0] for k,p in pairs.items() if k[-1]=='H0+H1+H2+H3')==171 for m in policies)
 print('Phase 11 verified across 162 aggregate rows and 6,120 paired case rows')
+
+# Phase 12. Recount both cap-64 endpoints and paired gains/losses.
+folder=docs/'files/phase-12'
+budget=folder/'Phase_12_Budget_Results.csv'
+cases=folder/'Phase_12_Replay_Cases.csv'
+pairs_csv=folder/'Phase_12_Paired_Results.csv'
+with zipfile.ZipFile(folder/'Phase_12_Experiment.zip') as archive:
+    for f in (budget,cases,pairs_csv,root/'research/run_phase12.py',root/'research/phase-12-plan.md'):
+        assert archive.read(f.name)==f.read_bytes(),f
+    assert len([name for name in archive.namelist() if name.endswith('.pt')])==6
+    audit=list(csv.DictReader(archive.read('audit.csv').decode().splitlines()))
+    assert len(audit)==48 and sum(int(r['checks']) for r in audit)==293760
+    assert max(float(r['max_difference']) for r in audit)<1e-9
+    shuffles=list(csv.DictReader(archive.read('shuffle_sensitivity.csv').decode().splitlines()))
+    assert len(shuffles)==270 and all(int(r['false_joint'])==0 for r in shuffles)
+    assert {int(r['joint_cert']) for r in shuffles if r['cap']=='64'
+            and r['tol']=='0.0001' and r['stratum']=='all'}=={1093}
+    fits=list(csv.DictReader(archive.read('models.csv').decode().splitlines()))
+    assert len(fits)==6 and sum(int(r['correct']) for r in fits)==160
+dashboard=json.loads(re.search(r'const table=(\{.*\});',read(docs/'phase-12.html'))[1])
+policies={'shared','filtered','magnitude','shuffle'}
+counts={'all':2040,'triples':1632,'four':408}
+settings={(c,t,g) for c in ('8','16','32','64','96','128')
+          for t in ('0.0001','0.01','0.1') for g in counts}
+data={}
+for r in csv.DictReader(read(budget).splitlines()):
+    cap,tol,group,policy=(r[k] for k in ('cap','tol','stratum','policy'))
+    key=(cap,tol,group,policy)
+    assert key not in data
+    data[key]=r
+    a=dashboard[cap][tol][group][policy]
+    assert all(int(r[k])==v for k,v in a.items())
+    assert a['joint_cert']<=a['strict']<=a['n']==counts[group]
+    assert a['terms']<=a['n']*int(cap)
+    assert int(r['cert_over_cap'])<=int(r['over_cap'])
+    assert all(int(r[k])==0 for k in ('false_joint','false_score','false_win'))
+    if cap=='128':assert a['joint_cert']==a['n']
+assert data.keys()=={(*s,p) for s in settings for p in policies}
+paired={}
+for r in csv.DictReader(read(cases).splitlines()):
+    tol,order=r['tol'],r['policy']
+    identity=edit_id(r)
+    block=paired.setdefault((tol,identity),{})
+    assert order in policies and order not in block
+    assert int(r['possible'])<=int(r['common'])<=128
+    size=int(r['common'] if order=='shared' else r['possible'])
+    k=int(r['checked_at'])
+    assert k in range(8,65,8) and int(r['used'])==min(k,size)
+    scores=float(r['radius'])+1e-9<=float(tol)
+    win=float(r['slack'])>1e-9
+    match=r['actual']==r['pred']
+    strict=match and float(r['worst'])<=float(tol)
+    assert float(r['worst'])<=float(r['radius'])+1e-9
+    assert not win or match
+    assert not scores or float(r['worst'])<=float(tol)
+    assert (r['joint_cert']=='True')==(win and scores)
+    assert (r['strict']=='True')==strict
+    assert k==64 or win and scores
+    if tol=='0.0001' and order!='shared':
+        assert (win and scores)==(size<=64)
+    block[order]=r
+assert len(paired)==4080
+for block in paired.values():
+    assert block.keys()==policies
+    assert len({tuple(r[k] for k in ('actual','original','common','possible')) for r in block.values()})==1
+def subset(tol,group):
+    return [b for (t,k),b in paired.items() if t==tol and
+            (group=='all' or (k[-1]=='H0+H1+H2+H3')==(group=='four'))]
+for tol in ('0.0001','0.1'):
+    for group,n in counts.items():
+        blocks=subset(tol,group)
+        assert len(blocks)==n
+        for policy in policies:
+            rows=[b[policy] for b in blocks]
+            target=data['64',tol,group,policy]
+            assert sum(int(r['used']) for r in rows)==int(target['terms'])
+            assert sum(int(r['possible'])>64 and r['joint_cert']=='True' for r in rows)==int(target['cert_over_cap'])
+            for metric in ('joint_cert','strict'):
+                assert sum(r[metric]=='True' for r in rows)==int(target[metric])
+seen=set()
+for r in csv.DictReader(read(pairs_csv).splitlines()):
+    cap,tol,group,metric,a,b=(r[k] for k in ('cap','tol','stratum','metric','method','control'))
+    key=(cap,tol,group,metric,a,b)
+    assert key not in seen
+    seen.add(key)
+    gains,losses,both,neither=(int(r[k]) for k in ('gains','losses','both','neither'))
+    assert gains+losses+both+neither==counts[group]
+    assert gains+both==int(data[cap,tol,group,a][metric])
+    assert losses+both==int(data[cap,tol,group,b][metric])
+    if metric=='joint_cert' and b=='filtered':
+        assert [gains,losses]==dashboard[cap][tol][group]['pairs']
+    if cap=='64' and tol in ('0.0001','0.1'):
+        observed=Counter((p[a][metric]=='True',p[b][metric]=='True') for p in subset(tol,group))
+        assert observed[True,False]==gains and observed[False,True]==losses
+assert len(seen)==324
+assert dashboard['64']['0.0001']['all']['pairs']==[0,0]
+assert dashboard['64']['0.1']['all']['pairs']==[38,2]
+print('Phase 12 verified across 216 aggregates, 324 comparisons and 16,320 case rows')

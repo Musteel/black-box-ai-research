@@ -46,10 +46,10 @@ def rows():
     return ''.join(reversed(rows))
 
 def coverage():
-    """Compare joint coverage on identical edits at each measured Phase 11 cap."""
-    with (OUT/'files/phase-11/Phase_11_Budget_Results.csv').open() as f:
+    """Compare joint coverage on identical edits at each measured Phase 12 cap."""
+    with (OUT/'files/phase-12/Phase_12_Budget_Results.csv').open() as f:
         grid=[r for r in csv.DictReader(f) if r['stratum']=='all' and r['tol']=='0.0001']
-    rows=[r for r in grid if r['policy']=='edit']
+    rows=[r for r in grid if r['policy']=='filtered']
     def x(cap):
         return 58+(int(cap)-8)*3.35
     def y(pct):
@@ -61,7 +61,7 @@ def coverage():
         cap=int(row['cap'])
         layers.append(f'<text x="{x(cap)}" y="252" text-anchor="middle">{cap}</text>')
     layers.append(f'<path class="marker" d="M{x(64)} 26V226"/>')
-    for method,color in [('shared','teal'),('edit','blue')]:
+    for method,color in [('shared','teal'),('filtered','blue')]:
         rows=[r for r in grid if r['policy']==method]
         key='joint_cert'
         pts=[(x(r['cap']),y(100*int(r[key])/int(r['n']))) for r in rows]
@@ -74,9 +74,9 @@ def coverage():
                 tx,ty,anchor=(a+10,b+17,'start') if method=='shared' else (a-9,b-10,'end')
                 layers.append(f'<text class="{color}" x="{tx}" y="{ty}" text-anchor="{anchor}">{pct:.1f}%</text>')
     return f"""<figure class="coverage">
-<figcaption><span>Joint coverage by correction cap</span><a href="phase-11.html#experiment">Phase 11 ↗</a></figcaption>
-<div class="legend"><span>Shared ranking</span><span>Per-edit ranking</span></div>
-<svg viewBox="0 0 488 268" role="img" aria-label="The share of certified edits rises with the correction cap. At 64, the shared ranking certifies 43.8% of edits and the per-edit ranking certifies 61.0%. At 128 both reach 100%.">{''.join(layers)}</svg>
+<figcaption><span>Filtering and coverage</span><a href="phase-12.html#experiment">Phase 12 ↗</a></figcaption>
+<div class="legend"><span>Shared order</span><span>Same order after filtering</span></div>
+<svg viewBox="0 0 488 268" role="img" aria-label="The share of certified edits rises with the correction cap. At 64, the shared order certifies 31.2% of edits and filtering raises coverage to 53.6%. At 128 both reach 100%.">{''.join(layers)}</svg>
 <div class="axis">Maximum correction terms per edit</div>
 <div class="note">2,040 edits · Six models · Score tolerance 0.0001</div></figure>"""
 
@@ -120,7 +120,7 @@ def study_header(i, abstract):
         span=abs(value)/scale*(50 if signed else 100)
         offset=(50-span if value<0 else 50) if signed else 0
         number=f'{value:,}'.replace('-','−')+study.get('unit','')
-        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') or (i==11 and label=='Shared across edits') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
+        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') or (i==11 and label=='Shared across edits') or (i==12 and label=='Shared') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
 <div class="track" aria-hidden="true"><i style="left:{offset}%;width:{span}%"></i></div></div>""")
     return f"""<div class="studyhead"><div class="titleblock">
 <div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase {i:02} <span>/</span> {topic}</div>
@@ -134,7 +134,7 @@ def md(s,notebook=False):
     # Pandoc parses Markdown tables and TeX. MathML is readable without a third-party service.
     s=s.replace('](updates.md','](updates.html')
     s=s.replace('> [!CALLOUT]\n>\n','').replace('](../docs/','](')
-    s=re.sub(r'\]\((roadmap|phase-\d+)\.md\)',r'](\1.html)',s)
+    s=re.sub(r'\]\((roadmap|phase-\d+)\.md(#[a-zA-Z0-9-]+)?\)',r'](\1.html\2)',s)
     s=re.sub(r'^```math\n([\s\S]*?)\n```',lambda m:'$$\n'+m[1]+'\n$$',s,flags=re.M)
     s=re.sub(r'(?m)^\[Interactive figure .+$','WIDGETPLACEHOLDER',s)
     s=re.sub(r'(?m)^\[Phase_\d+_.+?\]\((files/[^)]+)\)$',lambda m:'DOWNLOADPLACEHOLDER'+m[1],s)
@@ -176,6 +176,18 @@ def experiment(i):
                 settings[row['policy']]={key:int(row[key]) for key in
                     ('n','terms','joint_cert','strict','deferred','false_joint')}
         fragment=fragment.replace('PHASE11DATA',json.dumps(table,separators=(',',':')))
+    if i==12:
+        table={}
+        folder=OUT/'files/phase-12'
+        with (folder/'Phase_12_Budget_Results.csv').open() as f:
+            for row in csv.DictReader(f):
+                settings=table.setdefault(row['cap'],{}).setdefault(row['tol'],{}).setdefault(row['stratum'],{})
+                settings[row['policy']]={key:int(row[key]) for key in ('n','terms','joint_cert','strict')}
+        with (folder/'Phase_12_Paired_Results.csv').open() as f:
+            for row in csv.DictReader(f):
+                if row['metric']=='joint_cert' and row['control']=='filtered':
+                    table[row['cap']][row['tol']][row['stratum']]['pairs']=[int(row[k]) for k in ('gains','losses')]
+        fragment=fragment.replace('PHASE12DATA',json.dumps(table,separators=(',',':')))
     return fragment
 def widget(i):
     title=re.search(r'\[Interactive figure · (.*?)\]',notes[i-1])[1]
