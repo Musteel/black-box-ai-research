@@ -1,3 +1,37 @@
+# Review 2026-12-26
+
+**26 December 2026, with 19–25 December overlap for indexing delays.** We found one new survey record and no newly verified empirical paper or independent replication since the [25 December review](#review-2026-12-25). Two older preprints that we could not fully inspect then are now reviewed below. The [Phase 13 results](phase-13.md) give the project’s own evidence on why some random selections work.
+
+## New survey record
+
+[Venkat Ram Reddy Ganuthula · Seeing Is Not Explaining](https://www.alphaxiv.org/abs/2612.ai-model-interpretability-explanation-evaluation) · alphaXiv AI Track, v1, 26 December 2026
+
+The indexed abstract distinguishes understanding a computation, changing it successfully and knowing when to rely on its answer. These goals need different tests. We could verify the listing and abstract only. We treat this as commentary on prior work. We could not verify peer review or a new experiment.
+
+**Project implication.** Keep the edited answer, the error across all scores and the accuracy of the original model separate. In Phase 13, a correct forecast sometimes reproduces a wrong sum.
+
+## Two preprints from the previous search
+
+Both appeared in the [22 December machine learning listings](https://arxiv.org/list/cs.LG/2026-12). Their submission histories go back to September. We inspected both full manuscripts this time.
+
+[Abdallah Khemais · A Universal Sweep-Ratio Ceiling for Activation Patching](https://arxiv.org/abs/2612.31863) · v1 submitted 2 September 2026 · [full text, sections 7 and 7.9](https://arxiv.org/html/2612.31863v1)
+
+The author reports a 36.1% reduction in the cost of testing patch sites on an eight-layer CPU model by restoring saved intermediate values. The more revealing finding is negative. In a separate test, the proposed diagnostic failed all three criteria for deciding where to add a layer. The control placement gave lower loss for two of three seeds. This result is specific to the task, placement rule and training budget.
+
+**Project implication.** Explaining a result after the fact gives us a candidate for the next test. In Phase 13 we could count the units that mattered only after observing their effects. Phase 14 would have to choose an order using information available beforehand. We made no timing claim.
+
+[Hassan Farooq · Does Knowledge Distillation Preserve Explanation Faithfulness?](https://arxiv.org/abs/2612.31878) · v1 submitted 11 September 2026 · [full text](https://arxiv.org/html/2612.31878v1)
+
+The author removed features from each model according to its own ranking and measured the change in its output. The ranking of teacher and student reversed between the two datasets. Against an equally small control trained on hard labels, the distilled model had 1.44 and 3.08 times the average logit drop. On the second dataset about 95% of cases showed no response for the small models. That limits the meaning of the larger ratio. The models were tree-based. This is indirect evidence about test design, with a second dataset in the same paper.
+
+**Project implication.** Hold the eligible units and correction budget fixed. Report paired gains and losses and the number of near-zero effects alongside the headline rate. Those counts change how we interpret a seemingly better random selection.
+
+## Coverage and limits
+
+We checked the [machine learning](https://arxiv.org/list/cs.LG/recent), [AI](https://arxiv.org/list/cs.AI/recent) and [language](https://arxiv.org/list/cs.CL/recent) listings, whose newest entries were dated 25 December. We also searched scholarly web results and indexed arXiv text for circuit discovery, patching, causal intervention, explanation faithfulness, XAI, cancellation, verification and replication. We compared titles, authors, version-independent arXiv identifiers and available DOIs with the bibliography and prior reviews. No new peer-reviewed result could be confirmed in this window.
+
+**Still unresolved.** A search result for [Bolik, Stöpler and Andrzejak](https://arxiv.org/abs/2608.11197) reports a revision on 18 December. We could not compare the primary versions. We make no claim about a new result from that revision. Indexing and full-text access remain incomplete.
+
 # Review 2026-12-25
 
 **22–25 December 2026, with a 15–21 December overlap for indexing delays.** Seven manuscripts newly listed in this window inform [Phase 12](phase-12.md). The central question is what a small set of chosen components actually explains. Some methods predict behavior well without identifying a unique mechanism. Others guarantee an outcome only after an earlier selection step. We therefore tested the selection step and the ordering step separately.

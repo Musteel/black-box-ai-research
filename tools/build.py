@@ -45,40 +45,43 @@ def rows():
 <span class="num">{i:02}</span><span class="labname"><b>{title}</b><span>{summary}</span></span><span class="hit"><b>{value}</b><span>{metric}</span></span><span class="go" aria-hidden="true">↗</span></a>""")
     return ''.join(reversed(rows))
 
+def omitted_results():
+    folder=OUT/'files/phase-13'
+    data={}
+    with (folder/'Phase_13_Results.csv').open() as f:
+        for r in csv.DictReader(f):
+            view=data.setdefault(r['group'],{}).setdefault(r['tol'],{})
+            row={k:int(r[k]) for k in ('n','strict','silent','small','mixed','large','certified')}
+            row['median']=float(r['median_E'])
+            view[r['policy']]=row
+    with (folder/'Phase_13_Pairs.csv').open() as f:
+        for r in csv.DictReader(f):
+            if r['control']=='magnitude':
+                data[r['group']][r['tol']][r['method']]['pair']=[int(r[k]) for k in ('gains','losses')]
+    return data
+
 def coverage():
-    """Compare joint coverage on identical edits at each measured Phase 12 cap."""
-    with (OUT/'files/phase-12/Phase_12_Budget_Results.csv').open() as f:
-        grid=[r for r in csv.DictReader(f) if r['stratum']=='all' and r['tol']=='0.0001']
-    rows=[r for r in grid if r['policy']=='filtered']
-    def x(cap):
-        return 58+(int(cap)-8)*3.35
-    def y(pct):
-        return 226-2*pct
+    """Compare two orders at the same three tolerances on difficult edits."""
+    data=omitted_results()['difficult']
     layers=[]
-    for pct in range(0,101,25):
-        layers.append(f'<path class="grid" d="M58 {y(pct)} H460"/><text x="46" y="{y(pct)+5}" text-anchor="end">{pct}%</text>')
-    for row in rows:
-        cap=int(row['cap'])
-        layers.append(f'<text x="{x(cap)}" y="252" text-anchor="middle">{cap}</text>')
-    layers.append(f'<path class="marker" d="M{x(64)} 26V226"/>')
-    for method,color in [('shared','teal'),('filtered','blue')]:
-        rows=[r for r in grid if r['policy']==method]
-        key='joint_cert'
-        pts=[(x(r['cap']),y(100*int(r[key])/int(r['n']))) for r in rows]
-        line=' '.join(f'{a:.2f},{b:.2f}' for a,b in pts)
-        layers.append(f'<polyline class="{color}" points="{line}"/>')
-        for (a,b),row in zip(pts,rows):
-            layers.append(f'<circle class="{color}" cx="{a}" cy="{b}" r="4.3"/>')
-            if row['cap']=='64':
-                pct=100*int(row[key])/int(row['n'])
-                tx,ty,anchor=(a+10,b+17,'start') if method=='shared' else (a-9,b-10,'end')
-                layers.append(f'<text class="{color}" x="{tx}" y="{ty}" text-anchor="{anchor}">{pct:.1f}%</text>')
+    for tick in (0,50,100,150,200,250):
+        x=91+tick*1.41
+        layers.append(f'<path class="grid" d="M{x} 8 V222"/><text x="{x}" y="245" text-anchor="middle">{tick}</text>')
+    for i,tol in enumerate(('0.0001','0.01','0.1')):
+        top=20+i*74
+        layers.append(f'<text x="74" y="{top+25}" text-anchor="end">{tol}</text>')
+        for method,color,offset in [('magnitude','teal',0),('shuffle','blue',23)]:
+            n=data[tol][method]['strict']
+            w=1.41*n
+            y=top+offset
+            layers.append(f'<rect class="{color}" x="91" y="{y}" width="{w}" height="16" rx="2" fill="currentColor"/><text class="{color}" x="{99+w}" y="{y+13}">{n}</text>')
     return f"""<figure class="coverage">
-<figcaption><span>Filtering and coverage</span><a href="phase-12.html#experiment">Phase 12 ↗</a></figcaption>
-<div class="legend"><span>Shared order</span><span>Same order after filtering</span></div>
-<svg viewBox="0 0 488 268" role="img" aria-label="The share of certified edits rises with the correction cap. At 64, the shared order certifies 31.2% of edits and filtering raises coverage to 53.6%. At 128 both reach 100%.">{''.join(layers)}</svg>
-<div class="axis">Maximum correction terms per edit</div>
-<div class="note">2,040 edits · Six models · Score tolerance 0.0001</div></figure>"""
+<figcaption><span>When the ranking changes</span><a href="phase-13.html#experiment">Phase 13 ↗</a></figcaption>
+<div class="legend"><span>Magnitude</span><span>First shuffle</span></div>
+<svg viewBox="0 0 488 258" role="img" aria-label="Strict matches by score tolerance. At 0.0001 magnitude has 14 and shuffle has 30. At 0.01 they have 84 and 83. At 0.1 they have 215 and 165.">{''.join(layers)}</svg>
+<div class="axis">Strict matches among 498 difficult edits</div>
+<div class="note">Rows show the allowed error per score · 64 corrections per edit</div></figure>"""
+
 
 def overview():
     return f"""<section class="lead">
@@ -120,7 +123,7 @@ def study_header(i, abstract):
         span=abs(value)/scale*(50 if signed else 100)
         offset=(50-span if value<0 else 50) if signed else 0
         number=f'{value:,}'.replace('-','−')+study.get('unit','')
-        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') or (i==11 and label=='Shared across edits') or (i==12 and label=='Shared') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
+        rows.append(f"""<div class="comparison" data-tone="{'teal' if (signed and value>0) or (i==10 and label=='Winner') or (i==11 and label=='Shared across edits') or (i==12 and label=='Shared') or (i==13 and label=='Magnitude') else 'blue'}"><div><span>{escape(label)}</span><strong>{number}</strong></div>
 <div class="track" aria-hidden="true"><i style="left:{offset}%;width:{span}%"></i></div></div>""")
     return f"""<div class="studyhead"><div class="titleblock">
 <div class="kicker"><a href="index.html#labs">Studies</a> <span>/</span> Phase {i:02} <span>/</span> {topic}</div>
@@ -188,6 +191,8 @@ def experiment(i):
                 if row['metric']=='joint_cert' and row['control']=='filtered':
                     table[row['cap']][row['tol']][row['stratum']]['pairs']=[int(row[k]) for k in ('gains','losses')]
         fragment=fragment.replace('PHASE12DATA',json.dumps(table,separators=(',',':')))
+    if i==13:
+        fragment=fragment.replace('PHASE13DATA',json.dumps(omitted_results(),separators=(',',':')))
     return fragment
 def widget(i):
     title=re.search(r'\[Interactive figure · (.*?)\]',notes[i-1])[1]

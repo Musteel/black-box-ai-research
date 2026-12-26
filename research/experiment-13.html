@@ -1,0 +1,61 @@
+<div id="omissions13">
+<style>
+#omissions13{font-variant-numeric:tabular-nums;container-type:inline-size}
+#omissions13 .choosers{display:flex;flex-wrap:wrap;gap:12px}
+#omissions13 label{flex:1 1 124px;font-weight:600}
+#omissions13 label:first-child{flex-basis:185px}
+#omissions13 select{width:100%;font-weight:400;padding:9px 5px}
+#omissions13 .key{display:flex;flex-wrap:wrap;gap:5px 16px;margin:20px 0 14px;color:var(--dim);font-size:.92em}
+#omissions13 .key span:before{content:'';display:inline-block;width:.78em;height:.78em;background:var(--fill);margin-right:6px;border-radius:1px}
+#omissions13 .mute{--fill:var(--viz-series-2)}
+#omissions13 .tiny{--fill:var(--viz-series-1)}
+#omissions13 .cancel{--fill:#b85a1a}
+#omissions13 .method{border-top:1px solid var(--line);padding:13px 0}
+#omissions13 .row{display:flex;justify-content:space-between;align-items:baseline;gap:3px 15px;flex-wrap:wrap}
+#omissions13 .track{display:flex;height:13px;background:var(--pale);margin:7px 0}
+#omissions13 .track span{background:var(--fill)}
+#omissions13 .fine{font-size:.9em;color:var(--dim)}
+#omissions13 output{display:block;margin:6px 0 14px;padding:14px;background:var(--paper);border-left:3px solid var(--blue)}
+@container(max-width:350px){#omissions13 label{flex-basis:100%}}
+</style>
+<div class="choosers">
+<label>Edits<select class="form-select" id="pool13">
+<option value="difficult">All difficult</option><option value="triples">Difficult triples</option><option value="four">Difficult four-head</option><option value="all">All edits</option>
+<optgroup label="Difficult by split and seed">
+<option value="1716-0">1716 · seed 0</option><option value="1716-1">1716 · seed 1</option><option value="1716-2">1716 · seed 2</option><option value="1717-0">1717 · seed 0</option><option value="1717-1">1717 · seed 1</option><option value="1717-2">1717 · seed 2</option>
+</optgroup></select></label>
+<label>Error limit<select class="form-select" id="tol13"><option>0.0001</option><option>0.01</option><option>0.1</option></select></label>
+<label>Shuffle seed<select class="form-select" id="seed13"><option value="shuffle">1300</option><option value="shuffle2">1301</option><option value="shuffle3">1302</option><option value="shuffle4">1303</option><option value="shuffle5">1304</option></select></label>
+</div>
+<div class="key"><span class="mute">Silent</span><span class="tiny">Small in total</span><span class="cancel">Needed cancellation</span></div>
+<div id="compare13"></div>
+<output id="result13" aria-live="polite"></output>
+<div class="fine">Bar lengths compare strict matches on a common scale within this view. The orange segment counts matches that needed opposing effects to stay within the limit. Change the limit to see when the ordering changes.</div>
+</div>
+<script>
+(()=>{
+ const table=PHASE13DATA;
+ const el=id=>document.getElementById(id);
+ const fmt=x=>x.toLocaleString('en-US');
+ function draw(){
+   const data=table[el('pool13').value][el('tol13').value];
+   const rand=data[el('seed13').value];
+   const methods=[['Filtered',data.filtered],['Magnitude',data.magnitude],['Shuffle',rand]];
+   const scale=Math.max(1,...methods.map(m=>m[1].strict));
+   const part=(n,style)=>'<span class="'+style+'" style="width:'+100*n/scale+'%"></span>';
+   el('compare13').innerHTML=methods.map(([name,r])=>{
+     const med=r.median<0.00001?'&lt;0.00001':r.median.toFixed(5);
+     return '<div class="method"><div class="row"><strong>'+name+'</strong><span>'+fmt(r.strict)+' / '+fmt(r.n)+' matched</span></div>'+
+     '<div class="track" aria-hidden="true">'+part(r.silent,'mute')+part(r.small,'tiny')+part(r.mixed+r.large,'cancel')+'</div>'+
+     '<div class="fine">'+fmt(r.silent)+' silent · '+fmt(r.small)+' small · '+fmt(r.mixed+r.large)+' needed cancellation</div>'+
+     '<div class="row fine"><span>Median error '+med+'</span><span>'+fmt(r.certified)+' certified in advance</span></div></div>';
+   }).join('');
+   const [gained,lost]=rand.pair;
+   el('result13').textContent='Compared with magnitude, this shuffle gained '+fmt(gained)+' and lost '+fmt(lost)+' strict matches. '+
+    (rand.strict===0?'It had no strict matches.':fmt(rand.mixed+rand.large)+' of its '+fmt(rand.strict)+' matches needed cancellation. '+
+    (rand.large?'In '+fmt(rand.large)+', a single effect exceeded the limit.':''));
+ }
+ for(const id of ['pool13','tol13','seed13'])el(id).addEventListener('change',draw);
+ draw();
+})();
+</script>

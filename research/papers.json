@@ -193,5 +193,20 @@
     "url": "https://arxiv.org/abs/2612.32789",
     "title": "Do XAI Metrics Agree in Digital Pathology? A Cross-Dataset Study of Explainer Evaluation in Clinically Relevant Histology Models",
     "authors": "Aishwarya Budhkar, Trishita Dhara · 12 Dec 2026 · Preprint"
+  },
+  {
+    "url": "https://www.alphaxiv.org/abs/2612.ai-model-interpretability-explanation-evaluation",
+    "title": "Seeing Is Not Explaining: What Looking Inside an AI Model Can and Cannot Prove",
+    "authors": "Venkat Ram Reddy Ganuthula · 26 Dec 2026 · alphaXiv AI Track survey, abstract only"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.31863",
+    "title": "A Universal Sweep-Ratio Ceiling for Activation Patching: Cache-Replay Restoration and Circuit Discovery in Persistent Computational Graphs",
+    "authors": "Abdallah Khemais · 2 Sep 2026 · Preprint, listed 22 Dec"
+  },
+  {
+    "url": "https://arxiv.org/abs/2612.31878",
+    "title": "Does Knowledge Distillation Preserve Explanation Faithfulness? A Capacity-Controlled Deletion-Based Audit on Two Intrusion-Detection Datasets",
+    "authors": "Hassan Farooq · 11 Sep 2026 · Preprint, listed 22 Dec"
   }
 ]

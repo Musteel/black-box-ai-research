@@ -106,5 +106,14 @@
     "measure": "Joint certificates in 2,040 edits", "scale": 2040,
     "bars": [["Shared", 636], ["Filtered", 1093], ["Magnitude", 1093], ["Shuffle", 1093]],
     "caption": "With up to 64 corrections and an error limit of 0.0001 per score, the three filtered orders certified the same 1,093 edits."
+  },
+  {
+    "title": "Why did random selection work?",
+    "topic": "Omitted contributions",
+    "summary": "Some random selections left out only tiny effects. At the tightest error limit none of the close matches needed cancellation.",
+    "value": "30 / 498", "metric": "strict matches after shuffling",
+    "measure": "Strict matches in 498 difficult edits", "scale": 40,
+    "bars": [["Filtered", 16], ["Magnitude", 14], ["First shuffle", 30]],
+    "caption": "With 64 corrections and an error limit of 0.0001, shuffling gave more close matches and a higher median error. The chart counts matches observed after inspection."
   }
 ]

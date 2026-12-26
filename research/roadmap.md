@@ -6,7 +6,7 @@ How much of a trained network’s computation can we omit while still predicting
 
 **Transformer mechanisms.** [Phase 4](phase-4.md) tests whether modular addition depends on periodic components. [Phase 5](phase-5.md) isolates the effect of shifting those components. [Phase 6](phase-6.md) accounts for interactions between attention heads when the next layer squares its inputs.
 
-**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score. [Phase 11](phase-11.md) tests whether the order of hidden-unit corrections improves that guarantee. [Phase 12](phase-12.md) separates the effect of excluding irrelevant corrections from the effect of sorting the rest.
+**Verification.** [Phase 7](phase-7.md) isolates the effect of ReLU gates. [Phase 8](phase-8.md) bounds the influence of omitted units. [Phase 9](phase-9.md) tests early stopping for the winner. [Phase 10](phase-10.md) asks what changes when the guarantee also covers every score. [Phase 11](phase-11.md) tests whether the order of hidden-unit corrections improves that guarantee. [Phase 12](phase-12.md) separates the effect of excluding irrelevant corrections from the effect of sorting the rest. [Phase 13](phase-13.md) measures the contributions left out of each forecast.
 
 # Open questions
 
@@ -20,7 +20,9 @@ How much of a trained network’s computation can we omit while still predicting
 
 **Phase 12 result.** On fresh splits, dropping zero-effect units added 457 certificates at cap 64 and tolerance 0.0001. Sorting the remaining terms by magnitude changed no certificates. At tolerance 0.1, it added 38 and lost two. Shuffling gave more strict matches at the tight limit, even with larger typical errors on difficult cases.
 
-**Proposed Phase 13.** Check why shuffling produced some very small errors. On fresh splits, freeze predictions before measuring the omitted contributions. Separate individually negligible contributions from cancellation between larger terms. Compare the three filtered orders at the same cap and report how often the winner and every score match, alongside median and worst error.
+**Phase 13 result.** At tolerance 0.0001 the first shuffle matched 30 of 498 difficult edits against 14 for magnitude. None of the 30 needed cancellation. At 0.1 magnitude led by 50. Shuffling gave a higher median error.
+
+**Proposed Phase 14.** On fresh splits, test a fixed rule that shuffles only when 65–68 units might contribute. Compare it with always shuffling and always sorting by magnitude. Record lost certificates as well as paired matches, winner changes, median and worst error. The 65–68 boundary came from an exploratory analysis.
 
 # Criteria for genuine transparency
 

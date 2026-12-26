@@ -285,3 +285,109 @@ assert len(seen)==324
 assert dashboard['64']['0.0001']['all']['pairs']==[0,0]
 assert dashboard['64']['0.1']['all']['pairs']==[38,2]
 print('Phase 12 verified across 216 aggregates, 324 comparisons and 16,320 case rows')
+
+# Phase 13 tests. Recount paired gains and diagnoses from the archived forecasts.
+from statistics import median
+from math import comb, isclose
+folder=docs/'files/phase-13'
+results=folder/'Phase_13_Results.csv'
+pairs_csv=folder/'Phase_13_Pairs.csv'
+with zipfile.ZipFile(folder/'Phase_13_Experiment.zip') as archive:
+    for f in (results,pairs_csv,folder/'Phase_13_Cancellation.ipynb',root/'research/run_phase13.py',root/'research/phase-13-plan.md'):
+        assert archive.read(f.name)==f.read_bytes(),f
+    assert len([p for p in archive.namelist() if p.endswith('.pt')])==6
+    def records(name):
+        return list(csv.DictReader(archive.read(name+'.csv').decode().splitlines()))
+    cases13=records('cases')
+    scores13=records('scores')
+    audit=records('audit')
+    assert len(audit)==42 and sum(int(r['rows']) for r in audit)==14280
+    assert max(float(r['max_difference']) for r in audit)<1e-9
+    assert sum(int(r['correct']) for r in records('models'))==98
+    bands=records('exploratory')
+dash=json.loads(re.search(r'const table=(\{.*\});',read(docs/'phase-13.html'))[1])
+policies={'filtered','magnitude','shuffle','shuffle2','shuffle3','shuffle4','shuffle5'}
+def case13(r):return tuple(r[k] for k in ('split_seed','seed','a','b','heads'))
+def outcome(r,t):
+    if r['actual']!=r['pred'] or float(r['E'])>t:return 'fail'
+    if float(r['A'])<=1e-9:return 'silent'
+    if float(r['A'])<=t:return 'small'
+    if float(r['L'])<=t:return 'mixed'
+    return 'large'
+def cert13(r,t):return float(r['slack'])>1e-9 and float(r['radius'])+1e-9<=t
+blocks={}
+for r in cases13:
+    table=blocks.setdefault(case13(r),{})
+    assert r['policy'] not in table
+    table[r['policy']]=r
+    n,m=int(r['possible']),int(r['material'])
+    assert 0<=m<=n<=128 and int(r['used'])==min(64,n)
+    pr=1 if n<=64 else comb(n-m,64-m)/comb(n,64) if m<=64 else 0
+    assert isclose(pr,float(r['probability']),abs_tol=1e-13)
+    assert float(r['E'])<=min(float(r['A']),float(r['radius']))+1e-9
+    assert float(r['L'])<=float(r['A'])+1e-9
+    assert outcome(r,.0001)==r['diagnosis']
+    assert (r['strict']=='True')==(r['diagnosis']!='fail')
+    assert (r['cert']=='True')==cert13(r,.0001)
+assert len(blocks)==2040 and all(b.keys()==policies for b in blocks.values())
+groups={'all':list(blocks.values()),'difficult':[],'triples':[],'four':[]}
+for k,b in blocks.items():
+    assert len({(r['actual'],r['possible'],r['material']) for r in b.values()})==1
+    if int(b['filtered']['possible'])>64:
+        groups['difficult'].append(b)
+        groups['four' if k[-1].count('+')==3 else 'triples'].append(b)
+        groups.setdefault(k[0]+'-'+k[1],[]).append(b)
+assert len(groups['difficult'])==498 and len(groups)==10
+per_score={}
+for r in scores13:
+    key=case13(r),r['policy']
+    sub=per_score.setdefault(key,{})
+    i=int(r['score'])
+    assert i not in sub and 0<=i<17
+    sub[i]=tuple(float(r[c]) for c in ('abs_sum','sum_abs','largest'))
+for b in groups['difficult']:
+    for method,r in b.items():
+        if outcome(r,.1)=='fail':continue
+        sub=per_score.pop((case13(r),method))
+        assert len(sub)==17
+        for col,values in zip(('E','A','L'),zip(*sub.values())):
+            assert abs(float(r[col])-max(values))<1e-9
+assert not per_score
+seen=set()
+for r in csv.DictReader(read(results).splitlines()):
+    g,t,p=r['group'],r['tol'],r['policy']
+    assert (g,t,p) not in seen
+    seen.add((g,t,p))
+    rows=[b[p] for b in groups[g]]
+    counts=Counter(outcome(row,float(t)) for row in rows)
+    d=dash[g][t][p]
+    assert len(rows)==int(r['n'])==d['n']
+    assert all(int(r[c])==counts[c]==d[c] for c in ['silent','small','mixed','large'])
+    assert int(r['strict'])==len(rows)-counts['fail']==d['strict']
+    assert int(r['winner'])==sum(q['pred']==q['actual'] for q in rows)
+    assert int(r['certified'])==sum(cert13(q,float(t)) for q in rows)==d['certified']
+    assert int(r['false_cert'])==0 and not any(cert13(q,float(t)) and outcome(q,float(t))=='fail' for q in rows)
+    assert int(r['complete'])==sum(int(q['missed'])==0 for q in rows)
+    assert isclose(float(r['expected']),sum(float(q['probability']) for q in rows))
+    errors=[float(q['E']) for q in rows]
+    assert float(r['median_E'])==median(errors)==d['median'] and float(r['worst_E'])==max(errors)
+assert seen=={(g,t,p) for g in groups for t in ('0.0001','0.01','0.1') for p in policies}
+seen=set()
+for r in csv.DictReader(read(pairs_csv).splitlines()):
+    g,t,p,c=(r[k] for k in ('group','tol','method','control'))
+    assert (g,t,p,c) not in seen
+    seen.add((g,t,p,c))
+    outcomes=[(outcome(b[p],float(t)),outcome(b[c],float(t))) for b in groups[g]]
+    gains=Counter(a for a,b in outcomes if b=='fail' and a!='fail')
+    lost=sum(a=='fail' and b!='fail' for a,b in outcomes)
+    assert all(int(r[k])==gains[k] for k in ['silent','small','mixed','large'])
+    assert int(r['gains'])==sum(gains.values()) and int(r['losses'])==lost
+    assert int(r['net'])==int(r['gains'])-lost
+    if c=='magnitude':assert dash[g][t][p]['pair']==[int(r['gains']),lost]
+assert len(seen)==300
+for r in bands:
+    rows=[b[r['policy']] for b in groups['difficult'] if (int(b['filtered']['possible'])<=68)==(r['pool']=='65 to 68')]
+    assert len(rows)==int(r['n']) and sum(q['strict']=='True' for q in rows)==int(r['matches'])
+assert dash['difficult']['0.0001']['shuffle']['pair']==[18,2]
+assert dash['difficult']['0.1']['shuffle']['pair']==[15,65]
+print('Phase 13 verified across 14,280 forecasts, 210 aggregates and 300 paired comparisons')
